@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e272e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jim 811 單字力">
+<title>Jim 811 單字力 — 互動單字練習 App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+  :root {
+    --bg-color: #1e272e;
+    --board-bg: #2f3640;
+    --card-bg: rgba(17, 22, 26, 0.45);
+    --text-main: #f5f6fa;
+    --accent-yellow: #fbc531;
+    --accent-blue: #00a8ff;
+    --accent-green: #4cd137;
+    --accent-purple: #9c88ff;
+    --accent-red: #e84118;
+
+    --ctx-font-size: 1.75rem;
+    --ctx-gap: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Inter", "Microsoft JhengHei", "PingFang TC", "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: #11161a;
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #353b48;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent-yellow), #f39c12);
+    color: #11161a;
+    font-weight: 900;
+    font-size: 0.85rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+
+  .title-group h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    color: var(--accent-yellow);
+    letter-spacing: 0.5px;
+    font-weight: 900;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  button {
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 40px;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary { background: var(--accent-blue); color: #fff; }
+  .btn-purple { background: var(--accent-purple); color: #fff; }
+  .btn-success { background: var(--accent-green); color: #11161a; }
+  .btn-warning { background: var(--accent-yellow); color: #11161a; }
+  .btn-secondary { background: #485460; color: #f5f6fa; }
+  .btn-danger { background: var(--accent-red); color: #fff; }
+  .btn-outline {
+    background: transparent;
+    color: var(--text-main);
+    border: 1.5px solid #718093;
+  }
+
+  .nav-active {
+    box-shadow: 0 0 0 2.5px #fff, 0 4px 12px rgba(0,0,0,0.35);
+  }
+
+  main {
+    flex: 1;
+    padding: 12px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    max-width: 1500px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .board-container {
+    flex: 1;
+    background: var(--board-bg);
+    border-radius: 18px;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    border: 3px solid #485460;
+    gap: 14px;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed rgba(113, 128, 147, 0.6);
+    padding-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .date-selector-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .date-display {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent-yellow);
+  }
+
+  .date-select {
+    background: #1e272e;
+    color: #fff;
+    border: 2px solid var(--accent-yellow);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  .topic-badge {
+    font-size: 1.15rem;
+    color: #dcdde1;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: #1e272e;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1.5px solid #485460;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    padding: 6px 12px;
+    min-height: 36px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    background: transparent;
+    color: #dcdde1;
+  }
+
+  .seg-btn.active {
+    background: var(--accent-blue);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .seg-btn.purple-active.active {
+    background: var(--accent-purple);
+    color: #fff;
+  }
+
+  /* 計時器 */
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1e272e;
+    border: 2px solid var(--accent-yellow);
+    border-radius: 12px;
+    padding: 5px 12px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--accent-yellow);
+    font-variant-numeric: tabular-nums;
+    min-height: 40px;
+  }
+
+  .timer-display.running {
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+  }
+
+  .timer-display.warning {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+    animation: timerPulse 1s infinite;
+  }
+
+  @keyframes timerPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+
+  .timer-reset-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    padding: 2px 8px;
+    min-height: 28px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  /* 抽考 10 題網格 */
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    flex: 1;
+  }
+
+  .quiz-col-header {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--accent-yellow);
+    padding: 4px 10px;
+    border-left: 4px solid var(--accent-yellow);
+    margin-bottom: 2px;
+  }
+
+  .quiz-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-item {
+    background: var(--card-bg);
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .quiz-item.is-correct {
+    border-color: var(--accent-green);
+    background: rgba(76, 209, 55, 0.12);
+  }
+
+  .quiz-item.is-wrong {
+    border-color: var(--accent-red);
+    background: rgba(232, 65, 24, 0.12);
+  }
+
+  .quiz-item-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+    font-weight: 800;
+    line-height: 1.25;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    color: var(--accent-blue);
+    min-width: 46px;
+    font-size: 0.88em;
+  }
+
+  .q-ans {
+    color: var(--accent-green);
+    margin-left: auto;
+    font-size: 0.85em;
+    display: none;
+    background: rgba(76, 209, 55, 0.14);
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+
+  .show-ans .q-ans {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .student-self-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  }
+
+  .self-input {
+    flex: 1;
+    min-width: 150px;
+    background: #1e272e;
+    color: #fff;
+    border: 2px solid #718093;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .self-input:focus {
+    border-color: var(--accent-yellow);
+  }
+
+  .self-feedback {
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .feedback-ok {
+    background: rgba(76, 209, 55, 0.2);
+    color: var(--accent-green);
+  }
+
+  .feedback-bad {
+    background: rgba(232, 65, 24, 0.2);
+    color: #ff7675;
+  }
+
+  /* 互動單字與中文提示 */
+  .interactive-word {
+    cursor: pointer;
+    border-bottom: 2px dotted rgba(255, 255, 255, 0.4);
+    transition: color 0.15s ease, border-color 0.15s ease;
+    padding: 0 2px;
+    border-radius: 4px;
+  }
+
+  .interactive-word:hover {
+    color: var(--accent-yellow);
+    border-bottom-color: var(--accent-yellow);
+  }
+
+  .mean-chip-btn {
+    background: rgba(251, 197, 49, 0.16);
+    color: var(--accent-yellow);
+    border: 1px solid rgba(251, 197, 49, 0.45);
+    border-radius: 8px;
+    padding: 3px 8px;
+    min-height: 30px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  #hover-tooltip {
+    position: fixed;
+    display: none;
+    background: #11161a;
+    color: var(--accent-yellow);
+    border: 2.5px solid var(--accent-yellow);
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 1.45rem;
+    font-weight: 800;
+    z-index: 9999;
+    pointer-events: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    max-width: 90vw;
+  }
+
+  /* 模式二：字彙文意測驗 */
+  .context-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ctx-gap);
+    flex: 1;
+  }
+
+  .context-item {
+    background: var(--card-bg);
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: var(--ctx-font-size);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 7px solid var(--accent-purple);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .context-item.is-correct {
+    border-left-color: var(--accent-green);
+    background: rgba(76, 209, 55, 0.1);
+  }
+
+  .context-item.is-wrong {
+    border-left-color: var(--accent-red);
+    background: rgba(232, 65, 24, 0.1);
+  }
+
+  .context-sentence {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1.45;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .q-text-wrap {
+    flex: 1;
+  }
+
+  .blank-line {
+    display: inline-block;
+    min-width: 90px;
+    border-bottom: 3.5px solid var(--accent-yellow);
+    text-align: center;
+    color: var(--accent-green);
+    padding: 0 8px;
+    margin: 0 4px;
+    font-weight: 900;
+  }
+
+  .fill-input-inline {
+    background: #1e272e;
+    color: var(--accent-yellow);
+    border: 2px solid var(--accent-blue);
+    border-radius: 10px;
+    padding: 4px 12px;
+    font-size: 0.92em;
+    font-weight: 800;
+    width: 180px;
+    max-width: 100%;
+    margin: 0 6px;
+    outline: none;
+  }
+
+  .fill-input-inline:focus {
+    border-color: var(--accent-yellow);
+    box-shadow: 0 0 0 3px rgba(251, 197, 49, 0.25);
+  }
+
+  .choice-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 6px;
+    font-size: 0.85em;
+    font-weight: 700;
+    width: 100%;
+  }
+
+  .choice-btn {
+    text-align: left;
+    background: #1e272e;
+    color: #f5f6fa;
+    border: 2px solid #485460;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 1em;
+    font-weight: 700;
+    justify-content: flex-start;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent-purple);
+    background: rgba(156, 136, 255, 0.14);
+  }
+
+  .choice-btn.selected {
+    border-color: var(--accent-blue);
+    background: rgba(0, 168, 255, 0.2);
+  }
+
+  .choice-btn.correct {
+    border-color: var(--accent-green) !important;
+    background: rgba(76, 209, 55, 0.22) !important;
+    color: var(--accent-green);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--accent-red) !important;
+    background: rgba(232, 65, 24, 0.22) !important;
+    color: #ff7675;
+  }
+
+  .item-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+
+  /* 成績結算與錯題複習面板 */
+  .summary-panel {
+    background: linear-gradient(135deg, rgba(17, 22, 26, 0.92), rgba(47, 54, 64, 0.95));
+    border: 2.5px solid var(--accent-yellow);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summary-panel.active {
+    display: flex;
+  }
+
+  .mistake-chip {
+    background: rgba(232, 65, 24, 0.16);
+    border: 1px solid rgba(232, 65, 24, 0.5);
+    color: #ff9f9f;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 模式三：匯入與資料庫管理 */
+  .manage-container {
+    display: none;
+    gap: 16px;
+    background: var(--board-bg);
+    padding: 18px;
+    border-radius: 18px;
+    flex: 1;
+    border: 3px solid #485460;
+    flex-wrap: wrap;
+  }
+
+  .manage-col {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #1e272e;
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid #485460;
+  }
+
+  .upload-box {
+    border: 2.5px dashed var(--accent-blue);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    background: rgba(0, 168, 255, 0.06);
+  }
+
+  .saved-dates-list {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .date-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #2f3640;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .date-card.active {
+    border-color: var(--accent-yellow);
+  }
+
+  textarea {
+    flex: 1;
+    min-height: 220px;
+    width: 100%;
+    background: #11161a;
+    color: #f5f6fa;
+    border: 2px solid #485460;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .checklist-area {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #2f3640;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.98rem;
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-green);
+  }
+
+  .check-item.unchecked {
+    opacity: 0.45;
+  }
+
+  /* 提示訊息列 */
+  .toast-banner {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #11161a;
+    color: var(--accent-yellow);
+    border: 2px solid var(--accent-yellow);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.98rem;
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 820px) {
+    .quiz-grid {
+      grid-template-columns: 1fr;
+    }
+    .choice-options {
+      grid-template-columns: 1fr;
+    }
+    .board-container {
+      padding: 14px;
+    }
+    .title-group h1 {
+      font-size: 1.2rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="hover-tooltip"></div>
+<div id="toast-banner" class="toast-banner"></div>
+
+<header>
+  <div class="brand-row">
+    <span class="brand-badge">APP</span>
+    <div class="title-group">
+      <h1>Jim 811 單字力</h1>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button id="btn-tab-quiz" class="btn-primary nav-active" onclick="switchMode('quiz')">📺 一、投影抽考 (5中5英)</button>
+    <button id="btn-tab-context" class="btn-purple" onclick="switchMode('context')">📝 二、字彙文意測驗</button>
+    <button class="btn-warning" onclick="rerollCurrentMode()">🎲 重新出題</button>
+    <button class="btn-success" onclick="toggleAnswers()">👁️ 顯示/隱藏答案</button>
+    <button class="btn-outline" onclick="openInstallGuide()" title="安裝到主畫面">📲 安裝 App</button>
+    <button class="btn-secondary" onclick="toggleFullscreen()" title="全螢幕投影">⛶ 全螢幕</button>
+    <button id="btn-tab-manage" class="btn-secondary" onclick="switchMode('manage')">📷 匯入與範圍確認</button>
+  </div>
+</header>
+
+<main>
+  <!-- 一、投影抽考 (1~10題) -->
+  <div id="mode-quiz" class="board-container">
+    <div class="quiz-header">
+      <div class="date-selector-group">
+        <span class="date-display" id="today-date">11/29 (日)</span>
+        <select id="quiz-date-select" class="date-select" onchange="onSelectDateChange(this.value)" title="切換不同日期的已存題庫"></select>
+        <div class="topic-badge" id="current-topic">單元：15. Houses & apartments 房屋</div>
+      </div>
+
+      <div class="header-controls">
+        <div class="seg-group" role="group" aria-label="抽考模式切換">
+          <button id="btn-quiz-proj" class="seg-btn active" onclick="setQuizStudentMode(false)">🖥️ 投影模式</button>
+          <button id="btn-quiz-student" class="seg-btn" onclick="setQuizStudentMode(true)">✍️ 學生自測</button>
+        </div>
+
+        <button id="btn-grade-quiz" class="btn-success" style="display:none;" onclick="gradeQuizAnswers()">✅ 批改抽考</button>
+        <button id="btn-retry-quiz-mistakes" class="btn-danger" style="display:none;" onclick="retryMistakes('quiz')">🔁 重練錯題</button>
+
+        <div class="timer-display" id="quiz-timer-display" title="作答計時器">
+          <span>⏱️</span>
+          <span class="timer-text">00:00</span>
+          <button class="timer-reset-btn" onclick="resetTimer()" title="重置計時">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-summary" class="summary-panel"></div>
+
+    <div class="quiz-grid" id="quiz-board">
+      <div class="quiz-col">
+        <div class="quiz-col-header">第 1～5 題：看中文寫英文</div>
+        <div id="col-zh" class="quiz-col"></div>
+      </div>
+      <div class="quiz-col">
+        <div class="quiz-col-header">第 6～10 題：看英文寫中文（點擊英文可聽發音 / 看中文）</div>
+        <div id="col-en" class="quiz-col"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 二、字彙文意測驗 (11~15題) -->
+  <div id="mode-context" class="board-container" style="display:none;">
+    <div class="quiz-header">
+      <div class="date-selector-group">
+        <div style="font-size:1.45rem; font-weight:900; color:var(--accent-purple);">📝 二、字彙文意測驗 (11～15題)</div>
+        <div class="topic-badge" id="context-topic">單元：15. Houses & apartments 房屋</div>
+      </div>
+
+      <div class="header-controls">
+        <div class="seg-group">
+          <button id="btn-ctx-fill" class="seg-btn purple-active active" onclick="setContextType('fill')">✍️ 填充題</button>
+          <button id="btn-ctx-choice" class="seg-btn purple-active" onclick="setContextType('choice')">🔤 選擇題</button>
+        </div>
+
+        <button id="btn-grade-context" class="btn-success" onclick="gradeContextAnswers()">✅ 批改作答</button>
+        <button id="btn-retry-ctx-mistakes" class="btn-danger" style="display:none;" onclick="retryMistakes('context')">🔁 重練錯題</button>
+
+        <div class="seg-group">
+          <button class="seg-btn" onclick="changeContextFontSize(0.15)" title="放大字體">A+</button>
+          <button class="seg-btn" onclick="changeContextFontSize(-0.15)" title="縮小字體">A-</button>
+        </div>
+
+        <div class="timer-display" id="context-timer-display" title="作答計時器">
+          <span>⏱️</span>
+          <span class="timer-text">00:00</span>
+          <button class="timer-reset-btn" onclick="resetTimer()" title="重置計時">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="context-summary" class="summary-panel"></div>
+
+    <div class="context-list" id="context-list"></div>
+  </div>
+
+  <!-- 三、匯入與日期資料庫管理 -->
+  <div id="mode-manage" class="manage-container">
+    <div class="manage-col">
+      <h2 style="margin:0; color:var(--accent-blue); font-size:1.15rem; font-weight:800;">① 拍照批次匯入 (OCR)</h2>
+      <div class="upload-box">
+        <p style="color:#dcdde1; font-size:0.9rem; line-height:1.5; margin:0;">
+          檔名設為<strong>月份日期四碼</strong>（如 <code style="color:#fbc531;">1125.jpg</code>），可一次選多張自動存入對應日期。
+        </p>
+        <input type="file" id="image-input" accept="image/*" multiple style="display:none;" onchange="handleBatchImageUpload(event)">
+        <button class="btn-primary" onclick="document.getElementById('image-input').click()">📂 選取照片 (可多選)</button>
+        <div id="ocr-status"></div>
+      </div>
+
+      <div style="margin-top:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:1.05rem; color:var(--accent-yellow); font-weight:800;">② 日期題庫</h3>
+          <button class="btn-primary" style="padding:5px 10px; min-height:34px; font-size:0.85rem;" onclick="createNewDateEntry()">+ 新增日期</button>
+        </div>
+        <div class="saved-dates-list" id="saved-dates-list"></div>
+      </div>
+    </div>
+
+    <div class="manage-col">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:1.1rem; font-weight:800;">③ 貼上/編輯 [<span id="editing-date-label" style="color:#fbc531;">1125</span>]</h3>
+        <button class="btn-danger" style="padding:5px 10px; min-height:34px; font-size:0.85rem;" onclick="deleteCurrentDateEntry()">🗑️ 刪除</button>
+      </div>
+      <input type="text" id="topic-input" placeholder="輸入單元名稱" style="padding:9px 12px; border-radius:10px; border:1.5px solid #485460; background:#11161a; color:#fff; font-size:1rem;">
+      <textarea id="vocab-textarea" oninput="syncTextToChecklist()" placeholder="可直接貼上文字，例如：&#10;apartment | 公寓&#10;living room | 客廳"></textarea>
+    </div>
+
+    <div class="manage-col">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #485460; padding-bottom:8px;">
+        <h3 style="margin:0; font-size:1.1rem; color:var(--accent-yellow); font-weight:800;">④ 勾選考試範圍</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-secondary" style="padding:4px 10px; min-height:34px; font-size:0.85rem;" onclick="toggleAllChecks(true)">全選</button>
+          <button class="btn-secondary" style="padding:4px 10px; min-height:34px; font-size:0.85rem;" onclick="toggleAllChecks(false)">全不選</button>
+        </div>
+      </div>
+      <div class="checklist-area" id="checklist-area"></div>
+      <button class="btn-success" style="width:100%; font-size:1.05rem; padding:12px;" onclick="applyCheckedAndStart()">
+        ✅ 確認範圍無誤，開始出題 (<span id="checked-count">0</span> 字)
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- 安裝 App 指引 Modal -->
+<div id="install-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:10001; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeInstallGuide()">
+  <div style="background:#2f3640; border:2.5px solid var(--accent-yellow); border-radius:18px; max-width:480px; width:100%; padding:22px; box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; color:var(--accent-yellow); font-size:1.3rem; font-weight:900;">📲 將「Jim 811 單字力」加入主畫面</h2>
+      <button class="btn-secondary" style="padding:4px 10px; min-height:32px;" onclick="closeInstallGuide()">✕</button>
+    </div>
+    <p style="color:#f5f6fa; font-size:0.98rem; line-height:1.6; margin:0 0 12px;">
+      加入主畫面後，學生在手機或平板上就能以全螢幕 App 模式開啟，隨時練習單字與文意測驗：
+    </p>
+    <ul style="color:#dcdde1; font-size:0.95rem; line-height:1.65; padding-left:20px; margin:0 0 16px;">
+      <li><strong>iPhone / iPad (Safari)：</strong>點選下方或上方「分享」圖示 ➔ 選擇「<strong>加入主畫面</strong>」。</li>
+      <li><strong>Android (Chrome)：</strong>點選右上角「<strong>⋮</strong>」選單 ➔ 選擇「<strong>加到主畫面</strong>」或「<strong>安裝應用程式</strong>」。</li>
+      <li><strong>電腦 (Chrome / Edge)：</strong>點選網址列右側安裝圖示，即可獨立視窗開啟。</li>
+    </ul>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button id="btn-native-install" class="btn-primary" style="display:none;" onclick="triggerNativeInstall()">立即安裝</button>
+      <button class="btn-warning" onclick="closeInstallGuide()">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const defaultVocabText = `apartment | 公寓
+street | 街道
+home | 房子；家
+house | 房子
+road | 路
+balcony | 陽台
+garden | 花園
+yard | 庭院
+bathroom | 浴室
+kitchen | 廚房
+bedroom | 臥房
+living room | 客廳
+dining room | 飯廳
+room | 房間
+basket | 籃子
+blanket | 毛毯
+computer | 電腦
+drawer | 抽屜
+bath | 洗澡
+camera | 相機
+couch | 沙發
+fan | 電風扇
+bed | 床
+candle | 蠟燭
+desk | 書桌
+floor | 地板
+bench | 長椅
+chair | 椅子
+door | 門
+key | 鑰匙
+lamp | 檯燈
+light | 燈；光
+machine | 機器
+pot | 茶壺；鍋
+radio | 收音機
+refrigerator (fridge) | 冰箱
+sofa | 沙發
+stairs | 階梯；樓梯
+table | 桌子
+towel | 毛巾
+window | 窗戶
+tape | 膠帶
+umbrella | 雨傘
+telephone (phone) | 電話
+video | 影片
+television (TV) | 電視
+wall | 牆壁
+build | 建造
+clean | 清理
+fix | 修理
+wash | 洗`;
+
+  const sentenceBank = {
+    "apartment": [
+      "My family lives in a big _______ near the MRT station.",
+      "The rent for this small _______ in the city is very high.",
+      "We moved to a new _______ on the fifth floor last month."
+    ],
+    "street": [
+      "Be careful when you cross the busy _______.",
+      "There are many nice coffee shops along this _______.",
+      "Don't play ball on the _______; it's too dangerous."
+    ],
+    "home": [
+      "It is getting dark. Let's go _______ right now.",
+      "After a long trip, it feels great to be back _______.",
+      "My parents usually stay _______ and watch movies on Sunday."
+    ],
+    "house": [
+      "They bought a new _______ with a beautiful front garden.",
+      "Whose _______ is that white one at the end of the road?",
+      "We are going to paint our _______ blue this summer."
+    ],
+    "road": [
+      "Follow this _______, and you will see the school on your left.",
+      "Drive slowly because the mountain _______ is wet and narrow.",
+      "The workers are fixing the broken _______ in front of the park."
+    ],
+    "balcony": [
+      "Mom likes to water her flowers on the _______ every morning.",
+      "You can see the whole city from our _______ at night.",
+      "Dad hung the wet clothes on the _______ to dry."
+    ],
+    "garden": [
+      "There are many colorful roses in my grandmother's _______.",
+      "Butterflies love flying around the flowers in the _______.",
+      "Grandpa spends two hours taking care of his vegetable _______."
+    ],
+    "yard": [
+      "The kids are playing with their dog in the front _______.",
+      "We had a fun barbecue party in the back _______ yesterday.",
+      "Look! A big brown dog is sleeping in Mr. Wang's _______."
+    ],
+    "bathroom": [
+      "Please wash your hands in the _______ before dinner.",
+      "Excuse me, may I go to the _______?",
+      "Someone is taking a shower in the _______ right now."
+    ],
+    "kitchen": [
+      "Dad is cooking beef noodles for us in the _______.",
+      "Something smells delicious! Who is baking in the _______?",
+      "Please put the dirty dishes into the _______ sink."
+    ],
+    "bedroom": [
+      "I am very tired and want to sleep in my _______.",
+      "There is a big desk and a soft bed in my _______.",
+      "Go back to your _______ and finish your homework."
+    ],
+    "living room": [
+      "The whole family is watching TV together in the _______.",
+      "Please invite our guests to sit in the _______.",
+      "The sofa in our _______ is very soft and comfortable."
+    ],
+    "dining room": [
+      "Dinner is ready! Come to the _______ and eat.",
+      "We have a large wooden table in the _______ for family meals.",
+      "Everyone is sitting in the _______ waiting for the birthday cake."
+    ],
+    "room": [
+      "Please clean your _______; your toys are everywhere.",
+      "This hotel _______ has two beds and a great view.",
+      "Is there enough _______ in the car for one more person?"
+    ],
+    "basket": [
+      "Put the dirty clothes into the laundry _______.",
+      "Mom carried a _______ full of fresh apples from the market.",
+      "The little cat likes sleeping inside that warm _______."
+    ],
+    "blanket": [
+      "It is cold tonight. You need a warm _______ on your bed.",
+      "She wrapped a soft _______ around her shoulders.",
+      "Please fold your _______ neatly after you wake up."
+    ],
+    "computer": [
+      "Don't play _______ games for too long; it's bad for your eyes.",
+      "I use my _______ to search for information and write reports.",
+      "My _______ crashed, so I lost all my unsaved files."
+    ],
+    "drawer": [
+      "I keep my pens and erasers in the top _______ of my desk.",
+      "Open the second _______, and you will find a pair of scissors.",
+      "He locked his secret diary in his desk _______."
+    ],
+    "bath": [
+      "Taking a hot _______ helps me relax after a long day.",
+      "It's time to give our dirty puppy a _______.",
+      "She prefers taking a warm _______ before going to sleep."
+    ],
+    "camera": [
+      "Bring your _______ so we can take some nice photos.",
+      "Smile at the _______! Say cheese!",
+      "This new _______ takes very clear pictures at night."
+    ],
+    "couch": [
+      "Grandpa is taking a nap on the comfortable _______.",
+      "Move over a little so I can sit on the _______ with you.",
+      "Don't eat potato chips on the new white _______!"
+    ],
+    "fan": [
+      "Turn on the electric _______; it is so hot in the classroom.",
+      "The _______ is blowing cool air across the room.",
+      "Even with the _______ on, the summer afternoon is still hot."
+    ],
+    "bed": [
+      "Students should go to _______ early on school nights.",
+      "Don't jump on the _______, or you might fall and get hurt.",
+      "It is 11 p.m. Why aren't you in _______ yet?"
+    ],
+    "candle": [
+      "When the power went out, we lit a _______ in the dark.",
+      "Make a wish and blow out the birthday _______!",
+      "The warm light from the _______ made the room cozy."
+    ],
+    "desk": [
+      "Put your workbook on the _______ before you leave.",
+      "My _______ is always clean and tidy before class starts.",
+      "I sat at my _______ and studied English for two hours."
+    ],
+    "floor": [
+      "Pick up the trash on the _______ and throw it away.",
+      "Be careful! The _______ is wet and slippery.",
+      "Our classroom is on the third _______ of that building."
+    ],
+    "bench": [
+      "Let's sit on the park _______ and take a rest.",
+      "An old man is feeding birds beside the wooden _______.",
+      "The basketball players sat on the _______ during the break."
+    ],
+    "chair": [
+      "Please pull up a _______ and join our discussion.",
+      "Don't lean back on your _______; you might fall over.",
+      "Is anyone sitting on this _______?"
+    ],
+    "door": [
+      "Remember to lock the front _______ when you go out.",
+      "Someone is knocking on the _______. Go see who it is.",
+      "Please close the _______ quietly when you leave the library."
+    ],
+    "key": [
+      "I can't open the door because I lost my _______.",
+      "Practice every day is the _______ to learning English well.",
+      "Did you put the house _______ in your schoolbag?"
+    ],
+    "lamp": [
+      "Turn on the desk _______ when you read at night.",
+      "The light from this _______ is bright enough for studying.",
+      "She bought a cute little _______ for her bedside table."
+    ],
+    "light": [
+      "Please turn off the _______ when you leave the room.",
+      "Open the curtains to let the morning _______ come in.",
+      "Wait until the traffic _______ turns green before crossing."
+    ],
+    "machine": [
+      "This washing _______ makes doing laundry very easy.",
+      "Put a coin into the _______ to buy a cold drink.",
+      "My dad knows how to fix this broken _______."
+    ],
+    "pot": [
+      "Mom is boiling water in a big _______ to make tea.",
+      "Be careful! That soup _______ on the stove is very hot.",
+      "She planted a small sunflower in a red _______."
+    ],
+    "radio": [
+      "My grandfather likes listening to the news on the _______.",
+      "We listened to music on the car _______ during the road trip.",
+      "Turn down the _______ a little; I am trying to study."
+    ],
+    "refrigerator (fridge)": [
+      "Put the milk back into the _______, or it will go bad.",
+      "There is some cold juice and fruit inside the _______.",
+      "Don't leave the _______ door open for too long."
+    ],
+    "sofa": [
+      "There is enough space for three people on this _______.",
+      "Dad fell asleep on the _______ while watching the baseball game.",
+      "We bought a soft gray _______ for our new living room."
+    ],
+    "stairs": [
+      "Don't run up and down the _______; it's dangerous.",
+      "Walk up the _______ to the second floor, and turn right.",
+      "The elevator is broken, so we have to take the _______."
+    ],
+    "table": [
+      "Help me set the _______ for dinner, please.",
+      "Put your soup bowl in the middle of the _______.",
+      "We sat around the _______ and talked about our school day."
+    ],
+    "towel": [
+      "Dry your wet hair with a clean _______.",
+      "Bring a _______ with you when you go swimming.",
+      "Use this paper _______ to wipe the spilled water."
+    ],
+    "window": [
+      "Open the _______ to let some fresh air in.",
+      "Look out of the _______! It is snowing outside!",
+      "Please close the _______ before the rain comes in."
+    ],
+    "tape": [
+      "Can I borrow some _______ to fix this torn page?",
+      "Use sticky _______ to put the poster on the wall.",
+      "I need a roll of _______ to wrap this birthday gift."
+    ],
+    "umbrella": [
+      "It is raining outside. Don't forget to take an _______.",
+      "Two people can share this big _______ in the rain.",
+      "I left my _______ on the bus this morning."
+    ],
+    "telephone (phone)": [
+      "Someone is calling you. Answer the _______, please.",
+      "Don't use your _______ during class.",
+      "May I use your _______ to call my mom?"
+    ],
+    "video": [
+      "Our teacher showed us an interesting science _______ in class.",
+      "Let's watch a funny cat _______ on YouTube.",
+      "He recorded a _______ of our class singing contest."
+    ],
+    "television (TV)": [
+      "Finish your homework before you watch _______.",
+      "What is your favorite show on _______?",
+      "Turn off the _______ and go to bed now."
+    ],
+    "wall": [
+      "We hung a beautiful painting on the living room _______.",
+      "Don't draw pictures on the classroom _______.",
+      "There is a big clock hanging on the _______."
+    ],
+    "build": [
+      "It took the workers two years to _______ this bridge.",
+      "The children love to _______ sandcastles at the beach.",
+      "Birds use twigs and leaves to _______ their nests."
+    ],
+    "clean": [
+      "Every student has to help _______ the classroom after school.",
+      "Your shoes are very muddy; go _______ them right now.",
+      "We always _______ our house before Chinese New Year."
+    ],
+    "fix": [
+      "My dad knows how to _______ a broken bicycle.",
+      "Can you help me _______ this computer problem?",
+      "We need to call someone to _______ the leaking pipe."
+    ],
+    "wash": [
+      "You should _______ your hands with soap for 20 seconds.",
+      "Help me _______ the vegetables before we cook dinner.",
+      "Dad is going to _______ his car this Sunday morning."
+    ]
+  };
+
+  const dynamicTemplates = [
+    (zh, blank) => `A: How do you say "${zh}" in English?  B: It's ${blank}.`,
+    (zh, blank) => `In today's vocabulary list, the English word for "${zh}" is ${blank}.`,
+    (zh, blank) => `Teacher: Please write "${zh}" on the board.  Student: ${blank}.`,
+    (zh, blank) => `Do you know how to spell "${zh}"? Yes, it is ${blank}.`,
+    (zh, blank) => `Vocabulary Check: "${zh}" ➔ ${blank}.`
+  ];
+
+  const commonDict = {
+    "family": "家人；家庭", "lives": "居住", "live": "居住", "big": "大的", "near": "在…附近",
+    "station": "車站", "rent": "租金", "small": "小的", "city": "城市", "high": "高的",
+    "moved": "搬家", "move": "搬家", "fifth": "第五", "last": "上一個的", "month": "月",
+    "careful": "小心的", "cross": "穿越", "busy": "忙碌的；繁忙的", "many": "許多的",
+    "nice": "美好的；不錯的", "coffee": "咖啡", "shops": "商店", "shop": "商店", "along": "沿著",
+    "play": "玩", "ball": "球", "dangerous": "危險的", "getting": "變得", "dark": "黑暗的",
+    "right": "立刻；右邊", "now": "現在", "after": "在…之後", "long": "長的", "trip": "旅行",
+    "feels": "感覺", "feel": "感覺", "great": "很棒的", "back": "回來", "parents": "父母",
+    "usually": "通常", "stay": "待在", "watch": "觀看", "movies": "電影", "movie": "電影",
+    "bought": "買 (buy過去式)", "buy": "買", "beautiful": "美麗的", "front": "前面的",
+    "whose": "誰的", "white": "白色的", "end": "盡頭", "paint": "油漆；畫", "blue": "藍色的",
+    "summer": "夏天", "follow": "跟隨", "see": "看見", "school": "學校", "left": "左邊",
+    "drive": "開車", "slowly": "慢慢地", "because": "因為", "mountain": "山", "wet": "濕的",
+    "narrow": "窄的", "workers": "工人", "fixing": "修理", "broken": "壞掉的", "park": "公園",
+    "likes": "喜歡", "like": "喜歡", "water": "澆水；水", "flowers": "花", "flower": "花",
+    "every": "每一個", "morning": "早上", "whole": "整個的", "night": "夜晚", "hung": "懸掛",
+    "clothes": "衣服", "dry": "弄乾；乾的", "colorful": "色彩繽紛的", "roses": "玫瑰",
+    "grandmother": "奶奶；外婆", "butterflies": "蝴蝶", "flying": "飛翔", "around": "在…周圍",
+    "grandpa": "爺爺；外公", "spends": "花費", "hours": "小時", "care": "照顧", "vegetable": "蔬菜",
+    "kids": "孩子們", "playing": "玩耍", "dog": "狗", "fun": "有趣的", "barbecue": "烤肉",
+    "party": "派對", "yesterday": "昨天", "look": "看", "brown": "棕色的", "sleeping": "睡覺",
+    "please": "請", "hands": "手", "before": "在…之前", "dinner": "晚餐", "excuse": "原諒",
+    "someone": "某人", "taking": "正在…", "shower": "淋浴", "cooking": "煮飯", "beef": "牛肉",
+    "noodles": "麵條", "something": "某事；某物", "smells": "聞起來", "delicious": "美味的",
+    "baking": "烘焙", "dirty": "髒的", "dishes": "盤子；碗盤", "sink": "水槽", "very": "非常",
+    "tired": "疲倦的", "want": "想要", "sleep": "睡覺", "soft": "柔軟的", "finish": "完成",
+    "homework": "功課", "together": "一起", "invite": "邀請", "guests": "客人", "sit": "坐",
+    "comfortable": "舒適的", "ready": "準備好的", "come": "來", "eat": "吃", "large": "大的",
+    "wooden": "木製的", "meals": "餐食", "everyone": "每個人", "sitting": "坐著", "waiting": "等待",
+    "birthday": "生日", "cake": "蛋糕", "toys": "玩具", "everywhere": "到處", "hotel": "飯店",
+    "view": "風景；視野", "enough": "足夠的", "car": "汽車", "more": "更多的", "person": "人",
+    "put": "放", "laundry": "待洗衣物", "carried": "提；搬", "full": "滿的", "fresh": "新鮮的",
+    "apples": "蘋果", "market": "市場", "little": "小的", "cat": "貓", "inside": "在…裡面",
+    "warm": "溫暖的", "cold": "寒冷的", "tonight": "今晚", "need": "需要", "wrapped": "包裹",
+    "shoulders": "肩膀", "fold": "摺疊", "neatly": "整齊地", "wake": "醒來", "games": "遊戲",
+    "bad": "壞的；有害的", "eyes": "眼睛", "use": "使用", "search": "搜尋", "information": "資訊",
+    "write": "寫", "reports": "報告", "crashed": "當機", "lost": "遺失", "files": "檔案",
+    "keep": "保存；放", "pens": "筆", "erasers": "橡皮擦", "top": "頂端的", "open": "打開",
+    "second": "第二", "find": "找到", "pair": "一雙；一把", "scissors": "剪刀", "locked": "鎖上",
+    "secret": "秘密的", "diary": "日記", "hot": "熱的", "helps": "幫助", "relax": "放鬆",
+    "day": "天；日子", "time": "時間", "give": "給", "puppy": "小狗", "prefers": "較喜歡",
+    "bring": "帶來", "take": "拿；拍", "photos": "照片", "smile": "微笑", "say": "說",
+    "cheese": "起司", "new": "新的", "clear": "清晰的", "pictures": "照片；圖畫", "nap": "小睡",
+    "move": "移動", "potato": "馬鈴薯", "chips": "洋芋片", "turn": "轉；開關", "electric": "電的",
+    "classroom": "教室", "blowing": "吹", "cool": "涼爽的", "air": "空氣", "across": "穿過",
+    "even": "甚至", "afternoon": "下午", "still": "仍然", "students": "學生", "early": "早地",
+    "nights": "夜晚", "jump": "跳", "might": "可能", "fall": "跌倒", "hurt": "受傷",
+    "yet": "還", "power": "電力", "went": "去 (go過去式)", "lit": "點燃", "make": "許；做",
+    "wish": "願望", "blow": "吹", "cozy": "舒適溫馨的", "workbook": "習作", "leave": "離開",
+    "always": "總是", "tidy": "整潔的", "starts": "開始", "sat": "坐 (sit過去式)", "studied": "讀書",
+    "pick": "撿起", "trash": "垃圾", "throw": "丟", "away": "離開；掉", "slippery": "滑的",
+    "third": "第三", "building": "建築物", "rest": "休息", "old": "老的", "man": "男人",
+    "feeding": "餵食", "birds": "鳥", "beside": "在…旁邊", "basketball": "籃球", "players": "球員",
+    "during": "在…期間", "break": "休息時間", "pull": "拉", "join": "加入", "discussion": "討論",
+    "lean": "倚靠", "anyone": "任何人", "remember": "記得", "lock": "鎖上", "knocking": "敲門",
+    "close": "關閉", "quietly": "安靜地", "library": "圖書館", "practice": "練習", "learning": "學習",
+    "well": "好地", "schoolbag": "書包", "read": "閱讀", "bright": "明亮的", "studying": "讀書",
+    "bedside": "床邊", "curtains": "窗簾", "let": "讓", "wait": "等待", "until": "直到",
+    "traffic": "交通", "turns": "變成", "green": "綠色的", "washing": "洗", "makes": "使",
+    "easy": "容易的", "coin": "硬幣", "drink": "飲料", "knows": "知道", "boiling": "煮沸",
+    "tea": "茶", "soup": "湯", "stove": "爐子", "planted": "種植", "sunflower": "向日葵",
+    "red": "紅色的", "listening": "聽", "news": "新聞", "listened": "聽", "music": "音樂",
+    "road": "道路", "down": "向下", "trying": "嘗試", "milk": "牛奶", "juice": "果汁",
+    "fruit": "水果", "space": "空間", "three": "三", "people": "人們", "fell": "掉落；睡著",
+    "asleep": "睡著的", "watching": "觀看", "baseball": "棒球", "gray": "灰色的", "run": "跑",
+    "walk": "走", "elevator": "電梯", "help": "幫忙", "set": "擺設", "bowl": "碗",
+    "middle": "中間", "talked": "交談", "hair": "頭髮", "swimming": "游泳", "paper": "紙",
+    "wipe": "擦拭", "spilled": "灑出的", "snowing": "下雪", "outside": "外面", "rain": "雨",
+    "borrow": "借入", "torn": "撕破的", "page": "頁", "sticky": "黏的", "poster": "海報",
+    "roll": "捲", "wrap": "包裝", "gift": "禮物", "raining": "下雨", "forget": "忘記",
+    "share": "分享；共用", "bus": "公車", "calling": "打電話", "answer": "接聽；回答",
+    "class": "課堂；班級", "mom": "媽媽", "dad": "爸爸", "teacher": "老師", "student": "學生",
+    "showed": "展示", "interesting": "有趣的", "science": "科學", "funny": "好笑的",
+    "recorded": "錄製", "singing": "唱歌", "contest": "比賽", "favorite": "最喜愛的",
+    "show": "節目", "painting": "畫作", "draw": "畫", "clock": "時鐘", "hanging": "懸掛",
+    "took": "花費 (take過去式)", "years": "年", "bridge": "橋", "children": "孩子們",
+    "sandcastles": "沙堡", "beach": "海灘", "twigs": "細枝", "leaves": "樹葉", "nests": "鳥巢",
+    "shoes": "鞋子", "muddy": "泥濘的", "chinese": "中華的；中文", "year": "年",
+    "problem": "問題", "leaking": "漏水的", "pipe": "水管", "soap": "肥皂", "seconds": "秒",
+    "vegetables": "蔬菜", "sunday": "星期日"
+  };
+
+  let vocabDB = {};
+  let activeDateCode = "";
+  let editingDateCode = "";
+  let activeVocabList = [];
+  let currentMode = 'quiz';
+  let showAnsState = false;
+
+  // 抽考狀態
+  let isQuizStudentMode = false;
+  let currentQuizQuestions = [];
+  let quizUserAnswers = {};
+  let quizGradedResult = null;
+  let quizMistakeList = [];
+
+  // 文意測驗狀態
+  let contextType = 'fill';
+  let currentContextItems = [];
+  let ctxUserAnswers = {};
+  let ctxGradedResult = null;
+  let ctxMistakeList = [];
+
+  let lastQuizWordSet = new Set();
+  let lastContextWordSet = new Set();
+  let lastSentenceIndexMap = {};
+
+  // 計時器
+  let timerSeconds = 0;
+  let timerInterval = null;
+
+  // PWA 安裝提示
+  let deferredInstallPrompt = null;
+
+  function showToast(msg, duration = 2600) {
+    const el = document.getElementById('toast-banner');
+    el.innerText = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => {
+      el.classList.remove('show');
+    }, duration);
+  }
+
+  // ================= PWA Manifest 與 Service Worker =================
+  function setupPWA() {
+    try {
+      const manifestData = {
+        name: "Jim 811 單字力 — 互動單字練習 App",
+        short_name: "811單字力",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#1e272e",
+        theme_color: "#1e272e",
+        description: "英語單字抽考、文意填充與選擇題互動練習 App",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231e272e'/%3E%3Ctext x='96' y='118' font-size='78' text-anchor='middle' fill='%23fbc531' font-family='sans-serif' font-weight='900'%3E811%3C/text%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+      const manifestURL = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+    } catch (err) {
+      console.warn('Manifest 建立略過：', err);
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE_NAME = 'jim811-vocab-v1';
+        self.addEventListener('install', e => {
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', e => {
+          e.waitUntil(clients.claim());
+        });
+        self.addEventListener('fetch', e => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            caches.match(e.request).then(res => res || fetch(e.request).catch(() => res))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-native-install');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+  }
+
+  function openInstallGuide() {
+    const modal = document.getElementById('install-modal');
+    const btn = document.getElementById('btn-native-install');
+    if (btn && deferredInstallPrompt) btn.style.display = 'inline-flex';
+    modal.style.display = 'flex';
+  }
+
+  function closeInstallGuide() {
+    document.getElementById('install-modal').style.display = 'none';
+  }
+
+  async function triggerNativeInstall() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    closeInstallGuide();
+    if (outcome === 'accepted') {
+      showToast('🎉 已開始安裝 Jim 811 單字力 App！');
+    }
+  }
+
+  // ================= 計時器 =================
+  function startTimer() {
+    if (timerInterval) return;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    updateTimerDisplay();
+  }
+
+  function resetTimer() {
+    stopTimer();
+    timerSeconds = 0;
+    updateTimerDisplay();
+    startTimer();
+  }
+
+  function formatSeconds(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateTimerDisplay() {
+    const timeText = formatSeconds(timerSeconds);
+    document.querySelectorAll('.timer-display').forEach(boxEl => {
+      const textEl = boxEl.querySelector('.timer-text');
+      if (textEl) textEl.innerText = timeText;
+      boxEl.classList.toggle('running', Boolean(timerInterval));
+      boxEl.classList.toggle('warning', timerSeconds >= 180);
+    });
+  }
+
+  // ================= 全螢幕 =================
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {
+        showToast('目前裝置不支援全螢幕切換，可使用瀏覽器全螢幕功能');
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  // ================= 語音與中文提示 =================
+  function speakEnglish(text) {
+    try {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const cleanText = text.replace(/\(.*?\)/g, '').replace(/_{2,}/g, 'blank').trim();
+      if (!cleanText) return;
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.warn('語音播放錯誤：', err);
+    }
+  }
+
+  const tooltip = document.getElementById('hover-tooltip');
+  const isTouchDevice = () => window.matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+
+  function showTooltip(e, zhText) {
+    if (!zhText) return;
+    tooltip.innerText = zhText;
+    tooltip.style.display = 'block';
+    if (e && typeof e.clientX === 'number' && e.clientX > 0) {
+      moveTooltip(e);
+    } else {
+      tooltip.style.left = '50%';
+      tooltip.style.top = '80px';
+      tooltip.style.transform = 'translateX(-50%)';
+    }
+  }
+
+  function moveTooltip(e) {
+    if (tooltip.style.display === 'none' || isTouchDevice()) return;
+    tooltip.style.transform = 'none';
+    const x = Math.min(e.clientX + 14, window.innerWidth - tooltip.offsetWidth - 16);
+    const y = Math.max(e.clientY - 56, 12);
+    tooltip.style.left = Math.max(12, x) + 'px';
+    tooltip.style.top = y + 'px';
+  }
+
+  function hideTooltip() {
+    tooltip.style.display = 'none';
+    tooltip.style.transform = 'none';
+  }
+
+  document.addEventListener('mousemove', moveTooltip);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.interactive-word') && !e.target.closest('.mean-chip-btn')) {
+      hideTooltip();
+    }
+  });
+
+  function handleWordTap(event, word, zh) {
+    event.stopPropagation();
+    speakEnglish(word);
+    if (zh) {
+      showTooltip(event, `${word}：${zh}`);
+      if (isTouchDevice()) {
+        clearTimeout(handleWordTap._t);
+        handleWordTap._t = setTimeout(hideTooltip, 2400);
+      }
+    }
+  }
+
+  function lookupWordChinese(word) {
+    const clean = word.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+    if (!clean) return "";
+
+    for (const item of activeVocabList) {
+      const enBase = item.en.toLowerCase().split('(')[0].trim();
+      if (enBase === clean) return item.zh;
+    }
+
+    let best = null;
+    for (const item of activeVocabList) {
+      const enBase = item.en.toLowerCase().split('(')[0].trim();
+      if (enBase.includes(clean)) {
+        if (!best || enBase.length < best.len) {
+          best = { zh: item.zh, len: enBase.length };
+        }
+      }
+    }
+    if (best) return best.zh;
+
+    return commonDict[clean] || "";
+  }
+
+  function makeSentenceInteractive(sentenceText) {
+    return sentenceText.split(' ').map(token => {
+      if (token.includes('_______')) return token;
+      const pureWord = token.replace(/[^a-zA-Z]/g, '');
+      if (!pureWord) return token;
+      const zh = lookupWordChinese(pureWord);
+      const safeWord = pureWord.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeZh = zh.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `<span class="interactive-word"
+        onmouseenter="if(!isTouchDevice()) showTooltip(event, '${safeZh}')"
+        onmouseleave="hideTooltip()"
+        onclick="handleWordTap(event, '${safeWord}', '${safeZh}')"
+        title="點擊聽發音與看中文">${token}</span>`;
+    }).join(' ');
+  }
+
+  // ================= 日期與資料庫核心 =================
+  function getTodayInfo() {
+    const now = new Date();
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const w = days[now.getDay()];
+    const code = String(m).padStart(2, '0') + String(d).padStart(2, '0');
+    return { display: `${m}/${d} (${w})`, code };
+  }
+
+  function formatCodeToLabel(code) {
+    if (!/^\d{4}$/.test(code)) return code;
+    const m = parseInt(code.slice(0, 2), 10);
+    const d = parseInt(code.slice(2, 4), 10);
+    return `${m}/${d} (${code})`;
+  }
+
+  function parseVocab(text) {
+    const lines = text.split('\n');
+    const result = [];
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) continue;
+
+      if (line.includes('|')) {
+        const parts = line.split('|');
+        const en = parts[0].trim();
+        const zh = parts.slice(1).join(' ').trim();
+        if (en && zh) result.push({ en, zh });
+      } else {
+        const zhIdx = line.search(/[\u4e00-\u9fa5]/);
+        if (zhIdx > 0) {
+          const en = line.slice(0, zhIdx).trim();
+          const zh = line.slice(zhIdx).trim();
+          if (en && zh) result.push({ en, zh });
+        }
+      }
+    }
+    return result;
+  }
+
+  function normalizeEnglishAnswer(str) {
+    return (str || '')
+      .toLowerCase()
+      .replace(/\(.*?\)/g, '')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isEnglishMatch(userInput, targetEn) {
+    const u = normalizeEnglishAnswer(userInput);
+    if (!u) return false;
+    const fullTarget = normalizeEnglishAnswer(targetEn);
+    if (u === fullTarget) return true;
+    const baseTarget = normalizeEnglishAnswer(targetEn.split('(')[0]);
+    if (u === baseTarget) return true;
+    const parenMatch = targetEn.match(/\((.*?)\)/);
+    if (parenMatch && normalizeEnglishAnswer(parenMatch[1]) === u) return true;
+    return false;
+  }
+
+  function isChineseMatch(userInput, targetZh) {
+    const u = (userInput || '').trim().replace(/\s+/g, '');
+    if (!u) return false;
+    const candidates = targetZh
+      .split(/[；、，/;,]+/)
+      .map(s => s.replace(/\(.*?\)/g, '').replace(/…/g, '').trim())
+      .filter(Boolean);
+    return candidates.some(c => u === c || (u.length >= 2 && c.includes(u)));
+  }
+
+  function smartPickWords(pool, count, lastSet) {
+    const fresh = pool.filter(item => !lastSet.has(item.en)).sort(() => Math.random() - 0.5);
+    const used = pool.filter(item => lastSet.has(item.en)).sort(() => Math.random() - 0.5);
+    return [...fresh, ...used].slice(0, count);
+  }
+
+  function syncTextToChecklist() {
+    const text = document.getElementById('vocab-textarea').value;
+    const parsed = parseVocab(text);
+    const area = document.getElementById('checklist-area');
+    area.innerHTML = '';
+
+    parsed.forEach((item) => {
+      const label = document.createElement('label');
+      label.className = 'check-item';
+      label.innerHTML = `
+        <input type="checkbox" checked data-en="${item.en.replace(/"/g, '&quot;')}" data-zh="${item.zh.replace(/"/g, '&quot;')}" onchange="updateCheckedCount(this)">
+        <span style="color:#00a8ff; font-weight:800; min-width:120px;">${item.en}</span>
+        <span>${item.zh}</span>
+      `;
+      area.appendChild(label);
+    });
+    updateCheckedCount();
+  }
+
+  function toggleAllChecks(state) {
+    const boxes = document.querySelectorAll('#checklist-area input[type="checkbox"]');
+    boxes.forEach(b => {
+      b.checked = state;
+      b.parentElement.classList.toggle('unchecked', !state);
+    });
+    updateCheckedCount();
+  }
+
+  function updateCheckedCount(checkbox) {
+    if (checkbox) {
+      checkbox.parentElement.classList.toggle('unchecked', !checkbox.checked);
+    }
+    const checked = document.querySelectorAll('#checklist-area input[type="checkbox"]:checked').length;
+    document.getElementById('checked-count').innerText = checked;
+  }
+
+  function saveDBToStorage() {
+    try {
+      localStorage.setItem('jim811_vocab_db', JSON.stringify(vocabDB));
+    } catch (err) {
+      console.warn('儲存題庫失敗：', err);
+    }
+  }
+
+  function applyCheckedAndStart() {
+    const checkedBoxes = document.querySelectorAll('#checklist-area input[type="checkbox"]:checked');
+    if (checkedBoxes.length < 5) {
+      showToast(`目前只勾選了 ${checkedBoxes.length} 個單字，至少需要勾選 5 個單字喔！`);
+      return;
+    }
+    if (checkedBoxes.length < 10) {
+      showToast(`已勾選 ${checkedBoxes.length} 字：文意測驗可出題，投影抽考建議至少 10 字。`, 3400);
+    }
+
+    const selectedList = Array.from(checkedBoxes).map(b => ({
+      en: b.getAttribute('data-en'),
+      zh: b.getAttribute('data-zh')
+    }));
+
+    const topic = document.getElementById('topic-input').value.trim() || `${editingDateCode} 單字`;
+    const normalizedText = selectedList.map(item => `${item.en} | ${item.zh}`).join('\n');
+
+    vocabDB[editingDateCode] = { topic, text: normalizedText };
+    saveDBToStorage();
+
+    activeDateCode = editingDateCode;
+    activeVocabList = selectedList;
+    lastQuizWordSet.clear();
+    lastContextWordSet.clear();
+
+    refreshDateSelectors();
+    document.getElementById('current-topic').innerText = `單元：${topic}`;
+    document.getElementById('context-topic').innerText = `單元：${topic}`;
+
+    generateQuiz();
+    generateContextQuiz();
+    switchMode('quiz');
+    showToast(`✅ 已套用「${topic}」(${selectedList.length} 字)`);
+  }
+
+  function loadDateForQuiz(code) {
+    if (!vocabDB[code]) return;
+    activeDateCode = code;
+    const entry = vocabDB[code];
+    activeVocabList = parseVocab(entry.text);
+    lastQuizWordSet.clear();
+    lastContextWordSet.clear();
+
+    document.getElementById('current-topic').innerText = `單元：${entry.topic}`;
+    document.getElementById('context-topic').innerText = `單元：${entry.topic}`;
+
+    const select = document.getElementById('quiz-date-select');
+    select.value = code;
+
+    generateQuiz();
+    generateContextQuiz();
+  }
+
+  function onSelectDateChange(code) {
+    loadDateForQuiz(code);
+  }
+
+  function refreshDateSelectors() {
+    const codes = Object.keys(vocabDB).sort();
+    const select = document.getElementById('quiz-date-select');
+    select.innerHTML = '';
+
+    codes.forEach(code => {
+      const count = parseVocab(vocabDB[code].text).length;
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.innerText = `題庫：${formatCodeToLabel(code)} [${count}字]`;
+      select.appendChild(opt);
+    });
+
+    if (activeDateCode && vocabDB[activeDateCode]) {
+      select.value = activeDateCode;
+    }
+
+    const listContainer = document.getElementById('saved-dates-list');
+    listContainer.innerHTML = '';
+    codes.forEach(code => {
+      const count = parseVocab(vocabDB[code].text).length;
+      const div = document.createElement('div');
+      div.className = `date-card ${code === editingDateCode ? 'active' : ''}`;
+      div.innerHTML = `
+        <div>
+          <strong style="color:#fbc531; font-size:1.05rem;">${formatCodeToLabel(code)}</strong>
+          <div style="font-size:0.82rem; color:#dcdde1; margin-top:2px;">${vocabDB[code].topic}</div>
+        </div>
+        <span style="background:#11161a; padding:3px 9px; border-radius:999px; font-size:0.8rem; font-weight:700; color:#4cd137;">${count} 字</span>
+      `;
+      div.onclick = () => selectDateToEdit(code);
+      listContainer.appendChild(div);
+    });
+  }
+
+  function selectDateToEdit(code) {
+    editingDateCode = code;
+    const entry = vocabDB[code];
+    document.getElementById('editing-date-label').innerText = code;
+    document.getElementById('topic-input').value = entry.topic;
+    document.getElementById('vocab-textarea').value = entry.text;
+    syncTextToChecklist();
+    refreshDateSelectors();
+  }
+
+  function createNewDateEntry() {
+    const input = prompt("請輸入四碼月份日期（例如 1126 代表 11月26日）：");
+    if (!input) return;
+    const code = input.trim();
+    if (!/^\d{4}$/.test(code)) {
+      showToast("請輸入正確的四位數字格式，例如 1126");
+      return;
+    }
+    if (!vocabDB[code]) {
+      vocabDB[code] = { topic: `${code.slice(0, 2)}/${code.slice(2, 4)} 每日單字`, text: "" };
+      saveDBToStorage();
+    }
+    selectDateToEdit(code);
+    showToast(`已建立 ${formatCodeToLabel(code)} 題庫`);
+  }
+
+  function deleteCurrentDateEntry() {
+    const codes = Object.keys(vocabDB);
+    if (codes.length <= 1) {
+      showToast("至少需保留一組日期題庫");
+      return;
+    }
+    delete vocabDB[editingDateCode];
+    saveDBToStorage();
+    const nextCode = Object.keys(vocabDB).sort()[0];
+    selectDateToEdit(nextCode);
+    if (activeDateCode === editingDateCode) {
+      loadDateForQuiz(nextCode);
+    }
+    showToast("已刪除該日期題庫");
+  }
+
+  // ================= 投影抽考 (1~10題) =================
+  function setQuizStudentMode(enabled) {
+    isQuizStudentMode = enabled;
+    document.getElementById('btn-quiz-proj').classList.toggle('active', !enabled);
+    document.getElementById('btn-quiz-student').classList.toggle('active', enabled);
+    document.getElementById('btn-grade-quiz').style.display = enabled ? 'inline-flex' : 'none';
+    if (!enabled) {
+      document.getElementById('quiz-summary').classList.remove('active');
+      document.getElementById('btn-retry-quiz-mistakes').style.display = 'none';
+    }
+    renderQuizBoard();
+  }
+
+  function generateQuiz(customList = null) {
+    const pool = customList || activeVocabList;
+    if (!pool || pool.length < 5) {
+      showToast("題庫單字不足，請先至「匯入與範圍確認」勾選單字");
+      return;
+    }
+
+    showAnsState = false;
+    quizUserAnswers = {};
+    quizGradedResult = null;
+    quizMistakeList = [];
+    document.getElementById('quiz-board').classList.remove('show-ans');
+    document.getElementById('quiz-summary').classList.remove('active');
+    document.getElementById('btn-retry-quiz-mistakes').style.display = 'none';
+
+    if (customList) {
+      // 錯題重練：前一半中翻英、後一半英翻中
+      const half = Math.ceil(customList.length / 2);
+      currentQuizQuestions = [
+        ...customList.slice(0, half).map((item, i) => ({
+          id: `q-${i}`,
+          num: i + 1,
+          type: 'zh2en',
+          item
+        })),
+        ...customList.slice(half).map((item, i) => ({
+          id: `q-${half + i}`,
+          num: half + i + 1,
+          type: 'en2zh',
+          item
+        }))
+      ];
+    } else {
+      const count = Math.min(10, pool.length);
+      const picked = smartPickWords(pool, count, lastQuizWordSet);
+      lastQuizWordSet = new Set(picked.map(item => item.en));
+
+      const reshuffled = [...picked].sort(() => Math.random() - 0.5);
+      const zhCount = Math.ceil(reshuffled.length / 2);
+      const zhQuestions = reshuffled.slice(0, zhCount);
+      const enQuestions = reshuffled.slice(zhCount);
+
+      currentQuizQuestions = [
+        ...zhQuestions.map((item, idx) => ({
+          id: `q-${idx}`,
+          num: idx + 1,
+          type: 'zh2en',
+          item
+        })),
+        ...enQuestions.map((item, idx) => ({
+          id: `q-${zhCount + idx}`,
+          num: zhCount + idx + 1,
+          type: 'en2zh',
+          item
+        }))
+      ];
+    }
+
+    renderQuizBoard();
+    resetTimer();
+  }
+
+  function renderQuizBoard() {
+    const colZh = document.getElementById('col-zh');
+    const colEn = document.getElementById('col-en');
+    colZh.innerHTML = '';
+    colEn.innerHTML = '';
+
+    currentQuizQuestions.forEach(q => {
+      const { id, num, type, item } = q;
+      const safeEn = item.en.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeZh = item.zh.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const userVal = quizUserAnswers[id] || '';
+      const graded = quizGradedResult ? quizGradedResult[id] : null;
+
+      let stateClass = '';
+      if (graded === true) stateClass = 'is-correct';
+      else if (graded === false) stateClass = 'is-wrong';
+
+      const promptHtml = type === 'zh2en'
+        ? `<span>${item.zh}</span>`
+        : `<span class="interactive-word"
+            onmouseenter="if(!isTouchDevice()) showTooltip(event, '${safeZh}')"
+            onmouseleave="hideTooltip()"
+            onclick="handleWordTap(event, '${safeEn}', '${safeZh}')">${item.en}</span>
+           <button class="mean-chip-btn" onclick="handleWordTap(event, '${safeEn}', '${safeZh}')">中文/發音</button>`;
+
+      const ansHtml = type === 'zh2en'
+        ? `<span class="q-ans"><span class="interactive-word" onclick="event.stopPropagation(); speakEnglish('${safeEn}')">🔊 ${item.en}</span></span>`
+        : `<span class="q-ans">${item.zh}</span>`;
+
+      let studentBoxHtml = '';
+      if (isQuizStudentMode) {
+        const placeholder = type === 'zh2en' ? '輸入英文單字...' : '輸入中文意思...';
+        let feedbackHtml = '';
+        if (graded === true) {
+          feedbackHtml = `<span class="self-feedback feedback-ok">✓ 答對</span>`;
+        } else if (graded === false) {
+          const correctText = type === 'zh2en' ? item.en : item.zh;
+          feedbackHtml = `<span class="self-feedback feedback-bad">✕ 正解：${correctText}</span>`;
+        }
+
+        studentBoxHtml = `
+          <div class="student-self-box">
+            <input type="text" class="self-input" value="${userVal.replace(/"/g, '&quot;')}"
+              placeholder="${placeholder}"
+              oninput="quizUserAnswers['${id}'] = this.value"
+              onkeydown="if(event.key==='Enter') gradeQuizAnswers()">
+            <button class="btn-secondary" style="padding:6px 10px; min-height:36px; font-size:0.85rem;"
+              onclick="speakEnglish('${safeEn}')">🔊 聽發音</button>
+            ${feedbackHtml}
+          </div>
+        `;
+      }
+
+      const cardHtml = `
+        <div class="quiz-item ${stateClass}">
+          <div class="quiz-item-main">
+            <span class="q-num">${num}.</span>
+            ${promptHtml}
+            ${ansHtml}
+          </div>
+          ${studentBoxHtml}
+        </div>
+      `;
+
+      if (type === 'zh2en') colZh.innerHTML += cardHtml;
+      else colEn.innerHTML += cardHtml;
+    });
+  }
+
+  function gradeQuizAnswers() {
+    if (!currentQuizQuestions.length) return;
+    const resultMap = {};
+    const mistakes = [];
+    let correctCount = 0;
+
+    currentQuizQuestions.forEach(q => {
+      const val = quizUserAnswers[q.id] || '';
+      const ok = q.type === 'zh2en'
+        ? isEnglishMatch(val, q.item.en)
+        : isChineseMatch(val, q.item.zh);
+      resultMap[q.id] = ok;
+      if (ok) correctCount++;
+      else mistakes.push(q.item);
+    });
+
+    quizGradedResult = resultMap;
+    quizMistakeList = mistakes;
+    stopTimer();
+    renderQuizBoard();
+    renderSummaryPanel('quiz-summary', 'btn-retry-quiz-mistakes', correctCount, currentQuizQuestions.length, mistakes);
+  }
+
+  // ================= 文意測驗 (11~15題) =================
+  function generateContextQuiz(customList = null) {
+    const pool = customList || activeVocabList;
+    if (!pool || pool.length < 1) {
+      showToast("題庫單字不足，請先至「匯入與範圍確認」勾選單字");
+      return;
+    }
+
+    ctxUserAnswers = {};
+    ctxGradedResult = null;
+    ctxMistakeList = [];
+    document.getElementById('context-summary').classList.remove('active');
+    document.getElementById('btn-retry-ctx-mistakes').style.display = 'none';
+
+    const count = customList ? customList.length : Math.min(5, pool.length);
+    const picked = customList ? [...customList] : smartPickWords(pool, count, lastContextWordSet);
+    if (!customList) {
+      lastContextWordSet = new Set(picked.map(item => item.en));
+    }
+
+    currentContextItems = picked.map((item, idx) => {
+      const key = item.en.toLowerCase();
+      const bankList = sentenceBank[key];
+      let selectedSentence = "";
+
+      if (bankList && bankList.length > 0) {
+        const prevIdx = lastSentenceIndexMap[key];
+        let nextIdx = Math.floor(Math.random() * bankList.length);
+        if (bankList.length > 1 && nextIdx === prevIdx) {
+          nextIdx = (nextIdx + 1) % bankList.length;
+        }
+        lastSentenceIndexMap[key] = nextIdx;
+        selectedSentence = bankList[nextIdx];
+      } else {
+        const prevTpl = lastSentenceIndexMap[key];
+        let nextTpl = Math.floor(Math.random() * dynamicTemplates.length);
+        if (nextTpl === prevTpl) {
+          nextTpl = (nextTpl + 1) % dynamicTemplates.length;
+        }
+        lastSentenceIndexMap[key] = nextTpl;
+        selectedSentence = dynamicTemplates[nextTpl](item.zh, "_______");
+      }
+
+      const cleanWord = item.en.split('(')[0].trim();
+      const distractorPool = activeVocabList
+        .filter(v => v.en.split('(')[0].trim().toLowerCase() !== cleanWord.toLowerCase())
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map(v => v.en.split('(')[0].trim());
+
+      const fallbackPool = ['house', 'table', 'window', 'garden', 'clean', 'fix']
+        .filter(w => w.toLowerCase() !== cleanWord.toLowerCase() && !distractorPool.includes(w));
+
+      while (distractorPool.length < 3 && fallbackPool.length > 0) {
+        distractorPool.push(fallbackPool.shift());
+      }
+
+      const options = [cleanWord, ...distractorPool.slice(0, 3)].sort(() => Math.random() - 0.5);
+
+      return {
+        id: `ctx-${idx}`,
+        num: 11 + idx,
+        en: item.en,
+        cleanWord,
+        zh: item.zh,
+        sentenceTemplate: selectedSentence,
+        options
+      };
+    });
+
+    renderContextQuiz();
+  }
+
+  function setContextType(type) {
+    contextType = type;
+    document.getElementById('btn-ctx-fill').classList.toggle('active', type === 'fill');
+    document.getElementById('btn-ctx-choice').classList.toggle('active', type === 'choice');
+    ctxUserAnswers = {};
+    ctxGradedResult = null;
+    document.getElementById('context-summary').classList.remove('active');
+    renderContextQuiz();
+  }
+
+  function changeContextFontSize(delta) {
+    const root = document.documentElement;
+    let currentSize = parseFloat(getComputedStyle(root).getPropertyValue('--ctx-font-size'));
+    if (isNaN(currentSize)) currentSize = 1.75;
+    let newSize = Math.min(3.2, Math.max(1.15, Number((currentSize + delta).toFixed(2))));
+    root.style.setProperty('--ctx-font-size', newSize + 'rem');
+    try {
+      localStorage.setItem('jim811_ctx_fontsize', newSize);
+    } catch (e) {}
+    showToast(`文意測驗字體：${newSize}rem`);
+  }
+
+  function selectChoiceOption(qId, optionWord) {
+    ctxUserAnswers[qId] = optionWord;
+    speakEnglish(optionWord);
+    renderContextQuiz();
+  }
+
+  function renderContextQuiz() {
+    const container = document.getElementById('context-list');
+    container.innerHTML = '';
+
+    currentContextItems.forEach(item => {
+      const { id, num, cleanWord, en, zh, sentenceTemplate, options } = item;
+      const firstLetter = cleanWord.charAt(0);
+      const lastLetter = cleanWord.charAt(cleanWord.length - 1);
+      const safeWord = cleanWord.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeZh = zh.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const graded = ctxGradedResult ? ctxGradedResult[id] : null;
+      const userVal = ctxUserAnswers[id] || '';
+
+      let itemStateClass = '';
+      if (graded === true) itemStateClass = 'is-correct';
+      else if (graded === false) itemStateClass = 'is-wrong';
+
+      const parts = sentenceTemplate.split('_______');
+      const leftInteractive = makeSentenceInteractive(parts[0] || "");
+      const rightInteractive = makeSentenceInteractive(parts[1] || "");
+
+      let bodyHtml = '';
+
+      if (contextType === 'fill') {
+        const hintLabel = showAnsState
+          ? `<span class="blank-line interactive-word" onclick="handleWordTap(event, '${safeWord}', '${safeZh}')">${cleanWord}</span>`
+          : `<span class="blank-line" title="首尾字母提示">${firstLetter}_____${lastLetter}</span>`;
+
+        bodyHtml = `
+          <div class="context-sentence">
+            <span style="color:var(--accent-yellow); font-weight:900;">${num}.</span>
+            <div class="q-text-wrap">
+              ${leftInteractive}${hintLabel}${rightInteractive}
+            </div>
+          </div>
+          <div class="item-footer-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1;">
+              <input type="text" class="fill-input-inline" value="${userVal.replace(/"/g, '&quot;')}"
+                placeholder="輸入單字 (${firstLetter}...${lastLetter})"
+                oninput="ctxUserAnswers['${id}'] = this.value"
+                onkeydown="if(event.key==='Enter') gradeContextAnswers()">
+              <button class="mean-chip-btn" onclick="handleWordTap(event, '${safeWord}', '${safeZh}')">💡 提示中文</button>
+              <button class="mean-chip-btn" onclick="event.stopPropagation(); speakEnglish('${safeWord}')">🔊 聽答案發音</button>
+              <button class="mean-chip-btn" onclick="event.stopPropagation(); speakEnglish('${sentenceTemplate.replace('_______', cleanWord).replace(/'/g, "\\'")}')">🗣️ 朗讀整句</button>
+            </div>
+            ${graded === true ? `<span class="self-feedback feedback-ok">✓ 答對！(${en}：${zh})</span>` : ''}
+            ${graded === false ? `<span class="self-feedback feedback-bad">✕ 正解：${cleanWord}（${zh}）</span>` : ''}
+          </div>
+        `;
+      } else {
+        const blankDisplay = showAnsState || graded !== null
+          ? `<span class="blank-line interactive-word" onclick="handleWordTap(event, '${safeWord}', '${safeZh}')">${cleanWord}</span>`
+          : `<span class="blank-line">&nbsp;&nbsp;&nbsp;&nbsp;</span>`;
+
+        const labels = ['(A)', '(B)', '(C)', '(D)'];
+        const optionsHtml = options.map((opt, idx) => {
+          const safeOpt = opt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const isSelected = userVal === opt;
+          const isCorrectOpt = opt.toLowerCase() === cleanWord.toLowerCase();
+
+          let btnClass = 'choice-btn';
+          if (graded !== null) {
+            if (isCorrectOpt) btnClass += ' correct';
+            else if (isSelected && !isCorrectOpt) btnClass += ' wrong';
+          } else if (showAnsState && isCorrectOpt) {
+            btnClass += ' correct';
+          } else if (isSelected) {
+            btnClass += ' selected';
+          }
+
+          return `
+            <button class="${btnClass}" onclick="selectChoiceOption('${id}', '${safeOpt}')">
+              ${labels[idx]} ${opt}
+            </button>
+          `;
+        }).join('');
+
+        bodyHtml = `
+          <div class="context-sentence">
+            <span style="color:var(--accent-yellow); font-weight:900;">${num}.</span>
+            <div class="q-text-wrap">
+              ${leftInteractive}${blankDisplay}${rightInteractive}
+            </div>
+          </div>
+          <div class="choice-options">${optionsHtml}</div>
+          <div class="item-footer-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="mean-chip-btn" onclick="handleWordTap(event, '${safeWord}', '${safeZh}')">💡 提示中文</button>
+              <button class="mean-chip-btn" onclick="event.stopPropagation(); speakEnglish('${sentenceTemplate.replace('_______', cleanWord).replace(/'/g, "\\'")}')">🗣️ 朗讀整句</button>
+            </div>
+            ${graded === true ? `<span class="self-feedback feedback-ok">✓ 答對！(${cleanWord}：${zh})</span>` : ''}
+            ${graded === false ? `<span class="self-feedback feedback-bad">✕ 正解：${cleanWord}（${zh}）</span>` : ''}
+          </div>
+        `;
+      }
+
+      container.innerHTML += `
+        <div class="context-item ${itemStateClass}">
+          ${bodyHtml}
+        </div>
+      `;
+    });
+  }
+
+  function gradeContextAnswers() {
+    if (!currentContextItems.length) return;
+    const resultMap = {};
+    const mistakes = [];
+    let correctCount = 0;
+
+    currentContextItems.forEach(item => {
+      const val = ctxUserAnswers[item.id] || '';
+      const ok = normalizeEnglishAnswer(val) === normalizeEnglishAnswer(item.cleanWord);
+      resultMap[item.id] = ok;
+      if (ok) correctCount++;
+      else mistakes.push({ en: item.en, zh: item.zh });
+    });
+
+    ctxGradedResult = resultMap;
+    ctxMistakeList = mistakes;
+    stopTimer();
+    renderContextQuiz();
+    renderSummaryPanel('context-summary', 'btn-retry-ctx-mistakes', correctCount, currentContextItems.length, mistakes);
+  }
+
+  // ================= 成績結算與錯題重練 =================
+  function renderSummaryPanel(panelId, retryBtnId, correctCount, totalCount, mistakes) {
+    const panel = document.getElementById(panelId);
+    const retryBtn = document.getElementById(retryBtnId);
+    const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    const elapsed = formatSeconds(timerSeconds);
+
+    let comment = '再接再厲，點擊單字聽發音並重練錯題！';
+    if (accuracy === 100) comment = '🌟 太棒了！全對滿分達成！';
+    else if (accuracy >= 80) comment = '👏 表現很棒！只差一點點就全對了！';
+
+    const mistakesHtml = mistakes.length > 0
+      ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+          ${mistakes.map(m => {
+            const safeEn = m.en.split('(')[0].trim().replace(/'/g, "\\'");
+            return `<span class="mistake-chip">
+              <span>${m.en}（${m.zh}）</span>
+              <button class="mean-chip-btn" onclick="speakEnglish('${safeEn}')">🔊</button>
+            </span>`;
+          }).join('')}
+        </div>`
+      : `<div style="color:var(--accent-green); font-weight:700;">🎉 本輪無錯題！</div>`;
+
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="font-size:1.25rem; font-weight:900; color:var(--accent-yellow);">
+          🏆 本輪得分：${correctCount} / ${totalCount} 題（正確率 ${accuracy}%）｜⏱️ 用時 ${elapsed}
+        </div>
+        <div style="font-size:0.98rem; font-weight:700; color:#f5f6fa;">${comment}</div>
+      </div>
+      <div>
+        <div style="font-size:0.92rem; color:#dcdde1; font-weight:700;">本輪錯題清單：</div>
+        ${mistakesHtml}
+      </div>
+    `;
+    panel.classList.add('active');
+    if (retryBtn) {
+      retryBtn.style.display = mistakes.length > 0 ? 'inline-flex' : 'none';
+    }
+  }
+
+  function retryMistakes(mode) {
+    if (mode === 'quiz' && quizMistakeList.length > 0) {
+      generateQuiz(quizMistakeList);
+      showToast(`🔁 已為你產生 ${quizMistakeList.length} 題錯題重練`);
+    } else if (mode === 'context' && ctxMistakeList.length > 0) {
+      generateContextQuiz(ctxMistakeList);
+      showToast(`🔁 已為你產生 ${ctxMistakeList.length} 題文意錯題重練`);
+    }
+  }
+
+  function rerollCurrentMode() {
+    if (currentMode === 'context') {
+      generateContextQuiz();
+      showToast('🎲 已重新產生 5 題文意測驗');
+    } else {
+      switchMode('quiz');
+      generateQuiz();
+      showToast('🎲 已重新產生抽考題目');
+    }
+  }
+
+  function toggleAnswers() {
+    showAnsState = !showAnsState;
+    document.getElementById('quiz-board').classList.toggle('show-ans', showAnsState);
+    renderContextQuiz();
+    showToast(showAnsState ? '👁️ 已顯示答案' : '🙈 已隱藏答案');
+  }
+
+  function switchMode(mode) {
+    currentMode = mode;
+    hideTooltip();
+    document.getElementById('mode-quiz').style.display = mode === 'quiz' ? 'flex' : 'none';
+    document.getElementById('mode-context').style.display = mode === 'context' ? 'flex' : 'none';
+    document.getElementById('mode-manage').style.display = mode === 'manage' ? 'flex' : 'none';
+
+    document.getElementById('btn-tab-quiz').classList.toggle('nav-active', mode === 'quiz');
+    document.getElementById('btn-tab-context').classList.toggle('nav-active', mode === 'context');
+    document.getElementById('btn-tab-manage').classList.toggle('nav-active', mode === 'manage');
+
+    if (mode === 'context' && currentContextItems.length === 0) {
+      generateContextQuiz();
+    }
+    if (mode === 'manage') {
+      selectDateToEdit(activeDateCode || Object.keys(vocabDB)[0]);
+    }
+  }
+
+  // ================= OCR 批次辨識 =================
+  async function handleBatchImageUpload(event) {
+    const files = Array.from(event.target.files);
+    if (files.length === 0) return;
+
+    const status = document.getElementById('ocr-status');
+    let lastProcessedCode = "";
+
+    try {
+      const worker = await Tesseract.createWorker(['eng', 'chi_tra']);
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const match = file.name.match(/(\d{4})/);
+        const dateCode = match ? match[1] : getTodayInfo().code;
+
+        status.innerText = `⏳ (${i + 1}/${files.length}) 正在辨識 [${file.name}] ➔ 存入 ${dateCode}...`;
+
+        const ret = await worker.recognize(file);
+        const formatted = autoFormatOCRText(ret.data.text);
+
+        vocabDB[dateCode] = {
+          topic: `${dateCode.slice(0, 2)}/${dateCode.slice(2, 4)} 每日單字`,
+          text: formatted
+        };
+        lastProcessedCode = dateCode;
+      }
+
+      await worker.terminate();
+      saveDBToStorage();
+      refreshDateSelectors();
+
+      if (lastProcessedCode) {
+        selectDateToEdit(lastProcessedCode);
+      }
+      status.innerText = `✅ 已完成 ${files.length} 張照片辨識！請確認右側打勾範圍後按下「確認範圍無誤」。`;
+    } catch (err) {
+      status.innerText = '❌ 批次辨識發生錯誤，請確認網路連線後重試。';
+      console.error(err);
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  function autoFormatOCRText(raw) {
+    const lines = raw.split('\n');
+    let output = [];
+    const pairRegex = /([a-zA-Z\s\(\)\-\/]+)\s+([\u4e00-\u9fa5；、，（）]+)/g;
+    for (let line of lines) {
+      let match;
+      while ((match = pairRegex.exec(line)) !== null) {
+        const en = match[1].trim();
+        const zh = match[2].trim();
+        if (en.length > 1 && zh.length >= 1) {
+          output.push(`${en} | ${zh}`);
+        }
+      }
+    }
+    return output.length > 0 ? output.join('\n') : raw;
+  }
+
+  // ================= 初始化 =================
+  window.onload = () => {
+    setupPWA();
+
+    const today = getTodayInfo();
+    document.getElementById('today-date').innerText = today.display;
+
+    try {
+      const savedDB = localStorage.getItem('jim811_vocab_db');
+      if (savedDB) {
+        vocabDB = JSON.parse(savedDB);
+      }
+    } catch (err) {
+      vocabDB = {};
+    }
+
+    if (!vocabDB || Object.keys(vocabDB).length === 0) {
+      vocabDB = {
+        [today.code]: {
+          topic: '15. Houses & apartments 房屋',
+          text: defaultVocabText
+        }
+      };
+      saveDBToStorage();
+    }
+
+    const targetCode = vocabDB[today.code] ? today.code : Object.keys(vocabDB).sort().pop();
+    activeDateCode = targetCode;
+    editingDateCode = targetCode;
+
+    try {
+      const savedFontSize = localStorage.getItem('jim811_ctx_fontsize');
+      if (savedFontSize) {
+        document.documentElement.style.setProperty('--ctx-font-size', savedFontSize + 'rem');
+      }
+    } catch (err) {}
+
+    refreshDateSelectors();
+    loadDateForQuiz(targetCode);
+    setContextType('fill');
+  };
+</script>
+</body>
+</html>
