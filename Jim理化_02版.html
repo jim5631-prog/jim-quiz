@@ -1,0 +1,3265 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Jim 理化｜段考大挑戰-精熟挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, textarea, select {
+      user-select: text;
+    }
+    html, body {
+      touch-action: manipulation;
+      background-color: #f1f5f9;
+      overscroll-behavior-y: none;
+    }
+    .option-btn {
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+    #scratchpad-canvas {
+      touch-action: none;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center font-black text-lg shadow-inner shrink-0">
+          Jim
+        </div>
+        <div>
+          <h1 id="app-main-title" class="font-bold text-base sm:text-lg tracking-wide leading-tight">Jim 理化｜段考大挑戰-精熟挑戰</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-record-submit" onclick="triggerRecordAndSendScore(false)" class="hidden items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black px-3 py-2 rounded-xl text-xs sm:text-sm shadow transition">
+          <span>📊 闖關記錄（回報分數）</span>
+        </button>
+
+        <button id="btn-toggle-scratchpad" onclick="toggleScratchpad()" class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          <span>草稿板</span>
+        </button>
+
+        <button onclick="openTeacherLogin()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+    <!-- 畫面 1：學生登入頁 -->
+    <section id="view-login" class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-10 animate-pop">
+      <div class="text-center mb-6">
+        <h2 id="login-exam-title" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">段考大挑戰-精熟挑戰</h2>
+        <p class="text-slate-500 text-base sm:text-lg">同時間多人上線題目與選項自動錯開，愈多次登入敘述難度越高！</p>
+      </div>
+
+      <div class="mb-6 bg-sky-50/80 border border-sky-200 rounded-2xl p-4 sm:p-5 text-sm sm:text-base text-sky-950 space-y-2 leading-relaxed">
+        <div class="font-black text-base sm:text-lg text-sky-900">📌 闖關規則與難度升階機制：</div>
+        <div>1. <strong>計分與分數回報：</strong>過一關得 5 分，每次上線回報總分，採計最高分。</div>
+        <div>2. <strong>同時間錯開與登入升階：</strong>同時上線題目與選項錯開；登入愈多次難度愈高，也可自選高難度。</div>
+        <div>3. <strong>獎勵：</strong>完成挑戰者可得到<strong class="text-indigo-700">平時成績高分</strong>獎勵與<strong class="text-amber-600">神秘小禮物</strong>！</div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+        <div>
+          <label for="input-class" class="block text-base sm:text-lg font-black text-slate-800 mb-2">班級</label>
+          <input id="input-class" type="text" autocomplete="off" name="stu_class_no_autofill" inputmode="numeric" maxlength="5" placeholder="例如：909 或 918" oninput="updateLoginPreview()" class="w-full text-xl sm:text-2xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition" />
+        </div>
+        <div>
+          <label for="input-seat" class="block text-base sm:text-lg font-black text-slate-800 mb-2">座號</label>
+          <input id="input-seat" type="tel" autocomplete="off" name="stu_seat_no_autofill" inputmode="numeric" placeholder="例如：20" oninput="updateLoginPreview()" class="w-full text-xl sm:text-2xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition" />
+        </div>
+        <div>
+          <label for="input-name" class="block text-base sm:text-lg font-black text-slate-800 mb-2">姓名</label>
+          <input id="input-name" type="text" autocomplete="off" name="stu_name_no_autofill" placeholder="請輸入真實姓名" oninput="updateLoginPreview()" class="w-full text-xl sm:text-2xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition" />
+        </div>
+      </div>
+
+      <!-- 學生自選難度模式 -->
+      <div class="mb-4">
+        <label for="select-difficulty-mode" class="block text-sm sm:text-base font-black text-slate-800 mb-1.5">🎯 出題難度選擇（可自動升階或直接挑戰高難度）</label>
+        <select id="select-difficulty-mode" onchange="updateLoginPreview()" class="w-full text-base sm:text-lg font-bold px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition">
+          <option value="auto" selected>自動依登入次數升階（預設：第1次 Lv.1 → 逐步升階）</option>
+          <option value="1">自選 Lv.1 基礎直敘與觀念確認</option>
+          <option value="2">自選 Lv.2 情境轉換與單位換算</option>
+          <option value="3">自選 Lv.3 迷思辨析與多步推理</option>
+          <option value="4">自選 Lv.4 逆推、例外條件與複合判斷</option>
+        </select>
+      </div>
+
+      <div id="login-difficulty-preview" class="mb-5 p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-indigo-950 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2">
+        <span>📈 填寫班級、座號、姓名可偵測登入次數與對應難度</span>
+        <span id="login-tier-pill" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">Lv.1 基礎直敘</span>
+      </div>
+
+      <div id="login-error" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm sm:text-base font-bold text-center"></div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-200/70 flex flex-wrap items-center justify-between gap-3 text-sm sm:text-base text-slate-600">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span>本次題庫共 <strong id="total-stages-count" class="text-slate-900">31</strong> 道關卡（滿分 <strong id="total-max-score" class="text-indigo-700">155</strong> 分）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span>答錯請續作新變數值類似題，一關通過方可進下一關</span>
+        </div>
+      </div>
+
+      <button onclick="startNewChallenge()" class="w-full py-4 sm:py-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-black text-xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2">
+        <span>開始本次闖關挑戰</span>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      </button>
+    </section>
+
+    <!-- 畫面 2：學生平板闖關作答區 -->
+    <section id="view-quiz" class="hidden w-full flex-col gap-4 animate-pop">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="student-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">811 20號 王小明</span>
+            <span id="code-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-mono">編號：81120</span>
+            <span id="login-level-badge" class="px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-900 border border-purple-200">第1次登入・Lv.1</span>
+            <button id="btn-challenge-harder" type="button" onclick="challengeHigherDifficulty()" class="px-2.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-black text-xs transition">
+              ⚡ 挑戰 Lv.2 ➔
+            </button>
+            <span id="streak-badge" class="hidden px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800">🔥 連對 2 題</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <button id="btn-review-prev" type="button" onclick="openPrevStageReview()" disabled class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 border border-slate-200 font-bold text-xs sm:text-sm transition">
+              ◀ 上一關回顧
+            </button>
+            <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-sm sm:text-base">
+              🏆 目前積分：<span id="current-score" class="text-emerald-600 text-lg">0</span> 分
+            </span>
+            <span class="text-indigo-700 font-black text-sm sm:text-base">
+              已過 <span id="completed-count">0</span> / <span id="max-stage-num">31</span> 關（剩 <span id="remaining-count">31</span> 題）
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="progress-percent-text" class="text-xs sm:text-sm font-mono font-black text-indigo-700 shrink-0 w-11 text-right">0%</span>
+        </div>
+
+        <div class="bg-indigo-50/80 border border-indigo-100 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-indigo-900 flex flex-wrap items-center justify-between gap-2">
+          <span id="encouragement-text">💪 過一關得 5 分，每次上線回報總分，採計最高分！</span>
+          <span class="text-indigo-700 shrink-0">準備離線前請記得點右上角「📊 闖關記錄」回報分數</span>
+        </div>
+      </div>
+
+      <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="question-concept-tag" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-100">
+              題型分類
+            </span>
+            <span id="variant-tag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium text-xs font-mono">
+              Lv.1・每關 5 分
+            </span>
+          </div>
+
+          <div class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-mono font-bold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🕒 現在時間：</span>
+            <span id="question-live-clock">--:--:--</span>
+          </div>
+        </div>
+
+        <div id="question-text" class="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed mb-5 whitespace-pre-line">
+          題目載入中...
+        </div>
+
+        <div id="question-figure-box" class="hidden mb-6 flex justify-center w-full"></div>
+
+        <!-- 選擇題選項區 -->
+        <div id="options-container" class="grid grid-cols-1 gap-3.5"></div>
+
+        <!-- 填充題作答區 -->
+        <div id="fill-container" class="hidden space-y-3">
+          <label for="fill-answer-input" class="block text-sm font-bold text-slate-700">請輸入答案（可含或不含單位，依題意填寫）：</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="fill-answer-input" type="text" autocomplete="off" placeholder="請輸入你的答案..." onkeydown="if(event.key==='Enter') submitFillAnswer()" class="flex-1 text-xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white" />
+            <button id="btn-submit-fill" onclick="submitFillAnswer()" class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-lg shadow transition shrink-0">
+              送出答案
+            </button>
+          </div>
+        </div>
+
+        <div id="feedback-box" class="hidden mt-6 rounded-2xl p-5 sm:p-6 border-2 animate-pop">
+          <div class="flex items-start gap-3 mb-3">
+            <div id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-black text-lg mt-0.5"></div>
+            <div>
+              <h4 id="feedback-title" class="font-black text-lg sm:text-xl"></h4>
+              <p id="feedback-subtitle" class="text-sm font-medium mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="bg-white/90 rounded-xl p-4 border border-slate-200/80 text-slate-800 text-base leading-relaxed mb-5">
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-600 mb-1">💡 老師詳解與單位提醒</div>
+            <div id="explanation-text"></div>
+          </div>
+
+          <button id="btn-next-action" onclick="handleNextStep()" class="w-full py-4 rounded-2xl font-black text-lg text-white shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>繼續下一關</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 3：闖關記錄與成績結算頁 -->
+    <section id="view-record" class="hidden bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8 animate-pop">
+      <div class="text-center mb-6">
+        <div id="record-top-icon" class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 text-indigo-600 mb-3 text-3xl">
+          📊
+        </div>
+        <h2 id="record-main-title" class="text-2xl sm:text-3xl font-black text-slate-900 mb-1">本次闖關記錄與總分</h2>
+        <p id="record-subtitle" class="text-slate-600 text-sm sm:text-base">
+          請先查看你的闖關記錄與總分（採計最高分），按「傳送總分給 Jim 老師」會在背景自動送出。
+        </p>
+      </div>
+
+      <div id="submit-status-banner" class="hidden max-w-2xl mx-auto mb-5 rounded-2xl p-4 border-2 text-sm sm:text-base font-bold animate-pop"></div>
+
+      <div class="max-w-2xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-emerald-700 mb-1">本次總分</div>
+          <div class="text-2xl sm:text-3xl font-black text-emerald-600"><span id="rec-score">0</span> 分</div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-indigo-700 mb-1">已通過關數</div>
+          <div class="text-2xl sm:text-3xl font-black text-indigo-600"><span id="rec-passed">0</span> / <span id="rec-total">31</span></div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-amber-700 mb-1">總作答次數</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-600"><span id="rec-attempts">0</span> 次</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-slate-600 mb-1">本次耗時</div>
+          <div class="text-xl sm:text-2xl font-black text-slate-800 mt-1" id="rec-duration">0秒</div>
+        </div>
+      </div>
+
+      <div id="mystery-gift-box" class="hidden max-w-2xl mx-auto mb-6 rounded-3xl p-6 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-2 border-amber-400 shadow-lg text-center animate-pop">
+        <div class="text-4xl mb-2">🎁✨</div>
+        <h3 class="text-xl sm:text-2xl font-black text-amber-950 mb-1">恭喜完成全部挑戰！</h3>
+        <p class="text-sm sm:text-base font-bold text-amber-900 mb-3">
+          完成挑戰者可得到<span class="text-indigo-700">平時成績高分</span>獎勵與<span class="text-amber-600">神秘小禮物</span>！請憑下方兌換碼向 Jim 老師領取：
+        </p>
+        <div class="inline-block bg-white px-5 py-2.5 rounded-2xl border-2 border-amber-400 font-mono font-black text-lg text-indigo-700 shadow-inner">
+          神秘禮物兌換碼：<span id="gift-verify-code">JIM-81120-XXXX</span>
+        </div>
+      </div>
+
+      <div class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <button id="btn-back-to-quiz" onclick="returnToQuizFromRecord()" class="py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base shadow transition">
+          ◀ 繼續往下闖關賺積分
+        </button>
+        <button id="btn-send-score-bg" onclick="submitScoreNow()" class="py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base shadow transition">
+          📤 傳送總分給 Jim 老師（背景送出）
+        </button>
+      </div>
+
+      <div class="max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200">
+          <div class="font-black text-slate-800 text-base">📋 個人闖關記錄（僅供自己檢視，不用傳給老師）</div>
+          <div id="rec-student-label" class="text-xs font-bold text-slate-500"></div>
+        </div>
+        <div id="record-detail-list" class="max-h-64 overflow-y-auto space-y-2 text-sm"></div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="resetToHome()" class="text-sm font-bold text-slate-500 hover:text-slate-700 underline">
+          🔄 重新開始一次全新闖關（或換下一位同學）
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 浮動計算草稿板 -->
+  <div id="scratchpad-drawer" class="hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t-2 border-slate-300 shadow-2xl rounded-t-3xl p-4 sm:p-5 animate-pop">
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="font-black text-slate-800 text-base">✏️ 隨手計算草稿板</span>
+          <span class="text-xs text-slate-500 hidden sm:inline">可直接用手指或觸控筆列式換算單位</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="setPenColor('#1e293b')" class="w-7 h-7 rounded-full bg-slate-800 border-2 border-white ring-2 ring-slate-300"></button>
+          <button onclick="setPenColor('#dc2626')" class="w-7 h-7 rounded-full bg-red-600 border-2 border-white ring-2 ring-red-200"></button>
+          <button onclick="setPenColor('#2563eb')" class="w-7 h-7 rounded-full bg-blue-600 border-2 border-white ring-2 ring-blue-200"></button>
+          <button onclick="clearScratchpad()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs ml-1">清空畫布</button>
+          <button onclick="toggleScratchpad()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold text-xs">收起</button>
+        </div>
+      </div>
+      <canvas id="scratchpad-canvas" class="w-full h-48 sm:h-56 rounded-2xl border-2 border-slate-300 bg-slate-50 cursor-crosshair"></canvas>
+    </div>
+  </div>
+
+  <!-- 上一關回顧唯讀 Modal -->
+  <div id="prev-review-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">唯讀檢視模式</span>
+          <h3 id="prev-review-title" class="text-lg sm:text-xl font-black text-slate-900 mt-1">上一關題目與詳解回顧</h3>
+        </div>
+        <button type="button" onclick="closePrevStageReview()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="prev-review-question" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-2xl border border-slate-200"></div>
+      <div id="prev-review-figure" class="hidden flex justify-center"></div>
+      <div id="prev-review-answer" class="rounded-2xl p-4 bg-emerald-50 border border-emerald-200 text-emerald-950 font-bold text-sm sm:text-base"></div>
+      <div class="rounded-2xl p-4 bg-indigo-50/70 border border-indigo-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+        <div class="text-xs font-black uppercase tracking-wider text-indigo-600 mb-1">💡 老師詳解與單位提醒</div>
+        <div id="prev-review-explanation"></div>
+      </div>
+      <button type="button" onclick="closePrevStageReview()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-base transition">
+        返回目前關卡繼續作答
+      </button>
+    </div>
+  </div>
+
+  <!-- Jim 管理後臺 Modal -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-5">
+        <div>
+          <h3 class="text-xl font-black text-slate-900">⚙️ Jim 管理後臺</h3>
+          <p class="text-xs text-slate-500">匯入/修改題庫與選項、設定難度分級、Google 表單或匯出獨立網頁檔</p>
+        </div>
+        <button onclick="closeTeacherModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div id="teacher-auth-box" class="py-6 text-center max-w-sm mx-auto">
+        <label class="block text-sm font-bold text-slate-700 mb-2">請輸入 Jim 管理後臺密碼</label>
+        <input id="teacher-pwd-input" type="password" placeholder="輸入密碼" onkeydown="if(event.key==='Enter') verifyTeacherPwd()" class="w-full text-center text-lg font-bold px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none mb-3" />
+        <button onclick="verifyTeacherPwd()" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold">進入後臺</button>
+      </div>
+
+      <div id="teacher-panel-box" class="hidden space-y-6">
+        <div id="admin-notice-box" class="hidden rounded-2xl p-3.5 text-sm font-bold border"></div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-amber-950">⚡ 管理者流程測試捷徑</div>
+            <div class="text-xs text-amber-800">直接模擬全部闖關完成，檢查回報總分、個人記錄與神秘小禮物畫面</div>
+          </div>
+          <button onclick="jumpToCompletionForAdmin()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow transition">
+            一鍵到最後（檢視全破與神秘禮物）➔
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-800 mb-1">1. 本次挑戰名稱</label>
+          <input id="cfg-exam-title" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-800" />
+        </div>
+
+        <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 space-y-2">
+          <label class="block text-sm font-bold text-emerald-950">2. Google 表單預先填入連結（支援多欄位 entry 依序填入摘要、總分、耗時）</label>
+          <input id="cfg-google-form-url" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.xxx=...&entry.yyy=..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white text-xs font-mono" />
+          <p class="text-xs text-emerald-800">從表單「⋮ → 預先填寫表單」取得含 <code>entry.</code> 的連結貼入此處，系統會在背景直接送出至 <code>formResponse</code>。</p>
+        </div>
+
+        <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100">
+          <label class="block text-sm font-bold text-indigo-950 mb-1">3. 備援教師信箱</label>
+          <input id="cfg-teacher-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm font-mono font-bold" />
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-sm font-bold text-slate-800">4. 題庫與選項管理（支援 difficulty 1~4 分級、vars/calc 動態變數與圖形）</label>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <button type="button" onclick="downloadQuestionTemplate()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">⬇ 下載題庫範本</button>
+              <button type="button" onclick="restoreDefaultQuestions()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700">↺ 恢復預設題庫</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-3 rounded-xl border border-slate-200">
+            <input id="import-json-file" type="file" accept=".json,application/json" class="text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500" />
+            <button type="button" onclick="importQuestionsFromFile('replace')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">匯入並覆蓋</button>
+            <button type="button" onclick="importQuestionsFromFile('append')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">匯入並保留原題</button>
+          </div>
+
+          <textarea id="cfg-questions-json" rows="9" class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white"></textarea>
+        </div>
+
+        <div id="btn-save-feedback-banner" class="hidden rounded-2xl px-4 py-3 text-sm font-black border animate-pop"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button id="btn-save-teacher-cfg" type="button" onclick="saveTeacherConfig()" class="py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow transition">
+            💾 儲存設定（保留視窗）
+          </button>
+          <button id="btn-export-standalone-html" type="button" onclick="exportStandaloneHTML()" class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm shadow transition">
+            📦 匯出含新題庫之獨立 HTML 檔（派送學生用）
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隱藏的背景表單送出容器 -->
+  <iframe id="bg-form-target" name="bg-form-target" class="hidden" aria-hidden="true"></iframe>
+  <form id="bg-form-sender" method="POST" target="bg-form-target" class="hidden" aria-hidden="true"></form>
+
+  <script>
+    const INITIAL_RAW_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    const SVG_FIGURES = {
+      f16_card: (w, f, v) => `<svg viewBox="0 0 360 155" class="w-full max-w-sm bg-white border-2 border-slate-800 rounded-xl">
+        <rect x="0" y="0" width="360" height="36" fill="#1e293b"/>
+        <text x="180" y="24" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">F-16 戰鬥機規格</text>
+        <text x="35" y="70" fill="#0f172a" font-size="16" font-weight="bold">重  量：${w}</text>
+        <text x="35" y="102" fill="#0f172a" font-size="16" font-weight="bold">起飛推力：${f}</text>
+        <text x="35" y="134" fill="#0f172a" font-size="16" font-weight="bold">起飛速率：${v}</text>
+      </svg>`,
+
+      orbit: `<svg viewBox="0 0 380 210" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <ellipse cx="195" cy="105" rx="155" ry="75" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5,4"/>
+        <circle cx="135" cy="105" r="22" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <text x="135" y="110" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">太陽</text>
+        <circle cx="350" cy="105" r="8" fill="#1e293b"/>
+        <text x="362" y="110" font-size="14" font-weight="bold" fill="#0f172a">甲</text>
+        <line x1="157" y1="105" x2="342" y2="105" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="245" y="98" font-size="13" font-weight="bold" fill="#1d4ed8">R甲</text>
+        <circle cx="220" cy="31" r="8" fill="#1e293b"/>
+        <text x="220" y="20" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">乙</text>
+        <line x1="148" y1="87" x2="215" y2="37" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="165" y="55" font-size="13" font-weight="bold" fill="#1d4ed8">R乙</text>
+        <circle cx="40" cy="105" r="8" fill="#1e293b"/>
+        <text x="22" y="110" font-size="14" font-weight="bold" fill="#0f172a">丙</text>
+        <line x1="48" y1="105" x2="113" y2="105" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="72" y="98" font-size="13" font-weight="bold" fill="#1d4ed8">R丙</text>
+      </svg>`,
+
+      swing: `<svg viewBox="0 0 360 230" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <rect x="145" y="10" width="70" height="14" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="180" y1="24" x2="180" y2="145" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <ellipse cx="180" cy="145" rx="125" ry="42" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5,4"/>
+        <circle cx="180" cy="145" r="4" fill="#0f172a"/>
+        <text x="165" y="143" font-size="14" font-weight="bold" fill="#0f172a">O</text>
+        <line x1="180" y1="24" x2="235" y2="178" stroke="#1e293b" stroke-width="2"/>
+        <rect x="225" y="170" width="20" height="18" rx="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <text x="242" y="164" font-size="14" font-weight="bold" fill="#0f172a">M</text>
+        <line x1="225" y1="172" x2="190" y2="151" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="187,149 197,150 192,158" fill="#dc2626"/>
+        <text x="195" y="172" font-size="13" font-weight="bold" fill="#dc2626">丁</text>
+        <line x1="245" y1="185" x2="280" y2="206" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="284,208 274,207 279,199" fill="#0f172a"/>
+        <text x="285" y="216" font-size="13" font-weight="bold" fill="#0f172a">乙</text>
+        <line x1="245" y1="178" x2="295" y2="168" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="300,167 290,164 292,174" fill="#0f172a"/>
+        <text x="304" y="172" font-size="13" font-weight="bold" fill="#0f172a">甲</text>
+        <line x1="225" y1="182" x2="175" y2="192" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="170,193 180,196 178,186" fill="#0f172a"/>
+        <text x="155" y="200" font-size="13" font-weight="bold" fill="#0f172a">丙</text>
+        <text x="30" y="212" font-size="12" fill="#475569">↻ 旋轉方向（逆時鐘俯視）</text>
+      </svg>`,
+
+      astronaut: `<svg viewBox="0 0 360 180" class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-xl p-2">
+        <rect x="15" y="15" width="85" height="150" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="28" y="30" width="58" height="120" rx="18" fill="none" stroke="#475569" stroke-width="2"/>
+        <text x="57" y="95" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">太空艙門</text>
+        <circle cx="235" cy="52" r="16" fill="#ffffff"/>
+        <rect x="225" y="45" width="20" height="11" rx="4" fill="#38bdf8"/>
+        <rect x="218" y="70" width="34" height="44" rx="8" fill="#ffffff"/>
+        <line x1="218" y1="78" x2="198" y2="98" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+        <line x1="252" y1="78" x2="272" y2="98" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+        <line x1="226" y1="114" x2="222" y2="148" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+        <line x1="244" y1="114" x2="248" y2="148" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+        <line x1="185" y1="92" x2="125" y2="92" stroke="#facc15" stroke-width="3"/>
+        <polygon points="118,92 130,86 130,98" fill="#facc15"/>
+        <text x="152" y="80" text-anchor="middle" font-size="16" font-weight="bold" fill="#facc15">甲</text>
+        <line x1="285" y1="92" x2="335" y2="92" stroke="#facc15" stroke-width="3"/>
+        <polygon points="342,92 330,86 330,98" fill="#facc15"/>
+        <text x="310" y="80" text-anchor="middle" font-size="16" font-weight="bold" fill="#facc15">乙</text>
+      </svg>`,
+
+      umbrella: `<svg viewBox="0 0 340 230" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <circle cx="170" cy="120" r="82" fill="#f8fafc" stroke="#334155" stroke-width="2" stroke-dasharray="6,4"/>
+        <circle cx="170" cy="120" r="4" fill="#0f172a"/>
+        <line x1="170" y1="38" x2="170" y2="202" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="88" y1="120" x2="252" y2="120" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="112" y1="62" x2="228" y2="178" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="228" y1="62" x2="112" y2="178" stroke="#cbd5e1" stroke-width="1.5"/>
+        <path d="M 115 65 A 78 78 0 0 0 92 120" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <polygon points="92,124 87,114 97,114" fill="#2563eb"/>
+        <text x="32" y="80" font-size="12" font-weight="bold" fill="#2563eb">逆時鐘旋轉</text>
+        <circle cx="170" cy="38" r="5" fill="#dc2626"/>
+        <text x="182" y="54" font-size="14" font-weight="bold" fill="#dc2626">甲</text>
+        <line x1="170" y1="38" x2="170" y2="10" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="170,5 166,14 174,14" fill="#0f172a"/>
+        <text x="178" y="16" font-size="13" font-weight="bold">a</text>
+        <line x1="170" y1="38" x2="170" y2="75" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="170,80 166,71 174,71" fill="#0f172a"/>
+        <text x="178" y="82" font-size="13" font-weight="bold">d</text>
+        <line x1="170" y1="38" x2="220" y2="38" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="225,38 216,34 216,42" fill="#0f172a"/>
+        <text x="228" y="42" font-size="13" font-weight="bold">b</text>
+        <line x1="170" y1="38" x2="120" y2="38" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="115,38 124,34 124,42" fill="#0f172a"/>
+        <text x="104" y="42" font-size="13" font-weight="bold">c</text>
+      </svg>`,
+
+      vt_q11: `<svg viewBox="0 0 420 220" class="w-full max-w-md bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="55" y1="180" x2="390" y2="180" stroke="#0f172a" stroke-width="2.5"/>
+        <line x1="55" y1="180" x2="55" y2="25" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="390,180 380,175 380,185" fill="#0f172a"/>
+        <polygon points="55,25 50,35 60,35" fill="#0f172a"/>
+        <text x="392" y="198" font-size="14" font-weight="bold" fill="#0f172a">t(s)</text>
+        <text x="12" y="30" font-size="14" font-weight="bold" fill="#0f172a">v(m/s)</text>
+        <line x1="50" y1="50" x2="60" y2="50" stroke="#334155" stroke-width="1.5"/>
+        <text x="22" y="55" font-size="13" fill="#334155">20</text>
+        <line x1="50" y1="115" x2="60" y2="115" stroke="#334155" stroke-width="1.5"/>
+        <text x="22" y="120" font-size="13" fill="#334155">10</text>
+        <text x="40" y="198" font-size="13" fill="#334155">0</text>
+        <text x="160" y="198" font-size="13" fill="#334155">4</text>
+        <text x="265" y="198" font-size="13" fill="#334155">8</text>
+        <text x="315" y="198" font-size="13" font-weight="bold" fill="#334155">10</text>
+        <line x1="165" y1="115" x2="165" y2="180" stroke="#94a3b8" stroke-dasharray="4,4"/>
+        <line x1="270" y1="115" x2="270" y2="180" stroke="#94a3b8" stroke-dasharray="4,4"/>
+        <line x1="322" y1="50" x2="322" y2="180" stroke="#94a3b8" stroke-dasharray="4,4"/>
+        <line x1="55" y1="50" x2="322" y2="50" stroke="#94a3b8" stroke-dasharray="4,4"/>
+        <line x1="55" y1="115" x2="270" y2="115" stroke="#94a3b8" stroke-dasharray="4,4"/>
+        <polyline points="55,50 165,115 270,115 322,50" fill="none" stroke="#1d4ed8" stroke-width="3.5"/>
+      </svg>`,
+
+      xt_q12: `<svg viewBox="0 0 430 230" class="w-full max-w-md bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="55" y1="190" x2="395" y2="190" stroke="#0f172a" stroke-width="2.5"/>
+        <line x1="55" y1="190" x2="55" y2="25" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="395,190 385,185 385,195" fill="#0f172a"/>
+        <polygon points="55,25 50,35 60,35" fill="#0f172a"/>
+        <text x="380" y="212" font-size="13" font-weight="bold" fill="#0f172a">t(分鐘)</text>
+        <text x="12" y="28" font-size="13" font-weight="bold" fill="#0f172a">x(公里)</text>
+        <text x="26" y="45" font-size="12">30</text><line x1="55" y1="40" x2="375" y2="40" stroke="#e2e8f0"/>
+        <text x="26" y="70" font-size="12">25</text><line x1="55" y1="65" x2="375" y2="65" stroke="#e2e8f0"/>
+        <text x="26" y="95" font-size="12">20</text><line x1="55" y1="90" x2="375" y2="90" stroke="#e2e8f0"/>
+        <text x="26" y="120" font-size="12">15</text><line x1="55" y1="115" x2="375" y2="115" stroke="#e2e8f0"/>
+        <text x="26" y="145" font-size="12">10</text><line x1="55" y1="140" x2="375" y2="140" stroke="#e2e8f0"/>
+        <text x="32" y="170" font-size="12">5</text><line x1="55" y1="165" x2="375" y2="165" stroke="#e2e8f0"/>
+        <text x="45" y="206" font-size="11">0</text>
+        <text x="110" y="206" font-size="11">20</text><line x1="117" y1="40" x2="117" y2="190" stroke="#e2e8f0"/>
+        <text x="172" y="206" font-size="11">40</text><line x1="179" y1="40" x2="179" y2="190" stroke="#e2e8f0"/>
+        <text x="234" y="206" font-size="11">60</text><line x1="241" y1="40" x2="241" y2="190" stroke="#e2e8f0"/>
+        <text x="265" y="206" font-size="11">70</text><line x1="272" y1="40" x2="272" y2="190" stroke="#e2e8f0"/>
+        <text x="356" y="206" font-size="11">100</text><line x1="365" y1="40" x2="365" y2="190" stroke="#e2e8f0"/>
+        <polyline points="55,190 117,90 179,90 241,40 272,40 365,115" fill="none" stroke="#0f766e" stroke-width="3.5"/>
+      </svg>`,
+
+      block_force: (fLeft, fRight, labelText) => `<svg viewBox="0 0 380 120" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="25" y1="85" x2="355" y2="85" stroke="#334155" stroke-width="2.5"/>
+        <rect x="145" y="35" width="90" height="50" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <text x="190" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">木塊</text>
+        <line x1="145" y1="60" x2="80" y2="60" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="73,60 84,55 84,65" fill="#dc2626"/>
+        <text x="108" y="48" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">${fLeft}</text>
+        <line x1="235" y1="60" x2="300" y2="60" stroke="#2563eb" stroke-width="2.5"/>
+        <polygon points="307,60 296,55 296,65" fill="#2563eb"/>
+        <text x="272" y="48" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563eb">${fRight}</text>
+        <text x="190" y="108" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">${labelText}</text>
+      </svg>`,
+
+      push_block: (fLabel, sLabel) => `<svg viewBox="0 0 380 125" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="25" y1="85" x2="355" y2="85" stroke="#334155" stroke-width="2.5"/>
+        <rect x="95" y="38" width="60" height="47" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <text x="125" y="67" text-anchor="middle" font-size="15" font-weight="bold">M</text>
+        <rect x="235" y="38" width="60" height="47" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4,4"/>
+        <text x="265" y="67" text-anchor="middle" font-size="15" fill="#64748b">M</text>
+        <line x1="40" y1="62" x2="90" y2="62" stroke="#dc2626" stroke-width="3"/>
+        <polygon points="95,62 85,57 85,67" fill="#dc2626"/>
+        <text x="65" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">${fLabel}</text>
+        <line x1="125" y1="100" x2="265" y2="100" stroke="#0f172a" stroke-width="1.5"/>
+        <line x1="125" y1="94" x2="125" y2="106" stroke="#0f172a" stroke-width="1.5"/>
+        <line x1="265" y1="94" x2="265" y2="106" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="195" y="116" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">${sLabel}</text>
+      </svg>`,
+
+      basketball: `<svg viewBox="0 0 400 200" class="w-full max-w-md bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="15" y1="175" x2="385" y2="175" stroke="#334155" stroke-width="3"/>
+        <text x="355" y="192" font-size="13" font-weight="bold" fill="#334155">地面</text>
+        <line x1="355" y1="45" x2="355" y2="175" stroke="#0f172a" stroke-width="4"/>
+        <line x1="355" y1="40" x2="355" y2="85" stroke="#0f172a" stroke-width="5"/>
+        <ellipse cx="335" cy="75" rx="14" ry="4" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+        <path d="M 45 115 Q 195 5 335 72" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+        <path d="M 335 72 Q 305 32 285 45 Q 245 75 215 175" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <path d="M 215 175 Q 175 95 135 175" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <path d="M 135 175 Q 112 135 90 175" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <circle cx="292" cy="43" r="4.5" fill="#dc2626"/><text x="292" y="33" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">A</text>
+        <circle cx="215" cy="175" r="4.5" fill="#dc2626"/><text x="215" y="193" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">B</text>
+        <circle cx="175" cy="135" r="4.5" fill="#dc2626"/><text x="175" y="124" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">C</text>
+        <circle cx="84" cy="168" r="7" fill="#ea580c"/><text x="68" y="168" font-size="14" font-weight="bold" fill="#dc2626">D</text>
+      </svg>`,
+
+      weightlifting: `<svg viewBox="0 0 340 190" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="40" y1="175" x2="300" y2="175" stroke="#334155" stroke-width="3"/>
+        <line x1="55" y1="36" x2="285" y2="36" stroke="#1e293b" stroke-width="4"/>
+        <rect x="65" y="18" width="14" height="36" rx="2" fill="#334155"/>
+        <rect x="82" y="22" width="10" height="28" rx="2" fill="#64748b"/>
+        <rect x="261" y="18" width="14" height="36" rx="2" fill="#334155"/>
+        <rect x="248" y="22" width="10" height="28" rx="2" fill="#64748b"/>
+        <circle cx="170" cy="68" r="12" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+        <rect x="154" y="82" width="32" height="44" rx="6" fill="#2563eb" stroke="#0f172a" stroke-width="2"/>
+        <polyline points="154,88 128,64 128,36" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+        <polyline points="186,88 212,64 212,36" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="162" y1="126" x2="156" y2="173" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+        <line x1="178" y1="126" x2="184" y2="173" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+        <text x="275" y="165" font-size="12" font-weight="bold" fill="#475569">靜止不動</text>
+      </svg>`,
+
+      waterslide: `<svg viewBox="0 0 380 175" class="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-2">
+        <line x1="25" y1="145" x2="355" y2="145" stroke="#334155" stroke-width="3"/>
+        <line x1="160" y1="35" x2="220" y2="35" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <path d="M 165 35 Q 115 115 45 145" fill="none" stroke="#0284c7" stroke-width="4"/>
+        <text x="85" y="85" font-size="15" font-weight="bold" fill="#0284c7">甲滑水道</text>
+        <path d="M 215 35 Q 245 115 305 145" fill="none" stroke="#ea580c" stroke-width="4"/>
+        <text x="275" y="85" font-size="15" font-weight="bold" fill="#ea580c">乙滑水道</text>
+        <rect x="165" y="35" width="50" height="110" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+        <text x="190" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">高度相同</text>
+      </svg>`
+    };
+
+    /*__DEFAULT_CONFIG_START__*/
+    const DEFAULT_CONFIG = {
+      examTitle: "段考大挑戰-精熟挑戰",
+      teacherEmail: "jim5631@chjhs.tyc.edu.tw",
+      googleFormPrefillUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeBgjKulR9nd2Hz7ALatCAgZ_q0l3gq6ypfI7SEHsQMo52BhQ/viewform?usp=pp_url&entry.1587732683=11&entry.1876833673=22&entry.2112173475=33",
+      questions: [
+      {
+            "id": "w2_g01_1",
+            "priority": 1,
+            "hasFigure": false,
+            "concept": "【必考題組・第1小題】網球擊球加速度計算",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "網球選手回擊對手發出的時速 108 公里快速球，質量 60 公克的網球在 1.2 毫秒接觸時間內，被反彈成秒速 30 公尺的反向回擊球（1毫秒＝0.001秒）。擊球瞬間，網球的平均加速度大小約多少 m/s²？",
+                        "options": [
+                              "50000",
+                              "25000",
+                              "50",
+                              "83333"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：108 km/h = 30 m/s；1.2 ms = 0.0012 s。反向回擊速度變化量 Δv = 30 - (-30) = 60 m/s。|a| = 60 ÷ 0.0012 = 50000 m/s²。"
+                  },
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "vIn": [
+                                    20,
+                                    25,
+                                    30
+                              ],
+                              "vOut": [
+                                    30,
+                                    35,
+                                    50
+                              ],
+                              "ms": [
+                                    1,
+                                    2
+                              ]
+                        },
+                        "calc": {
+                              "deltaV": "vIn + vOut",
+                              "acc": "Math.round((vIn + vOut) / (ms * 0.001))"
+                        },
+                        "question": "【Lv.2 動態數值】羽球選手將飛來秒速 {vIn} 公尺的來球，在 {ms} 毫秒接觸時間內反向殺球回擊成秒速 {vOut} 公尺（1毫秒＝0.001秒）。殺球瞬間，羽球的平均加速度大小約多少 m/s²？",
+                        "optionsExpr": [
+                              "String(acc)",
+                              "String(Math.round(Math.abs(vOut - vIn) / (ms * 0.001)))",
+                              "String(Math.round(acc / 10))",
+                              "String(acc * 2)"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "反向回擊速度變化量 Δv = {vOut} - (-{vIn}) = {deltaV} m/s；|a| = {deltaV} ÷ ({ms}×0.001) = {acc} m/s²。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 迷思辨析】某生計算反向擊球加速度時，將飛來球速 30 m/s 與反向回擊球速 30 m/s 相減得 0 m/s，誤判加速度為 0。此推論錯在哪裡？若接觸時間為 1.2 毫秒，正確加速度大小應為多少 m/s²？",
+                        "options": [
+                              "速度具有方向性，反向回擊速度差為 60 m/s，正確加速度大小為 50000 m/s²",
+                              "接觸時間應換算為 1.2 秒，正確加速度大小為 50 m/s²",
+                              "只有速率改變才算加速度，反向運動沒有加速度",
+                              "應將兩速度相乘再除以時間，正確加速度大小為 750000 m/s²"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "速度是向量，方向相反時 Δv = 30 - (-30) = 60 m/s，除以 0.0012 s 得 50000 m/s²。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "vars": {
+                              "vIn": [
+                                    24,
+                                    36
+                              ],
+                              "vOut": [
+                                    36,
+                                    44
+                              ],
+                              "acc": [
+                                    40000,
+                                    50000
+                              ]
+                        },
+                        "calc": {
+                              "deltaV": "vIn + vOut",
+                              "ms": "Number(((deltaV / acc) * 1000).toFixed(2))"
+                        },
+                        "question": "【Lv.4 逆推時間】一顆球以秒速 {vIn} 公尺飛向球拍，被反向擊出後速度大小變為秒速 {vOut} 公尺，若擊球瞬間平均加速度大小為 {acc} m/s²，則球與球拍接觸的時間約為多少毫秒？",
+                        "optionsExpr": [
+                              "ms + ' 毫秒'",
+                              "Number((Math.abs(vOut - vIn) / acc * 1000).toFixed(2)) + ' 毫秒'",
+                              "(ms * 10) + ' 毫秒'",
+                              "Number((ms / 10).toFixed(3)) + ' 毫秒'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "Δv = {vOut} - (-{vIn}) = {deltaV} m/s；t = Δv ÷ a = {deltaV} ÷ {acc} 秒 = {ms} 毫秒。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g01_2",
+            "priority": 2,
+            "hasFigure": false,
+            "concept": "【必考題組・第2小題】球拍擊球平均作用力計算",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "已知網球質量為 60 公克，擊球瞬間網球的加速度大小約為 50000 m/s²，選手揮拍擊球時，球拍給予網球的平均作用力約為多少牛頓？",
+                        "options": [
+                              "3.0×10³",
+                              "3.0×10⁶",
+                              "1.2×10³",
+                              "3.0×10²"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：60 公克 = 0.06 公斤。F = m × a = 0.06 kg × 50000 m/s² = 3000 N = 3.0×10³ 牛頓。"
+                  },
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "massG": [
+                                    50,
+                                    80,
+                                    120,
+                                    200
+                              ],
+                              "acc": [
+                                    20000,
+                                    40000,
+                                    50000
+                              ]
+                        },
+                        "calc": {
+                              "forceN": "Math.round((massG / 1000) * acc)"
+                        },
+                        "question": "【Lv.2 動態數值】某球類質量為 {massG} 公克，受球拍撞擊瞬間的加速度大小為 {acc} m/s²，則球拍給球的平均作用力大小為多少牛頓？",
+                        "optionsExpr": [
+                              "forceN + ' 牛頓'",
+                              "(massG * acc) + ' 牛頓'",
+                              "(forceN / 10) + ' 牛頓'",
+                              "(forceN * 10) + ' 牛頓'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：{massG} 公克 = {massG / 1000} 公斤。F = m × a = {massG / 1000} × {acc} = {forceN} 牛頓。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 單位陷阱】若某生計算球拍擊球作用力時，誤將質量 60 公克直接代入 F = ma（未換算成公斤），算出的數值與正確作用力（牛頓）相比會如何？",
+                        "options": [
+                              "變為正確答案的 1000 倍（因 1 公斤 ＝ 1000 公克）",
+                              "變為正確答案的 1/1000 倍",
+                              "變為正確答案的 100 倍",
+                              "完全相同，因公克與公斤在公式中可互換"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "國際標準單位中 1 N = 1 kg·m/s²，直接代入公克會使結果放大 1000 倍。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g01_3",
+            "priority": 3,
+            "hasFigure": false,
+            "concept": "【必考題組・第3小題】球拍與球的作用力及反作用力比",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "已知網球拍質量為 300 公克、網球質量為 60 公克，選手強力抽球瞬間，球拍給網球的作用力大小為 F1，網球給球拍的反作用力大小為 F2，則 F1 : F2 為何？",
+                        "options": [
+                              "1 : 1",
+                              "5 : 1",
+                              "1 : 5",
+                              "無法比較"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "作用力與反作用力大小永遠相等、方向相反，與兩物體質量大小無關，故 F1 : F2 = 1 : 1。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 反向判斷】網球拍質量 300 公克、網球質量 60 公克，擊球瞬間網球飛出的加速度遠大於球拍的加速度變化，下列原因與受力敘述何者錯誤？",
+                        "options": [
+                              "球拍給網球的作用力大於網球給球拍的反作用力",
+                              "球拍與網球彼此間的作用力大小相等",
+                              "網球質量較小，受相同大小作用力時產生的加速度較大",
+                              "兩力同時產生、同時消失，且作用在不同物體上"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 題目問「錯誤」！兩者受力大小相等（1：1），是因為網球質量小才產生較大加速度。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q11",
+            "hasFigure": true,
+            "concept": "【圖形題】v-t 圖合力大小比較與區間計算",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "如附圖，一質量為 4 公斤的遙控車在水平跑道上向東做直線運動。若此車在 t＝2、6、9 秒時，所受合力的大小分別為 F2、F6、F9，則其大小關係為何？",
+                        "svgKey": "vt_q11",
+                        "options": [
+                              "F6 < F2 < F9",
+                              "F6 < F9 < F2",
+                              "F6 < F2 = F9",
+                              "F2 = F6 > F9"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "合力大小與 |a| 成正比：t=2s 在 0~4s 區間，|a| = 10/4 = 2.5 m/s²；t=6s 在 4~8s 等速區間，a = 0；t=9s 在 8~10s 區間，|a| = 10/2 = 5 m/s²。故 F6 < F2 < F9。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "vars": {
+                              "mass": [
+                                    3,
+                                    5,
+                                    6
+                              ]
+                        },
+                        "calc": {
+                              "f04": "mass * 2.5",
+                              "f810": "mass * 5"
+                        },
+                        "question": "【Lv.3 圖形推理】如附圖，一質量為 {mass} 公斤的物體沿直線運動，在 0～4 秒內所受合力大小為多少牛頓？",
+                        "svgKey": "vt_q11",
+                        "optionsExpr": [
+                              "f04 + ' 牛頓'",
+                              "f810 + ' 牛頓'",
+                              "(mass * 10) + ' 牛頓'",
+                              "'0 牛頓'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "0～4 秒速度由 20 m/s 減至 10 m/s，|a| = (20 - 10) ÷ 4 = 2.5 m/s²。F = m × |a| = {mass} × 2.5 = {f04} 牛頓。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 方向與合力辨析】如附圖，一質量為 2 公斤的物體向東運動，關於 0～4 秒與 8～10 秒兩段時間內的受力方向與合力大小，下列何者正確？",
+                        "svgKey": "vt_q11",
+                        "options": [
+                              "0～4 秒合力向西（5 N）；8～10 秒合力向東（10 N）",
+                              "0～4 秒與 8～10 秒合力皆向東，且大小相等",
+                              "4～8 秒物體向東等速前進，表示受到向東 20 N 的定力",
+                              "8～10 秒合力向西，大小為 5 N"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "0～4 秒向東減速，加速度與合力皆向西（2×2.5=5 N）；8～10 秒向東加速，加速度與合力皆向東（2×5=10 N）。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q01",
+            "hasFigure": true,
+            "concept": "【圖形題】戰機起飛規格與運動學綜合計算",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "附圖為某架測試戰機的起飛規格表（重量 15000 kgw、起飛推力 1.5×10⁵ N、起飛速率 288 km/h），若忽略阻力且重力加速度 g＝10 m/s²，則戰機起飛時的加速度大小為多少 m/s²？",
+                        "svgCard": [
+                              "15000 kgw",
+                              "1.5×10⁵ N",
+                              "288 km/h"
+                        ],
+                        "options": [
+                              "10 m/s²",
+                              "100 m/s²",
+                              "19.2 m/s²",
+                              "1.5 m/s²"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "重量 15000 kgw 代表質量 m = 15000 kg；起飛推力 F = 1.5×10⁵ N = 150000 N，故加速度 a = F ÷ m = 150000 ÷ 15000 = 10 m/s²。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "依據附圖戰機規格（重量 15000 kgw、起飛推力 1.5×10⁵ N、起飛速率 288 km/h），若忽略阻力且 g＝10 m/s²，戰機從靜止加速到起飛共需多少時間與跑道距離？",
+                        "svgCard": [
+                              "15000 kgw",
+                              "1.5×10⁵ N",
+                              "288 km/h"
+                        ],
+                        "options": [
+                              "時間 8 秒，跑道距離 320 公尺",
+                              "時間 28.8 秒，跑道距離 4147 公尺",
+                              "時間 8 秒，跑道距離 640 公尺",
+                              "時間 10 秒，跑道距離 500 公尺"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：288 km/h = 80 m/s；a = 150000 ÷ 15000 = 10 m/s²。t = 80 ÷ 10 = 8 秒；滑行距離 s = ½ × 10 × 8² = 320 公尺。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q03",
+            "hasFigure": true,
+            "concept": "【圖形題】彗星繞太陽萬有引力與距離關係",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "附圖為一顆彗星以橢圓軌道繞太陽運行的示意圖，甲為遠日點、乙為軌道中段、丙為近日點，三處與太陽距離滿足 R甲 > R乙 > R丙。若忽略彗星質量變化，則太陽與彗星間的萬有引力大小順序為何？",
+                        "svgKey": "orbit",
+                        "options": [
+                              "F丙 > F乙 > F甲",
+                              "F甲 > F乙 > F丙",
+                              "F甲 = F乙 = F丙",
+                              "F乙 > F丙 > F甲"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "萬有引力大小與兩物體距離平方成反比，距離越近引力越大。因 R丙 < R乙 < R甲，故 F丙 > F乙 > F甲。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 雙向作用力推理】如附圖，行星繞太陽運行時距離 R甲 > R乙 > R丙，當行星由遠日點甲移動到近日點丙的過程中，下列敘述何者正確？",
+                        "svgKey": "orbit",
+                        "options": [
+                              "太陽吸引行星的力逐漸變大，且行星吸引太陽的力也同步變大（兩者始終相等）",
+                              "太陽吸引行星的力變大，但行星質量小所以吸引太陽的力不變",
+                              "距離變近使萬有引力逐漸變小",
+                              "在甲、乙、丙三處所受萬有引力方向皆相同"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "距離縮短時萬有引力增大，且太陽對行星的引力與行星對太陽的引力為作用力與反作用力，大小永遠相等。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q04",
+            "hasFigure": true,
+            "concept": "【圖形題】圓周運動向心力與切線方向判斷",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "遊樂園的空中飛椅繞中心軸 O 做水平等速率圓周運動（如附圖逆時鐘俯視），當飛椅運行到 M 位置時，使飛椅維持圓周運動的向心力指向哪一個方向？",
+                        "svgKey": "swing",
+                        "options": [
+                              "丁",
+                              "甲",
+                              "乙",
+                              "丙"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "圓周運動的向心力方向永遠指向圓心 O，在圖中 M 處即為丁方向。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 斷裂瞬時方向】如附圖，空中飛椅繞 O 點做逆時鐘水平等速率圓周運動，若在 M 處懸吊鋼索突然斷裂（忽略重力下墜），飛椅會沿圖中哪一個方向飛出？",
+                        "svgKey": "swing",
+                        "options": [
+                              "甲（該瞬間的切線方向）",
+                              "乙（背離圓心方向）",
+                              "丁（指向圓心方向）",
+                              "丙（反切線方向）"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "向心力突然消失時，物體因慣性沿該瞬間的切線速度方向飛出；逆時鐘旋轉在 M 點切線方向為甲。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q06",
+            "hasFigure": true,
+            "concept": "【圖形題】太空漫步噴氣推進與牛頓第三定律",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "太空人在無重力的太空中出艙作業，目前漂浮在艙門右側（如附圖）。若要讓自己朝左方的艙門移動返回，推進器應朝哪一個方向噴出氣體？",
+                        "svgKey": "astronaut",
+                        "options": [
+                              "朝乙方向噴氣，利用氣體的反作用力推向艙門",
+                              "朝甲方向噴氣，利用氣流把艙門吸過來",
+                              "朝上方噴氣，依靠空氣浮力漂向艙門",
+                              "太空中沒有空氣，噴氣無法產生任何推力"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "太空人對氣體施力朝乙方向噴出，氣體會給太空人朝甲方向的反作用力，使其順利返回艙門。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 逆向操作陷阱】如附圖，太空人原本正以等速度向甲方向飄向艙門，若他在即將抵達艙門前想「減速煞車」避免撞上艙門，應該如何操作推進器？",
+                        "svgKey": "astronaut",
+                        "options": [
+                              "朝甲方向噴氣，產生朝乙方向的反作用力來減速",
+                              "朝乙方向噴氣，產生朝甲方向的反作用力來減速",
+                              "關閉推進器，太空阻力會自動讓他停下來",
+                              "朝乙方向吸氣，利用真空吸力減速"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "物體向甲移動時，需獲得向乙的阻力才能減速；因此必須朝甲方向噴氣，利用向乙的反作用力煞車。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q10",
+            "hasFigure": true,
+            "concept": "【圖形題】旋轉圓盤上水滴飛離切線方向",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "將沾水的圓盤在水平面上逆時鐘高速旋轉（俯視如附圖），當圓盤轉速夠快時，位於最上方甲處邊緣的水滴會沿哪一個箭頭方向飛離？",
+                        "svgKey": "umbrella",
+                        "options": [
+                              "c",
+                              "a",
+                              "b",
+                              "d"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "圓盤逆時鐘旋轉，最上方甲點的瞬時運動方向（切線方向）向左，即 c 方向。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 觀念辨析】俯視逆時鐘旋轉的雨傘（如附圖），甲點水滴沿 c 方向飛離，下列關於此現象的理化解釋何者正確？",
+                        "svgKey": "umbrella",
+                        "options": [
+                              "水滴所需向心力超過水與傘面間的附著力，因慣性沿切線 c 方向飛出",
+                              "水滴受到一個實際存在的離心力沿 a 方向往外推，再轉向 c 方向",
+                              "若改為順時鐘旋轉，甲點水滴仍會沿 c 方向飛出",
+                              "水滴飛離後在空中仍會維持圓周軌跡繼續繞圈"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "轉速加快所需向心力增大，超過附著力時水滴因慣性沿該點切線方向（c）飛離。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q12",
+            "hasFigure": true,
+            "concept": "【圖形題】x-t 圖各時段動能與速率比較",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "附圖為一輛載貨卡車在筆直道路上行駛的位置（x）與時間（t）關係圖，若卡車與貨物總質量不變，在 t＝15 分、30 分、50 分、85 分四個時刻中，哪一時刻的動能最小？",
+                        "svgKey": "xt_q12",
+                        "options": [
+                              "30 分",
+                              "15 分",
+                              "50 分",
+                              "85 分"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "20～40 分鐘位置維持在 20 公里不變，表示卡車靜止（速率為 0），故 30 分時動能為 0（最小）。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 動能比例推理】如附圖，卡車總質量固定不變，比較 t＝10 分與 t＝50 分兩時刻的動能比（K10 : K50）應為多少？",
+                        "svgKey": "xt_q12",
+                        "options": [
+                              "4 : 1",
+                              "2 : 1",
+                              "1 : 1",
+                              "1 : 4"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "0～20 分速率 v10 = 20÷20 = 1 km/min；40～60 分速率 v50 = (30-20)÷20 = 0.5 km/min。速率比 2：1，動能 K = ½mv² 與速率平方成正比，故動能比為 4：1。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q14",
+            "hasFigure": true,
+            "concept": "【圖形題】水平雙力作用下的合力與加速度",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "mass": [
+                                    2,
+                                    3,
+                                    4
+                              ],
+                              "fL": [
+                                    3,
+                                    5,
+                                    6
+                              ],
+                              "aVal": [
+                                    2,
+                                    3,
+                                    4
+                              ]
+                        },
+                        "calc": {
+                              "netF": "mass * aVal",
+                              "fR": "fL + mass * aVal"
+                        },
+                        "question": "【Lv.2 動態數值】如附圖，質量為 {mass} 公斤的木塊放在光滑水平面上，同時受到水平向左 {fL} N 與水平向右 {fR} N 的外力作用，則木塊的運動狀態為何？",
+                        "svgForce": [
+                              "向左力",
+                              "向右力",
+                              "光滑水平面上的木塊"
+                        ],
+                        "optionsExpr": [
+                              "'向右做加速度運動，加速度大小為 ' + aVal + ' m/s²'",
+                              "'向左做加速度運動，加速度大小為 ' + aVal + ' m/s²'",
+                              "'向右做等速度直線運動'",
+                              "'受到兩反向力作用，木塊保持靜止'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "向右力大於向左力，合力 F = {fR} - {fL} = {netF} N（向右）；加速度 a = F ÷ m = {netF} ÷ {mass} = {aVal} m/s²。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q15",
+            "hasFigure": true,
+            "concept": "【圖形題】作功與動能倍數關係（W = F × S）",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "multF": [
+                                    2,
+                                    3,
+                                    4
+                              ],
+                              "multS": [
+                                    2,
+                                    3
+                              ]
+                        },
+                        "calc": {
+                              "totalMult": "multF * multS"
+                        },
+                        "question": "【Lv.2 動態數值】如附圖，在無摩擦力的水平面上靜置一質量 M 的木塊，原本以水平力 F 推動距離 S 可獲得動能 E。若改以 {multF}F 的水平力推動 {multS}S 的距離，木塊最終獲得的動能為多少？",
+                        "svgPush": [
+                              "F'",
+                              "距離 S'"
+                        ],
+                        "optionsExpr": [
+                              "totalMult + ' E'",
+                              "(multF + multS) + ' E'",
+                              "multF + ' E'",
+                              "multS + ' E'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "外力作功 W' = ({multF}F) × ({multS}S) = {totalMult}FS，全部轉換為動能，故獲得動能為 {totalMult} E。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 逆推施力調整】在光滑水平面上以水平力 F 推靜止木塊移動距離 S，木塊獲得動能 E。若現在把推動距離縮短為原來的 1/3 倍，但希望木塊獲得的動能變為原來的 2 倍，則水平施力應調整為原來的幾倍？",
+                        "svgPush": [
+                              "F'",
+                              "1/3 S"
+                        ],
+                        "options": [
+                              "6 倍",
+                              "2/3 倍",
+                              "3/2 倍",
+                              "3 倍"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "由 W = F' × (1/3 S) = 2 (F × S)，解得 F' = 6 F，即施力需為原來的 6 倍。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g02_1",
+            "hasFigure": true,
+            "concept": "【圖形題組・籃球彈跳】第1小題：下落過程動能與重力位能變化",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "【籃球彈跳題組】如附圖，籃球由最高點 A 落下撞擊地面 B 點後反彈至 C 點。在籃球由「最高點 A 落向地面 B 點」的過程中，其動能與重力位能如何變化？",
+                        "svgKey": "basketball",
+                        "options": [
+                              "動能變大；重力位能變小",
+                              "動能變小；重力位能變大",
+                              "動能變大；重力位能變大",
+                              "動能變小；重力位能變小"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "從 A 點落向 B 點時，距地面高度降低使重力位能變小，重力作正功使速率加快、動能變大。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 能量守恆辨析】如附圖，籃球打到籃框彈起至 A 點，落地 B 點後反彈至 C 點，最後停在 D 點。下列關於整個彈跳過程的能量敘述，何者正確？",
+                        "svgKey": "basketball",
+                        "options": [
+                              "每次撞擊地面都有部分力學能轉為熱能與聲能，使反彈最高點一次比一次低",
+                              "從 A 點到 D 點的過程中，籃球的力學能總和始終保持不變",
+                              "籃球在 B 點撞擊地面瞬間，動能與重力位能皆達到最大值",
+                              "停在 D 點時能量完全消失，不遵守能量守恆定律"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "撞擊地面是非彈性碰撞，部分力學能轉換為熱能與聲能，故每次反彈高度逐漸降低，但總能量仍守恆。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g02_2",
+            "hasFigure": true,
+            "concept": "【圖形題組・籃球彈跳】第2小題：不同位置高度與位能比較",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "【籃球彈跳題組】如附圖，以地面為重力位能零位面，比較籃球在 A、B、C、D 四個位置時的重力位能大小，下列順序何者正確？",
+                        "svgKey": "basketball",
+                        "options": [
+                              "UA > UC > UB = UD",
+                              "UA = UC > UB = UD",
+                              "UB > UC > UA > UD",
+                              "UD > UB > UC > UA"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "重力位能 U = mgh 與高度 h 成正比：A 最高、C 次之，B 與 D 皆在地面（h = 0），故 UA > UC > UB = UD。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g02_3",
+            "hasFigure": true,
+            "concept": "【圖形題組・籃球彈跳】第3小題：重力位能一直減少／增加的軌跡階段",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "【籃球彈跳題組】請由附圖中籃球的運動軌跡判斷（A 為彈起最高點、B 為首次落地點、C 為首次反彈最高點、D 為最終靜止點），在下列哪一段過程中，籃球的動能會一直增加？",
+                        "svgKey": "basketball",
+                        "options": [
+                              "從 A 到 B",
+                              "從 B 到 C",
+                              "從投出到籃框",
+                              "在地面 D 點靜止時"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "從最高點 A 落下到地面 B 點的過程中，高度持續下降，重力位能不斷轉換成動能，速率越來越快，故動能一直增加。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 反向判斷】請由附圖中籃球的運動軌跡判斷（A 為彈起最高點、B 為首次落地點、C 為首次反彈最高點、D 為最終靜止點），下列哪一段過程中，籃球的動能會一直「減少」？",
+                        "svgKey": "basketball",
+                        "options": [
+                              "從 B 到 C",
+                              "從 A 到 B",
+                              "從 C 點落回地面時",
+                              "從籃框落向 B 點時"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "從地面 B 點往上反彈至最高點 C 的過程中，高度上升重力位能增加，動能持續轉換為位能而減少。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g03_1",
+            "hasFigure": true,
+            "concept": "【圖形題組・舉重受力】第1小題：選手與槓鈴間的作用力與反作用力",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "bodyW": [
+                                    60,
+                                    65,
+                                    70
+                              ],
+                              "barW": [
+                                    110,
+                                    125,
+                                    140
+                              ]
+                        },
+                        "calc": {
+                              "sumW": "bodyW + barW"
+                        },
+                        "question": "【舉重題組・動態數值】如附圖，舉重選手體重為 {bodyW} kgw，將重 {barW} kgw 的槓鈴高舉過頭並維持靜止不動。此時選手雙手給槓鈴的作用力 F1 與槓鈴給選手雙手的反作用力 F2 分別為何？",
+                        "svgKey": "weightlifting",
+                        "optionsExpr": [
+                              "'F1 = ' + barW + ' kgw 向上；F2 = ' + barW + ' kgw 向下'",
+                              "'F1 = ' + sumW + ' kgw 向上；F2 = ' + sumW + ' kgw 向下'",
+                              "'F1 = ' + bodyW + ' kgw 向上；F2 = ' + bodyW + ' kgw 向下'",
+                              "'F1 = ' + barW + ' kgw 向下；F2 = ' + barW + ' kgw 向上'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "槓鈴重 {barW} kgw 且維持靜止，選手給槓鈴向上的支撐力 F1 = {barW} kgw，槓鈴給選手的反作用力 F2 = {barW} kgw 向下。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g03_2",
+            "hasFigure": true,
+            "concept": "【圖形題組・舉重受力】第2小題：選手與地面間的作用力與反作用力",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "bodyW": [
+                                    56,
+                                    62,
+                                    68
+                              ],
+                              "barW": [
+                                    115,
+                                    130,
+                                    145
+                              ]
+                        },
+                        "calc": {
+                              "sumW": "bodyW + barW"
+                        },
+                        "question": "【舉重題組・動態數值】如附圖，舉重選手體重為 {bodyW} kgw，舉起 {barW} kgw 的槓鈴後人和槓鈴皆維持靜止站立。此時選手雙腳給地面的作用力 F3 與地面給選手的反作用力 F4 分別為何？",
+                        "svgKey": "weightlifting",
+                        "optionsExpr": [
+                              "'F3 = ' + sumW + ' kgw 向下；F4 = ' + sumW + ' kgw 向上'",
+                              "'F3 = ' + bodyW + ' kgw 向下；F4 = ' + bodyW + ' kgw 向上'",
+                              "'F3 = ' + barW + ' kgw 向下；F4 = ' + barW + ' kgw 向上'",
+                              "'F3 = ' + sumW + ' kgw 向上；F4 = ' + sumW + ' kgw 向下'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "選手與槓鈴總重為 {bodyW} + {barW} = {sumW} kgw，靜止時選手壓地面的作用力 F3 = {sumW} kgw 向下，地面給選手的反作用力 F4 = {sumW} kgw 向上。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g04_1",
+            "hasFigure": true,
+            "concept": "【圖形題組・滑水道】第1小題：等高不同坡度下滑的速率與能量比較",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "【滑水道題組】如附圖，甲、乙兩座滑水道頂端高度相同，但乙滑水道坡度較陡。若體重「相同」的兩位同學分別從甲、乙頂端靜止滑下且忽略摩擦力，則滑到底端瞬間兩人的比較何者正確？",
+                        "svgKey": "waterslide",
+                        "options": [
+                              "兩人滑到底端時的速率與動能皆相同",
+                              "乙滑水道較陡，滑到底端時的速率與動能皆較大",
+                              "甲滑水道較長，滑到底端時的動能較大",
+                              "兩人下滑過程重力對兩人作功不同"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "高度相同、體重相同，起點重力位能 mgh 相同；忽略摩擦力時力學能守恆，底端動能 ½mv² 與速率 v 皆相同。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 質量與高度複合判斷】如附圖，甲、乙滑水道頂端高度相同（h），大華體重 60 kgw 選甲滑水道、小明體重 40 kgw 選乙滑水道，兩人皆由靜止滑下且忽略摩擦力，則到達底端時下列何者正確？",
+                        "svgKey": "waterslide",
+                        "options": [
+                              "大華的動能較大（為小明的 1.5 倍），但兩人到達底端時的速率相等",
+                              "大華的動能與速率皆為小明的 1.5 倍",
+                              "兩人到達底端時的動能與速率皆相等",
+                              "乙滑水道較陡，所以小明到達底端時的速率比大華快"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "由 mgh = ½mv² 可知底端速率 v = √(2gh) 與質量無關，兩人速率相等；但動能 K = mgh 與體重成正比，60：40 = 1.5 倍。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_g04_2",
+            "hasFigure": true,
+            "concept": "【圖形題組・滑水道】第2小題：有摩擦力下滑時的能量轉換與守恆",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "【滑水道題組】如附圖，小明從乙滑水道頂端靜止滑下，若滑道表面存在摩擦力（非光滑），則下滑過程中他的重力位能、動能與總能量如何變化？",
+                        "svgKey": "waterslide",
+                        "options": [
+                              "重力位能減少、動能增加，且總能量仍遵守能量守恆定律",
+                              "重力位能減少、動能增加，但不遵守能量守恆定律",
+                              "重力位能增加、動能減少，遵守能量守恆定律",
+                              "重力位能減少量完全等於動能增加量，沒有產生熱能"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "高度下降使重力位能減少、速率加快使動能增加；部分力學能因摩擦轉成熱能，但所有形式的能量總和仍遵守能量守恆定律。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 能量差值辨析】小明在起點擁有 3000 焦耳重力位能，從有摩擦力的滑水道滑到底端時，測得動能為 2400 焦耳。關於消失的 600 焦耳力學能，下列敘述何者正確？",
+                        "svgKey": "waterslide",
+                        "options": [
+                              "因摩擦力作負功，轉化為熱能等其他形式能量，總能量依然守恆",
+                              "因為滑水道太陡，有 600 焦耳能量憑空消失了",
+                              "這 600 焦耳變成了額外的重力位能",
+                              "表示此過程違反了能量守恆定律"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "摩擦力消耗的 600 J 力學能轉換為熱能散失，總能量（2400 + 600 = 3000 J）依然守恆。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q02",
+            "hasFigure": false,
+            "concept": "施力方向與位移方向對作功正負零的判斷",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "小美手提一籃水果（施力鉛直向上），下列哪一種動作過程中，小美的手對水果籃「作負功」？",
+                        "options": [
+                              "手提水果籃沿樓梯走下樓",
+                              "手提水果籃站在原地等電梯",
+                              "手提水果籃在平坦走廊等速前進",
+                              "手提水果籃沿樓梯走上樓"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "手施力方向鉛直向上：下樓時位移有向下分量，與施力方向相反，故作負功；原地站立與水平行走皆作零功；上樓作正功。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 多情境綜合】下列四種生活情境中，指定作用力對物體作功「為零」的共有幾項？\n① 手提水桶在水平操場等速走了 50 公尺\n② 單擺擺動時，擺繩拉力對擺錘\n③ 人造衛星繞地球做等速率圓周運動時，地球引力對衛星\n④ 推車在水平地面上被水平力推動前進 10 公尺",
+                        "options": [
+                              "3 項（①②③）",
+                              "2 項（①③）",
+                              "4 項（①②③④）",
+                              "1 項（①）"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "①施力向上、位移水平（垂直，W=0）；②③拉力與引力皆指向圓心，與切線位移垂直（W=0）；④水平力與水平位移同向（作正功）。共 3 項作功為零。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q05",
+            "hasFigure": false,
+            "concept": "質量（g/kg）與重量（N/kgw）換算",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "一包食鹽的質量為 500 公克，若當地重力加速度為 9.8 公尺/秒²，則這包食鹽的重量為多少牛頓？",
+                        "options": [
+                              "4.9 牛頓",
+                              "4900 牛頓",
+                              "500 牛頓",
+                              "50 牛頓"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：500 公克 = 0.5 公斤。重量 W = m × g = 0.5 kg × 9.8 m/s² = 4.9 牛頓。"
+                  },
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "massG": {
+                                    "min": 400,
+                                    "max": 2400,
+                                    "step": 400
+                              },
+                              "gVal": [
+                                    9.8,
+                                    10
+                              ]
+                        },
+                        "calc": {
+                              "weightN": "Number(((massG / 1000) * gVal).toFixed(2))"
+                        },
+                        "question": "【Lv.2 動態數值】一顆西瓜的質量為 {massG} 公克，在重力加速度為 {gVal} m/s² 的地點，其所受重力大小為多少牛頓？",
+                        "optionsExpr": [
+                              "weightN + ' 牛頓'",
+                              "(massG * gVal) + ' 牛頓'",
+                              "Number((weightN * 2).toFixed(2)) + ' 牛頓'",
+                              "Number((weightN / 2).toFixed(2)) + ' 牛頓'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：{massG} 公克 = {massG / 1000} 公斤。W = m × g = {massG / 1000} × {gVal} = {weightN} 牛頓。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 跨星球換算】某太空探測器在地球表面測得重量為 490 牛頓（地球 g＝9.8 m/s²），將它運送到重力加速度為 3.7 m/s² 的火星表面時，探測器的「質量」與「重量」分別為何？",
+                        "options": [
+                              "質量 50 公斤，重量 185 牛頓",
+                              "質量 50 公斤，重量 490 牛頓",
+                              "質量 18.9 公斤，重量 185 牛頓",
+                              "質量 490 公斤，重量 185 牛頓"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "先由地球重量反推質量：m = 490 ÷ 9.8 = 50 kg（質量不隨地點改變）；火星重量 W = 50 × 3.7 = 185 N。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q07",
+            "hasFigure": false,
+            "concept": "牛頓第二運動定律與單位換算（F = ma）",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "在無摩擦的水平冰面上，一個質量為 250 公克的冰球受到 4 牛頓的水平定力推動，則冰球獲得的加速度大小為多少 m/s²？",
+                        "options": [
+                              "16 m/s²",
+                              "0.016 m/s²",
+                              "1000 m/s²",
+                              "1.6 m/s²"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：250 公克 = 0.25 公斤。a = F ÷ m = 4 ÷ 0.25 = 16 m/s²。"
+                  },
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "massG": [
+                                    100,
+                                    200,
+                                    250,
+                                    500
+                              ],
+                              "forceN": [
+                                    6,
+                                    12,
+                                    18,
+                                    24
+                              ]
+                        },
+                        "calc": {
+                              "acc": "Math.round(forceN / (massG / 1000))"
+                        },
+                        "question": "【Lv.2 動態數值】光滑水平桌面上有一質量為 {massG} 公克的滑車，受 {forceN} 牛頓的水平外力拉動，此滑車的加速度大小為多少 m/s²？",
+                        "optionsExpr": [
+                              "acc + ' m/s²'",
+                              "Number((forceN / massG).toFixed(3)) + ' m/s²'",
+                              "(acc / 10) + ' m/s²'",
+                              "(acc * 2) + ' m/s²'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 單位換算：{massG} 公克 = {massG / 1000} 公斤。a = F ÷ m = {forceN} ÷ {massG / 1000} = {acc} m/s²。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q08",
+            "hasFigure": false,
+            "concept": "摩擦力與牛頓第三定律迷思辨析",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "搬家工人想推動一個裝滿瓷器的大紙箱卻推不動，把部分瓷器搬出來減輕重量後，就能順利推動紙箱。減輕重量後能推動紙箱的主要原因為何？",
+                        "options": [
+                              "紙箱對地面的正向力變小，使紙箱與地面間的最大靜摩擦力減小",
+                              "紙箱變輕後，紙箱給工人的反作用力會消失",
+                              "減輕重量後，推力才會大於反作用力",
+                              "紙箱與地面間的接觸面積變小，所以摩擦力變小"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "最大靜摩擦力與正向力成正比，取出物品減輕重量使正向力減小，最大靜摩擦力降低故較易推動。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 迷思辨析】小華用 15 kgw 的水平力推重 50 kgw 的大箱子，箱子依然靜止不動。下列關於此時箱子受力的分析，何者「錯誤」？",
+                        "options": [
+                              "箱子不動是因為小華的 15 kgw 推力與箱子給小華的 15 kgw 反作用力互相抵消",
+                              "地面給箱子的靜摩擦力大小為 15 kgw，與推力互相平衡",
+                              "箱子所受的合力為零",
+                              "箱子與地面間的最大靜摩擦力大於 15 kgw"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 題目問「錯誤」！作用力與反作用力作用在不同物體上不能抵消；使箱子保持平衡的是「地面給箱子的靜摩擦力」。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q09",
+            "hasFigure": false,
+            "concept": "變質量系統的牛頓第二運動定律（F = ma）",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "一輛滿載砂石的砂石車在平直道路上行駛時，車斗漏砂導致總質量 m 持續減少。若引擎提供的向前驅動力 F 保持定值（忽略阻力），則砂石車的加速度大小會如何變化？",
+                        "options": [
+                              "逐漸變大（因 F 固定時，a 與 m 成反比）",
+                              "逐漸變小（因質量變小慣性變小）",
+                              "維持不變（因驅動力 F 沒有改變）",
+                              "先變大後變小"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "根據 F = ma，當外力 F 保持不變時，總質量 m 減少會使加速度 a 逐漸增大。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 反向控制】若砂石車漏砂過程中總質量 m 持續減少，但駕駛希望車子維持「相同的等加速度 a」前進，則駕駛應如何調整引擎的驅動力 F？",
+                        "options": [
+                              "逐漸減小驅動力 F，使 F 與 m 保持固定比值",
+                              "保持驅動力 F 不變即可",
+                              "逐漸增大驅動力 F，以補償減少的質量",
+                              "將驅動力 F 降為零，車子仍會繼續加速"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "由 F = ma，要維持加速度 a 不變，當質量 m 減小時，驅動力 F 必須等比例減小。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q13",
+            "hasFigure": false,
+            "concept": "彈簧形變量、彈力與彈性位能變化",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "將一條原本處於自然長度的彈簧逐漸拉長（在彈性限度內），過程中彈簧產生的恢復力（彈力）與儲存的彈性位能如何變化？",
+                        "options": [
+                              "彈力變大，彈性位能增加",
+                              "彈力變小，彈性位能減少",
+                              "彈力變大，彈性位能減少",
+                              "彈力不變，彈性位能增加"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "在彈性限度內，無論拉長或壓縮，形變量愈大，彈力愈大，儲存的彈性位能也愈多。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 能量轉換】壓縮玩具槍內的彈簧並扣下板機將子彈射出，從「壓縮彈簧」到「子彈飛出」的兩階段能量轉換順序為何？",
+                        "options": [
+                              "先將外力作功轉為彈簧的彈性位能，釋放時再轉為子彈的動能",
+                              "先將彈性位能轉為重力位能，再轉為熱能",
+                              "壓縮彈簧時彈性位能減少，射出時彈性位能增加",
+                              "整個過程只涉及力學能消失，沒有能量轉換"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "壓縮彈簧儲存彈性位能，釋放時彈簧恢復原狀對子彈作功，將彈性位能轉換為子彈的動能。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q16",
+            "hasFigure": false,
+            "concept": "緩衝裝置與延長撞擊時間的物理原理",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "汽車安全氣囊與安全帶在發生碰撞時能有效保護乘客，其背後的關鍵物理原理與下列哪一項相同？",
+                        "options": [
+                              "接棒球時手套順勢往後收，延長球停下來的時間以減小加速度與衝擊力",
+                              "把保齡球換成更重的鐵球，增加總質量以減少加速度",
+                              "在結冰路面灑鹽降低冰點",
+                              "利用平滑鏡面減少光線散射"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "安全氣囊與接球順勢後收皆是透過「延長速度變化所需的時間」，使加速度減小，進而降低撞擊受力。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q17",
+            "hasFigure": false,
+            "concept": "不同星球重力場下的質量與重量比較",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "已知月球表面的重力加速度約為地球表面的 1/6 倍，若將一顆在地球上質量為 6 公斤、重量為 6 公斤重的石頭帶到月球表面，則此石頭在月球上的質量與重量分別為何？",
+                        "options": [
+                              "質量為 6 公斤，重量為 1 公斤重",
+                              "質量為 1 公斤，重量為 6 公斤重",
+                              "質量為 1 公斤，重量為 1 公斤重",
+                              "質量為 6 公斤，重量為 6 公斤重"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "質量是物體所含物質的量，不隨地點改變，故仍為 6 公斤；重量與重力加速度成正比，在月球上變為 6 × (1/6) = 1 公斤重。"
+                  },
+                  {
+                        "difficulty": 3,
+                        "question": "【Lv.3 天平與彈簧秤辨析】太空人把在地球上測得 12 kgw 的精密儀器帶到重力加速度為地球 1/6 倍的月球表面，若分別用「上皿天平」與「彈簧秤」測量，讀數各為多少？",
+                        "options": [
+                              "上皿天平讀數為 12 kg，彈簧秤讀數為 2 kgw",
+                              "上皿天平讀數為 2 kg，彈簧秤讀數為 12 kgw",
+                              "兩者讀數皆變為 2 kgw",
+                              "上皿天平在月球無法使用，彈簧秤讀數為 12 kgw"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "上皿天平測量「質量」（不隨重力改變，仍為 12 kg）；彈簧秤測量「重量」（隨重力變為 1/6，即 2 kgw）。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_q18",
+            "hasFigure": false,
+            "concept": "靜止重物上抬仍不動時的平衡力與反作用力",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "boxW": [
+                                    30,
+                                    35,
+                                    40
+                              ],
+                              "pullF": [
+                                    12,
+                                    15,
+                                    18
+                              ]
+                        },
+                        "calc": {
+                              "groundF": "boxW - pullF"
+                        },
+                        "question": "【Lv.2 動態數值】一個重 {boxW} 公斤重的木箱靜置在水平地面上，阿明用 {pullF} 公斤重的力鉛直往上拉，但木箱依然靜止不動。此時地面給木箱的向上反作用力大小為多少公斤重？",
+                        "optionsExpr": [
+                              "groundF + ' 公斤重'",
+                              "boxW + ' 公斤重'",
+                              "pullF + ' 公斤重'",
+                              "(boxW + pullF) + ' 公斤重'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "木箱靜止合力為 0：向下的重力 {boxW} kgw ＝ 向上的拉力 {pullF} kgw ＋ 地面向上的支撐力（反作用力）{groundF} kgw。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "question": "【Lv.4 綜合判斷】一塊重 28 公斤重的岩石靜置在地面上，小強用 10 公斤重的力鉛直向上抬，岩石仍然不動。下列關於各作用力大小的敘述，何者「錯誤」？",
+                        "options": [
+                              "地面給岩石的向上支撐力為 28 公斤重",
+                              "岩石給小強的向下反作用力為 10 公斤重",
+                              "岩石壓地面的向下作用力為 18 公斤重",
+                              "岩石所受的合力為 0 公斤重"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "⚠️ 題目問「錯誤」！小強已向上分擔 10 kgw，故岩石壓地面的力為 28 - 10 = 18 kgw，地面給岩石的支撐力亦為 18 kgw。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_f01_1",
+            "hasFigure": false,
+            "concept": "【計算題・第1小題】推車作功與平均功率計算",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "小強用 60 牛頓的水平推力，花了 12 秒將大購物車沿水平地面推了 10 公尺，則小強推大購物車作功的平均功率為多少瓦特？",
+                        "options": [
+                              "50 瓦特",
+                              "600 瓦特",
+                              "720 瓦特",
+                              "5 瓦特"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "作功 W = F × s = 60 N × 10 m = 600 焦耳；功率 P = W ÷ t = 600 J ÷ 12 s = 50 瓦特。"
+                  },
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "forceN": [
+                                    25,
+                                    40,
+                                    50,
+                                    80
+                              ],
+                              "distM": [
+                                    6,
+                                    12,
+                                    15,
+                                    20
+                              ],
+                              "timeS": [
+                                    5,
+                                    10,
+                                    15,
+                                    20
+                              ]
+                        },
+                        "calc": {
+                              "workJ": "forceN * distM",
+                              "powerW": "Number(((forceN * distM) / timeS).toFixed(1))"
+                        },
+                        "question": "【Lv.2 動態數值】工人施 {forceN} 牛頓的水平推力，在 {timeS} 秒內將大貨箱沿水平地面推動 {distM} 公尺，此過程中推力作功的功率為多少瓦特？",
+                        "optionsExpr": [
+                              "powerW + ' 瓦特'",
+                              "workJ + ' 瓦特'",
+                              "(forceN * timeS) + ' 瓦特'",
+                              "Number((powerW * 2).toFixed(1)) + ' 瓦特'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "作功 W = F × s = {forceN} × {distM} = {workJ} 焦耳；功率 P = W ÷ t = {workJ} ÷ {timeS} = {powerW} 瓦特。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_f01_2",
+            "hasFigure": false,
+            "concept": "【計算題・第2小題】功率逆推移動距離或時間",
+            "variants": [
+                  {
+                        "difficulty": 2,
+                        "question": "小強改用 45 牛頓的水平力拉小推車沿水平直線前進 8 公尺，共花了 6 秒完成，則此過程中的平均功率為多少瓦特？",
+                        "options": [
+                              "60 瓦特",
+                              "360 瓦特",
+                              "270 瓦特",
+                              "48 瓦特"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "作功 W = 45 N × 8 m = 360 焦耳；功率 P = 360 J ÷ 6 s = 60 瓦特。"
+                  },
+                  {
+                        "difficulty": 4,
+                        "vars": {
+                              "powerW": [
+                                    40,
+                                    60,
+                                    100
+                              ],
+                              "timeS": [
+                                    10,
+                                    15,
+                                    20
+                              ],
+                              "forceN": [
+                                    20,
+                                    30,
+                                    50
+                              ]
+                        },
+                        "calc": {
+                              "workJ": "powerW * timeS",
+                              "distM": "Number(((powerW * timeS) / forceN).toFixed(1))"
+                        },
+                        "question": "【Lv.4 逆推距離】某電動拖車以 {forceN} 牛頓的水平定力拉動貨物，輸出功率穩定為 {powerW} 瓦特。經過 {timeS} 秒後，貨物沿水平方向移動了多少公尺？",
+                        "optionsExpr": [
+                              "distM + ' 公尺'",
+                              "workJ + ' 公尺'",
+                              "(powerW * forceN) + ' 公尺'",
+                              "Number((distM / 2).toFixed(1)) + ' 公尺'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "先求總作功 W = P × t = {powerW} × {timeS} = {workJ} 焦耳；再由 W = F × s 逆推移動距離 s = {workJ} ÷ {forceN} = {distM} 公尺。"
+                  }
+            ]
+      },
+      {
+            "id": "w2_f02",
+            "hasFigure": false,
+            "concept": "【計算題・第3小題】水平行走與爬樓梯作功計算",
+            "variants": [
+                  {
+                        "difficulty": 1,
+                        "question": "小華背著重 40 牛頓的背包，先在平坦走廊水平走了 30 公尺，接著走樓梯爬上四樓（每層樓高 3 公尺，共上升 3 層樓高度 9 公尺）。整個過程中，小華對背包所作的功為多少焦耳？",
+                        "options": [
+                              "360 焦耳",
+                              "1200 焦耳",
+                              "1560 焦耳",
+                              "120 焦耳"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "水平走 30 m 時施力鉛直向上與位移垂直，作功為 0；爬樓梯鉛直上升高度 h = 3 × 3 = 9 m，作功 W = 40 N × 9 m = 360 焦耳。"
+                  },
+                  {
+                        "difficulty": 2,
+                        "vars": {
+                              "weightN": [
+                                    20,
+                                    30,
+                                    40,
+                                    50
+                              ],
+                              "horizM": [
+                                    25,
+                                    40,
+                                    50
+                              ],
+                              "floors": [
+                                    2,
+                                    3
+                              ],
+                              "floorH": [
+                                    3,
+                                    3.5
+                              ]
+                        },
+                        "calc": {
+                              "hTotal": "Number((floors * floorH).toFixed(1))",
+                              "workJ": "Math.round(weightN * floors * floorH)"
+                        },
+                        "question": "【Lv.2 動態數值】同學背著重 {weightN} 牛頓的書包，先沿水平操場走 {horizM} 公尺，再走樓梯往上爬 {floors} 層樓（每層樓高 {floorH} 公尺）。過程中對書包作功多少焦耳？",
+                        "optionsExpr": [
+                              "workJ + ' 焦耳'",
+                              "(weightN * horizM) + ' 焦耳'",
+                              "(weightN * horizM + workJ) + ' 焦耳'",
+                              "Math.round(workJ / 2) + ' 焦耳'"
+                        ],
+                        "answerIndex": 0,
+                        "explanation": "水平走 {horizM} m 不作功；往上爬 {floors} 層樓高度 h = {floors} × {floorH} = {hTotal} m，W = {weightN} × {hTotal} = {workJ} 焦耳。"
+                  }
+            ]
+      }
+]
+    };
+    /*__DEFAULT_CONFIG_END__*/
+
+    const POINTS_PER_STAGE = 5;
+    const STORAGE_KEY_CFG = "jim_physics_quiz_cfg_v4";
+    const STORAGE_KEY_LOGIN_COUNTS = "jim_physics_login_counts_v1";
+    const STORAGE_KEY_SEEN_HISTORY = "jim_physics_seen_history_v1";
+
+    let appConfig = loadConfig();
+    const ENCOURAGEMENTS = [
+      "💪 過一關得 5 分，每次上線回報總分，採計最高分！",
+      "✨ 做得很好！先看清楚單位再算，段考就穩一半了。",
+      "🔥 保持專注，每一次練習都在幫你累積積分！",
+      "🎯 算式列清楚、單位別漏看，離神秘小禮物越來越近囉！",
+      "🌟 持續推進中，遇到陷阱剛好是考前最賺的提醒！"
+    ];
+
+    let studentInfo = { className: "", seat: "", name: "", loginCount: 1, diffMeta: null, peerOffset: 0 };
+    let shuffledStageIndices = [];
+    let completedStageIndices = [];
+    let stageRecords = [];
+    let currentStageIdx = 0;
+    let currentVariant = null;
+    let currentShuffledOptions = [];
+    let currentCorrectDisplayIdx = -1;
+    let isCurrentQuestionPassed = false;
+    let streakCount = 0;
+    let totalAttempts = 0;
+    let currentStageAttempts = 0;
+    let startTime = null;
+    let endTime = null;
+    let verifyCode = "";
+    let clockInterval = null;
+    let rng = Math.random;
+    let currentSessionSeed = "";
+    let seenVariantKeysByStage = {};
+    let seenSignaturesByStage = {};
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CFG);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            return {
+              ...DEFAULT_CONFIG,
+              ...parsed,
+              teacherEmail: parsed.teacherEmail || DEFAULT_CONFIG.teacherEmail,
+              googleFormPrefillUrl: parsed.googleFormPrefillUrl || DEFAULT_CONFIG.googleFormPrefillUrl
+            };
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function getStudentLoginKey(cls, seat, name) {
+      return `${String(cls || "").trim()}_${String(seat || "").trim()}_${String(name || "").trim()}`;
+    }
+
+    function getStoredLoginCount(cls, seat, name) {
+      const key = getStudentLoginKey(cls, seat, name);
+      if (!key || key === "__") return 0;
+      try {
+        const map = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGIN_COUNTS) || "{}");
+        return Number(map[key] || 0);
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function incrementAndGetLoginCount(cls, seat, name) {
+      const key = getStudentLoginKey(cls, seat, name);
+      try {
+        const map = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGIN_COUNTS) || "{}");
+        const nextVal = Number(map[key] || 0) + 1;
+        map[key] = nextVal;
+        localStorage.setItem(STORAGE_KEY_LOGIN_COUNTS, JSON.stringify(map));
+        return nextVal;
+      } catch (e) {
+        return 1;
+      }
+    }
+
+    function loadStudentSeenHistory(cls, seat, name) {
+      const key = getStudentLoginKey(cls, seat, name);
+      if (!key || key === "__") return {};
+      try {
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY_SEEN_HISTORY) || "{}");
+        return all[key] && typeof all[key] === "object" ? all[key] : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStudentSeenHistory(cls, seat, name, historyMap) {
+      const key = getStudentLoginKey(cls, seat, name);
+      if (!key || key === "__") return;
+      try {
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY_SEEN_HISTORY) || "{}");
+        all[key] = historyMap;
+        localStorage.setItem(STORAGE_KEY_SEEN_HISTORY, JSON.stringify(all));
+      } catch (e) {}
+    }
+
+    function getDifficultyMeta(loginCount, modeVal = "auto") {
+      const count = Math.max(1, Number(loginCount || 1));
+      const isCustom = modeVal !== "auto" && !Number.isNaN(Number(modeVal));
+      const level = isCustom
+        ? Math.min(4, Math.max(1, Number(modeVal)))
+        : (count === 1 ? 1 : count === 2 ? 2 : count === 3 ? 3 : 4);
+
+      const prefix = isCustom ? `自選 Lv.${level}` : `第${count}次登入・Lv.${level}`;
+      if (level === 1) return { level: 1, isCustom, modeText: prefix, tag: "Lv.1 基礎直敘", desc: `${prefix}：基礎觀念與直接提問` };
+      if (level === 2) return { level: 2, isCustom, modeText: prefix, tag: "Lv.2 情境轉換", desc: `${prefix}：增加生活情境、單位換算與變數變化` };
+      if (level === 3) return { level: 3, isCustom, modeText: prefix, tag: "Lv.3 條件推理", desc: `${prefix}：加入推理步驟、反向判斷與敘述辨析` };
+      return { level: 4, isCustom, modeText: prefix, tag: "Lv.4 進階複合", desc: `${prefix}：高階複合敘述、易錯陷阱與綜合推論` };
+    }
+
+    function updateLoginPreview() {
+      const cls = document.getElementById("input-class").value.trim();
+      const seat = document.getElementById("input-seat").value.trim();
+      const name = document.getElementById("input-name").value.trim();
+      const modeVal = document.getElementById("select-difficulty-mode").value;
+      const pill = document.getElementById("login-tier-pill");
+      const box = document.getElementById("login-difficulty-preview");
+
+      const nextCount = (cls && seat && name) ? (getStoredLoginCount(cls, seat, name) + 1) : 1;
+      const meta = getDifficultyMeta(nextCount, modeVal);
+      pill.textContent = meta.tag;
+      box.querySelector("span").textContent = (cls && seat && name)
+        ? `📈 ${meta.desc}`
+        : `📈 ${meta.desc}（填寫班級、座號、姓名可偵測登入次數）`;
+    }
+
+    function challengeHigherDifficulty() {
+      if (!studentInfo.diffMeta) return;
+      const curLv = studentInfo.diffMeta.level;
+      if (curLv >= 4) return;
+      studentInfo.diffMeta = getDifficultyMeta(studentInfo.loginCount, curLv + 1);
+      loadStageQuestion(true);
+    }
+
+    function hashStringToSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createSeededRng(seedStr) {
+      let a = hashStringToSeed(String(seedStr || Date.now()));
+      return function nextRandom() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randInt(min, max, step = 1) {
+      const s = step > 0 ? step : 1;
+      const count = Math.floor((max - min) / s) + 1;
+      const idx = Math.floor(rng() * Math.max(1, count));
+      return Math.round((min + idx * s) * 1000000) / 1000000;
+    }
+
+    function safeEvalExpression(expr, context = {}) {
+      const keys = Object.keys(context);
+      const values = Object.values(context);
+      const fn = new Function(...keys, `"use strict"; return (${expr});`);
+      return fn(...values);
+    }
+
+    function interpolateText(template, context = {}) {
+      if (typeof template !== "string") return template;
+      let out = template.replace(/\{\{([\s\S]+?)\}\}/g, (_, expr) => {
+        try {
+          const res = safeEvalExpression(expr.trim(), context);
+          return res === undefined || res === null ? "" : String(res);
+        } catch (err) {
+          return `{{${expr}}}`;
+        }
+      });
+      out = out.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => {
+        return Object.prototype.hasOwnProperty.call(context, key) ? String(context[key]) : `{${key}}`;
+      });
+      return out;
+    }
+
+    function getVariantKey(v, idx) {
+      const d = typeof v.difficulty === "number" ? v.difficulty : 1;
+      return `d${d}::${String(v.question || idx)}`;
+    }
+
+    function pickVariantByDifficulty(variants, targetLevel, excludeKeys = [], peerOffset = 0) {
+      const list = Array.isArray(variants) && variants.length > 0 ? variants : [];
+      if (list.length === 0) return {};
+
+      const tagged = list.map((v, idx) => ({
+        v,
+        idx,
+        key: getVariantKey(v, idx),
+        d: typeof v.difficulty === "number" ? v.difficulty : 1,
+        hasDynamicVars: Boolean(v.vars && typeof v.vars === "object" && Object.keys(v.vars).length > 0)
+      }));
+
+      // 優先從「尚未出現過」的變體中挑選；若全部都已看過，優先選有動態變數的題型以便換新數值
+      let pool = tagged.filter(item => !excludeKeys.includes(item.key));
+      if (pool.length === 0) {
+        const dynamicOnly = tagged.filter(item => item.hasDynamicVars);
+        pool = dynamicOnly.length > 0 ? dynamicOnly : tagged;
+      }
+
+      const scored = pool.map(item => {
+        // 優先找難度最接近 targetLevel 的變體，若無完全相同難度，微幅偏好較高難度以維持精熟挑戰感
+        const diff = Math.abs(item.d - targetLevel) + (item.d < targetLevel ? 0.15 : 0);
+        return { ...item, diff };
+      });
+      scored.sort((a, b) => a.diff - b.diff || b.d - a.d);
+      const bestDiff = scored[0].diff;
+      const topGroup = scored.filter(item => Math.abs(item.diff - bestDiff) < 0.01).map(item => item.v);
+      const pickIdx = (Math.floor(rng() * topGroup.length) + peerOffset) % topGroup.length;
+      return topGroup[pickIdx];
+    }
+
+    function ensureUniqueOptions(rawOptions, correctIdx, diffLevel) {
+      const list = Array.isArray(rawOptions) ? rawOptions.map(x => String(x ?? "").trim()) : [];
+      if (list.length === 0) return { options: [], answerIndex: 0 };
+
+      const safeCorrectIdx = (correctIdx >= 0 && correctIdx < list.length) ? correctIdx : 0;
+      const correctText = list[safeCorrectIdx];
+      const targetLen = Math.max(4, list.length);
+
+      const uniqueList = [correctText];
+      const seenNorm = new Set([correctText.replace(/\s+/g, "").toLowerCase()]);
+
+      list.forEach((opt, idx) => {
+        if (idx === safeCorrectIdx || !opt) return;
+        const norm = opt.replace(/\s+/g, "").toLowerCase();
+        if (!seenNorm.has(norm)) {
+          seenNorm.add(norm);
+          uniqueList.push(opt);
+        }
+      });
+
+      // 若去重後選項不足 targetLen（例如動態變數剛好算出與正確答案相同的干擾項），自動生成不重複干擾項
+      const numMatch = correctText.match(/^(-?\d+(?:\.\d+)?)(.*)$/);
+      let stepAttempt = 1;
+      while (uniqueList.length < targetLen && stepAttempt <= 30) {
+        let candidate = "";
+        if (numMatch) {
+          const baseNum = parseFloat(numMatch[1]);
+          const suffix = numMatch[2] || "";
+          const decPlaces = (numMatch[1].split(".")[1] || "").length;
+          const deltaBase = baseNum === 0
+            ? stepAttempt
+            : (Math.abs(baseNum) >= 100 ? Math.round(Math.abs(baseNum) * 0.25) * stepAttempt : (stepAttempt % 2 === 1 ? Math.ceil(stepAttempt / 2) : -Math.ceil(stepAttempt / 2)));
+          let newNum = baseNum + deltaBase;
+          if (baseNum > 0 && newNum <= 0) newNum = baseNum + stepAttempt * 2;
+          const formattedNum = decPlaces > 0 ? Number(newNum.toFixed(decPlaces)) : Math.round(newNum);
+          candidate = `${formattedNum}${suffix}`;
+        } else {
+          const fallbackDistractors = [
+            "以上敘述皆不正確",
+            "條件不足，無法判斷",
+            "兩者大小相等且方向相同",
+            "數值維持不變"
+          ];
+          candidate = fallbackDistractors[(stepAttempt - 1) % fallbackDistractors.length];
+        }
+
+        const normCand = candidate.replace(/\s+/g, "").toLowerCase();
+        if (candidate && !seenNorm.has(normCand)) {
+          seenNorm.add(normCand);
+          uniqueList.push(candidate);
+        }
+        stepAttempt++;
+      }
+
+      return { options: uniqueList, answerIndex: 0 };
+    }
+
+    function materializeVariant(rawVariant, stageObj, diffLevel, isRetry, peerOffset = 0, usedSignatures = []) {
+      const baseRaw = JSON.parse(JSON.stringify(rawVariant || {}));
+      const hasVars = baseRaw.vars && typeof baseRaw.vars === "object" && Object.keys(baseRaw.vars).length > 0;
+      const maxGenTries = hasVars ? 14 : 1;
+
+      let chosenMaterialized = null;
+
+      for (let attempt = 0; attempt < maxGenTries; attempt++) {
+        const v = JSON.parse(JSON.stringify(baseRaw));
+        const localOffset = peerOffset + attempt;
+        const ctx = {
+          difficulty: diffLevel,
+          loginLevel: diffLevel,
+          diffBoost: Math.max(0, diffLevel - 1) + (isRetry ? 1 : 0) + localOffset
+        };
+
+        if (hasVars) {
+          for (const [k, spec] of Object.entries(v.vars)) {
+            if (Array.isArray(spec)) {
+              const idx = (Math.floor(rng() * spec.length) + localOffset) % spec.length;
+              ctx[k] = spec[idx];
+            } else if (spec && typeof spec === "object" && typeof spec.min === "number" && typeof spec.max === "number") {
+              const boost = Number(spec.levelBoost || 0) * Math.max(0, diffLevel - 1);
+              ctx[k] = randInt(spec.min + boost, spec.max + boost, spec.step || 1);
+            } else {
+              ctx[k] = spec;
+            }
+          }
+        }
+
+        if (v.calc && typeof v.calc === "object") {
+          for (const [k, expr] of Object.entries(v.calc)) {
+            try {
+              ctx[k] = safeEvalExpression(String(expr), ctx);
+            } catch (err) {
+              ctx[k] = expr;
+            }
+          }
+        }
+
+        let qText = interpolateText(v.question || "", ctx);
+        if (isRetry && qText && !qText.startsWith("【")) {
+          const prefixes = ["【再練習】", "【換個敘述】", "【進階思考】", "【重新推論】"];
+          qText = `${prefixes[(diffLevel + localOffset) % prefixes.length]}${qText}`;
+        }
+        v.question = qText;
+        v.explanation = interpolateText(v.explanation || "", ctx);
+        let rawSvg = v.svg || stageObj.svg || "";
+        if (!rawSvg && v.svgKey && SVG_FIGURES[v.svgKey]) {
+          rawSvg = SVG_FIGURES[v.svgKey];
+        } else if (!rawSvg && Array.isArray(v.svgCard)) {
+          rawSvg = SVG_FIGURES.f16_card(v.svgCard[0], v.svgCard[1], v.svgCard[2]);
+        } else if (!rawSvg && Array.isArray(v.svgForce)) {
+          rawSvg = SVG_FIGURES.block_force(v.svgForce[0], v.svgForce[1], v.svgForce[2]);
+        } else if (!rawSvg && Array.isArray(v.svgPush)) {
+          rawSvg = SVG_FIGURES.push_block(v.svgPush[0], v.svgPush[1]);
+        }
+        v.svg = rawSvg ? interpolateText(rawSvg, ctx) : "";
+
+        let resolvedOptions = [];
+        if (Array.isArray(v.optionsExpr) && v.optionsExpr.length > 0) {
+          resolvedOptions = v.optionsExpr.map(expr => String(safeEvalExpression(String(expr), ctx)));
+        } else if (Array.isArray(v.options)) {
+          resolvedOptions = v.options.map(opt => interpolateText(String(opt), ctx));
+        }
+
+        v.type = v.type || (resolvedOptions.length > 0 ? "choice" : "fill");
+        if (v.type === "choice") {
+          const deduped = ensureUniqueOptions(resolvedOptions, typeof v.answerIndex === "number" ? v.answerIndex : 0, diffLevel);
+          v.options = deduped.options;
+          v.answerIndex = deduped.answerIndex;
+        } else {
+          v.options = resolvedOptions;
+          v.answerIndex = typeof v.answerIndex === "number" ? v.answerIndex : 0;
+        }
+        v._difficulty = typeof v.difficulty === "number" ? v.difficulty : diffLevel;
+
+        chosenMaterialized = v;
+        if (!usedSignatures.includes(v.question)) {
+          break;
+        }
+      }
+
+      return chosenMaterialized;
+    }
+
+    function getFiveDigitCode() {
+      const cls = (studentInfo.className || "").replace(/\D/g, "").slice(0, 3).padStart(3, "0");
+      const seat = (studentInfo.seat || "").replace(/\D/g, "").slice(-2).padStart(2, "0");
+      return `${cls}${seat}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildOrderedStageIndices() {
+      const priorityIndices = [];
+      const figureIndices = [];
+      const textIndices = [];
+
+      appConfig.questions.forEach((q, idx) => {
+        if (typeof q.priority === "number") {
+          priorityIndices.push({ idx, priority: q.priority });
+        } else if (q.hasFigure || (q.variants && q.variants[0] && (q.variants[0].svg || q.variants[0].svgKey || q.variants[0].svgCard || q.variants[0].svgForce || q.variants[0].svgPush)) || q.svg) {
+          figureIndices.push(idx);
+        } else {
+          textIndices.push(idx);
+        }
+      });
+
+      priorityIndices.sort((a, b) => a.priority - b.priority);
+      return [
+        ...priorityIndices.map(item => item.idx),
+        ...shuffleArray(figureIndices),
+        ...shuffleArray(textIndices)
+      ];
+    }
+
+    function initApp() {
+      const total = appConfig.questions.length;
+      document.getElementById("login-exam-title").textContent = appConfig.examTitle;
+      document.getElementById("app-main-title").textContent = `Jim 理化｜${appConfig.examTitle}`;
+      document.getElementById("total-stages-count").textContent = total;
+      document.getElementById("total-max-score").textContent = total * POINTS_PER_STAGE;
+      document.getElementById("max-stage-num").textContent = total;
+      document.getElementById("rec-total").textContent = total;
+      updateLoginPreview();
+      initScratchpad();
+      startLiveClockLoop();
+    }
+
+    function formatClockTime(d) {
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+    }
+
+    function startLiveClockLoop() {
+      if (clockInterval) clearInterval(clockInterval);
+      clockInterval = setInterval(() => {
+        const clockEl = document.getElementById("question-live-clock");
+        if (clockEl) clockEl.textContent = formatClockTime(new Date());
+      }, 1000);
+    }
+
+    function startNewChallenge() {
+      let c = document.getElementById("input-class").value.trim();
+      let s = document.getElementById("input-seat").value.trim();
+      let n = document.getElementById("input-name").value.trim();
+      const modeVal = document.getElementById("select-difficulty-mode").value;
+      const errBox = document.getElementById("login-error");
+
+      const digitsOnly = c.replace(/\D/g, "");
+      if (digitsOnly.length === 5 && !s) {
+        c = digitsOnly.slice(0, 3);
+        s = digitsOnly.slice(3, 5);
+        document.getElementById("input-class").value = c;
+        document.getElementById("input-seat").value = s;
+      }
+
+      if (!c || !s || !n) {
+        errBox.textContent = "請完整填寫「班級、座號、姓名」才能開始計分與闖關！";
+        errBox.classList.remove("hidden", "animate-shake");
+        void errBox.offsetWidth;
+        errBox.classList.add("animate-shake");
+        return;
+      }
+      errBox.classList.add("hidden");
+
+      const loginCount = incrementAndGetLoginCount(c, s, n);
+      const diffMeta = getDifficultyMeta(loginCount, modeVal);
+      const nowMs = Date.now();
+      const randA = Math.floor(Math.random() * 1000000);
+      const randB = (typeof crypto !== "undefined" && crypto.getRandomValues)
+        ? crypto.getRandomValues(new Uint32Array(1))[0] % 1000000
+        : Math.floor(Math.random() * 1000000);
+      currentSessionSeed = `${c}-${s}-${n}-L${loginCount}-${nowMs}-${randA}-${randB}`;
+      rng = createSeededRng(currentSessionSeed);
+      const peerOffset = (Number(s) || 0) + (randA % 7) + (randB % 5);
+
+      const normSeat = s.padStart(2, "0");
+      studentInfo = { className: c, seat: normSeat, name: n, loginCount, diffMeta, peerOffset };
+      shuffledStageIndices = buildOrderedStageIndices();
+      completedStageIndices = [];
+      seenVariantKeysByStage = loadStudentSeenHistory(c, normSeat, n);
+      seenSignaturesByStage = {};
+      stageRecords = shuffledStageIndices.map((qIdx, orderIdx) => ({
+        order: orderIdx + 1,
+        concept: appConfig.questions[qIdx].concept,
+        passed: false,
+        score: 0,
+        attempts: 0,
+        passedTime: "",
+        lastQuestion: "",
+        lastSvg: "",
+        lastUserAnswer: "",
+        lastCorrectAnswer: "",
+        lastExplanation: "",
+        lastIsCorrect: false
+      }));
+
+      currentStageIdx = 0;
+      streakCount = 0;
+      totalAttempts = 0;
+      currentStageAttempts = 0;
+      startTime = new Date(nowMs);
+      endTime = null;
+
+      document.getElementById("student-badge").textContent = `${studentInfo.className} ${studentInfo.seat}號 ${studentInfo.name}`;
+      document.getElementById("code-badge").textContent = `編號：${getFiveDigitCode()}`;
+      document.getElementById("max-stage-num").textContent = shuffledStageIndices.length;
+
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-record").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("hidden");
+      document.getElementById("view-quiz").classList.add("flex");
+
+      document.getElementById("btn-record-submit").classList.remove("hidden");
+      document.getElementById("btn-record-submit").classList.add("flex");
+      document.getElementById("btn-toggle-scratchpad").classList.remove("hidden");
+      document.getElementById("btn-toggle-scratchpad").classList.add("flex");
+
+      loadStageQuestion(false);
+    }
+
+    function getCurrentScore() {
+      return completedStageIndices.length * POINTS_PER_STAGE;
+    }
+
+    function updateDifficultyHeaderUI() {
+      const lv = studentInfo.diffMeta ? studentInfo.diffMeta.level : 1;
+      const badge = document.getElementById("login-level-badge");
+      badge.textContent = `第${studentInfo.loginCount}次登入・${studentInfo.diffMeta.tag}${studentInfo.diffMeta.isCustom ? "（自選）" : ""}`;
+
+      const harderBtn = document.getElementById("btn-challenge-harder");
+      if (lv >= 4) {
+        harderBtn.disabled = true;
+        harderBtn.textContent = "★ 已達最高難度 Lv.4";
+        harderBtn.className = "px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs cursor-default";
+      } else {
+        harderBtn.disabled = false;
+        harderBtn.textContent = `⚡ 挑戰 Lv.${lv + 1} ➔`;
+        harderBtn.className = "px-2.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-black text-xs transition";
+      }
+
+      const prevBtn = document.getElementById("btn-review-prev");
+      const hasAnyAttempt = stageRecords.some(r => r.attempts > 0);
+      prevBtn.disabled = !hasAnyAttempt;
+    }
+
+    function updateScoreAndProgressUI() {
+      const total = shuffledStageIndices.length;
+      const doneCount = completedStageIndices.length;
+      const remCount = Math.max(0, total - doneCount);
+      const score = getCurrentScore();
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById("current-score").textContent = score;
+      document.getElementById("completed-count").textContent = doneCount;
+      document.getElementById("remaining-count").textContent = remCount;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+      document.getElementById("progress-percent-text").textContent = `${pct}%`;
+
+      let msg = ENCOURAGEMENTS[doneCount % ENCOURAGEMENTS.length];
+      if (remCount > 0 && remCount <= 5) {
+        msg = `🏁 快拿到神秘小禮物了！只剩最後 ${remCount} 題，目前總分 ${score} 分！`;
+      } else if (doneCount > 0 && doneCount % 5 === 0) {
+        msg = `🎉 已過 ${doneCount} 關、累積 ${score} 分！繼續衝刺全破神秘小禮物！`;
+      }
+      document.getElementById("encouragement-text").textContent = msg;
+      updateDifficultyHeaderUI();
+    }
+
+    function loadStageQuestion(isRetry) {
+      isCurrentQuestionPassed = false;
+      if (!isRetry) currentStageAttempts = 0;
+
+      const realQuestionIndex = shuffledStageIndices[currentStageIdx];
+      const stageObj = appConfig.questions[realQuestionIndex];
+      const variants = Array.isArray(stageObj.variants) && stageObj.variants.length > 0 ? stageObj.variants : [stageObj];
+      const targetLv = studentInfo.diffMeta ? studentInfo.diffMeta.level : 1;
+      const seenArr = seenVariantKeysByStage[stageObj.id] || [];
+      const seenSigs = seenSignaturesByStage[stageObj.id] || [];
+      const stageOffset = (studentInfo.peerOffset || 0) + currentStageIdx + currentStageAttempts + (isRetry ? 1 : 0);
+
+      const chosenRaw = pickVariantByDifficulty(variants, targetLv, seenArr, stageOffset);
+      const chosenRawIdx = variants.indexOf(chosenRaw);
+      const keyStr = getVariantKey(chosenRaw, chosenRawIdx);
+
+      // 若該關所有變體都已出現過一輪，重置變體輪替清單（保留動態數值簽章去重）
+      const allKeys = variants.map((v, idx) => getVariantKey(v, idx));
+      const allSeen = allKeys.every(k => seenArr.includes(k));
+      const nextSeenArr = allSeen ? [keyStr] : (seenArr.includes(keyStr) ? seenArr : [...seenArr, keyStr]);
+      seenVariantKeysByStage[stageObj.id] = nextSeenArr;
+      saveStudentSeenHistory(studentInfo.className, studentInfo.seat, studentInfo.name, seenVariantKeysByStage);
+
+      currentVariant = materializeVariant(chosenRaw, stageObj, targetLv, isRetry, stageOffset, seenSigs);
+      if (currentVariant && currentVariant.question && !seenSigs.includes(currentVariant.question)) {
+        seenSigs.push(currentVariant.question);
+        seenSignaturesByStage[stageObj.id] = seenSigs;
+      }
+      updateScoreAndProgressUI();
+
+      const streakBadge = document.getElementById("streak-badge");
+      if (streakCount >= 2) {
+        streakBadge.textContent = `🔥 連對 ${streakCount} 題`;
+        streakBadge.classList.remove("hidden");
+      } else {
+        streakBadge.classList.add("hidden");
+      }
+
+      document.getElementById("question-concept-tag").textContent = `第 ${currentStageIdx + 1} 關｜${stageObj.concept}`;
+      document.getElementById("variant-tag").textContent = `Lv.${currentVariant._difficulty}題型・種子#${currentSessionSeed.slice(-5)}・得 5 分`;
+      document.getElementById("question-text").textContent = currentVariant.question;
+      document.getElementById("question-live-clock").textContent = formatClockTime(new Date());
+
+      const figBox = document.getElementById("question-figure-box");
+      if (currentVariant.svg) {
+        figBox.innerHTML = currentVariant.svg;
+        figBox.classList.remove("hidden");
+      } else {
+        figBox.innerHTML = "";
+        figBox.classList.add("hidden");
+      }
+
+      const optContainer = document.getElementById("options-container");
+      const fillContainer = document.getElementById("fill-container");
+
+      if (currentVariant.type === "fill") {
+        optContainer.classList.add("hidden");
+        fillContainer.classList.remove("hidden");
+        const fillInput = document.getElementById("fill-answer-input");
+        fillInput.value = "";
+        fillInput.disabled = false;
+        document.getElementById("btn-submit-fill").disabled = false;
+        fillInput.focus();
+      } else {
+        fillContainer.classList.add("hidden");
+        optContainer.classList.remove("hidden");
+        const optionItems = currentVariant.options.map((optText, idx) => ({
+          text: optText,
+          isCorrect: idx === currentVariant.answerIndex
+        }));
+        currentShuffledOptions = shuffleArray(optionItems);
+        currentCorrectDisplayIdx = currentShuffledOptions.findIndex(item => item.isCorrect);
+
+        optContainer.innerHTML = "";
+        const labels = ["A", "B", "C", "D", "E", "F"];
+
+        currentShuffledOptions.forEach((optItem, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-indigo-50/50 hover:border-indigo-300 flex items-center gap-4 group";
+          btn.onclick = () => submitAnswer(idx, btn);
+          btn.innerHTML = `
+            <span class="opt-letter w-10 h-10 rounded-xl bg-white border-2 border-slate-300 group-hover:border-indigo-500 group-hover:text-indigo-600 flex items-center justify-center font-black text-lg shrink-0 transition">
+              ${labels[idx] || idx + 1}
+            </span>
+            <span class="text-lg sm:text-xl font-bold text-slate-800">${optItem.text}</span>
+          `;
+          optContainer.appendChild(btn);
+        });
+      }
+
+      document.getElementById("feedback-box").classList.add("hidden");
+      clearScratchpad();
+    }
+
+    function normalizeFillText(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function submitFillAnswer() {
+      const input = document.getElementById("fill-answer-input");
+      const rawAns = input.value.trim();
+      if (!rawAns) return;
+      input.disabled = true;
+      document.getElementById("btn-submit-fill").disabled = true;
+
+      const expected = String(currentVariant.answer ?? "").trim();
+      const nUser = normalizeFillText(rawAns);
+      const nExp = normalizeFillText(expected);
+      const numU = parseFloat(nUser);
+      const numE = parseFloat(nExp);
+      const isCorrect = nUser === nExp || (!Number.isNaN(numU) && !Number.isNaN(numE) && Math.abs(numU - numE) < 1e-6);
+
+      applyAttemptResult(isCorrect, rawAns, expected, null);
+    }
+
+    function submitAnswer(selectedDisplayIdx, clickedBtn) {
+      const allBtns = document.querySelectorAll("#options-container button");
+      allBtns.forEach(b => b.disabled = true);
+
+      const isCorrect = currentShuffledOptions[selectedDisplayIdx].isCorrect;
+      const userAnsText = currentShuffledOptions[selectedDisplayIdx].text;
+      const correctAnsText = currentVariant.options[currentVariant.answerIndex] || "";
+      applyAttemptResult(isCorrect, userAnsText, correctAnsText, { selectedDisplayIdx, clickedBtn, allBtns });
+    }
+
+    function applyAttemptResult(isCorrect, userAnsText, correctAnsText, choiceMeta) {
+      totalAttempts++;
+      currentStageAttempts++;
+
+      const rec = stageRecords[currentStageIdx];
+      rec.attempts = currentStageAttempts;
+      rec.lastQuestion = currentVariant.question;
+      rec.lastSvg = currentVariant.svg || "";
+      rec.lastUserAnswer = userAnsText;
+      rec.lastCorrectAnswer = correctAnsText;
+      rec.lastExplanation = currentVariant.explanation || "";
+      rec.lastIsCorrect = isCorrect;
+
+      const fbBox = document.getElementById("feedback-box");
+      const fbIcon = document.getElementById("feedback-icon");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbSub = document.getElementById("feedback-subtitle");
+      const expText = document.getElementById("explanation-text");
+      const nextBtn = document.getElementById("btn-next-action");
+
+      expText.textContent = currentVariant.explanation;
+      fbBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "bg-rose-50", "border-rose-300");
+
+      if (isCorrect) {
+        isCurrentQuestionPassed = true;
+        streakCount++;
+        const realIdx = shuffledStageIndices[currentStageIdx];
+        if (!completedStageIndices.includes(realIdx)) {
+          completedStageIndices.push(realIdx);
+        }
+
+        rec.passed = true;
+        rec.score = POINTS_PER_STAGE;
+        rec.passedTime = formatClockTime(new Date());
+
+        updateScoreAndProgressUI();
+
+        const remAfter = Math.max(0, shuffledStageIndices.length - completedStageIndices.length);
+        const nowScore = getCurrentScore();
+
+        if (choiceMeta) {
+          choiceMeta.clickedBtn.classList.remove("border-slate-200", "bg-slate-50/70");
+          choiceMeta.clickedBtn.classList.add("border-emerald-500", "bg-emerald-50", "ring-2", "ring-emerald-200");
+          choiceMeta.clickedBtn.querySelector(".opt-letter").classList.add("bg-emerald-500", "text-white", "border-emerald-500");
+        }
+
+        fbBox.classList.add("bg-emerald-50", "border-emerald-300");
+        fbIcon.className = "w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 font-black text-lg mt-0.5";
+        fbIcon.textContent = "✓";
+        fbTitle.className = "font-black text-lg sm:text-xl text-emerald-900";
+        fbTitle.textContent = remAfter > 0
+          ? `通過本關（+5 分）！目前總分 ${nowScore} 分，還剩 ${remAfter} 題！`
+          : `太強了！全部關卡通過，獲得滿分 ${nowScore} 分！`;
+        fbSub.className = "text-sm font-medium mt-0.5 text-emerald-700";
+        fbSub.textContent = `你的作答：${userAnsText}｜正確答案：${correctAnsText}`;
+
+        nextBtn.className = "w-full py-4 rounded-2xl font-black text-lg text-white bg-emerald-600 hover:bg-emerald-500 shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2";
+        nextBtn.innerHTML = remAfter > 0
+          ? `<span>前往下一題（已過 ${completedStageIndices.length} 關・${nowScore} 分）➔</span>`
+          : `<span>🎁 完成全部闖關！前往查看記錄並領取神秘小禮物</span>`;
+      } else {
+        isCurrentQuestionPassed = false;
+        streakCount = 0;
+        updateDifficultyHeaderUI();
+
+        if (choiceMeta) {
+          choiceMeta.clickedBtn.classList.remove("border-slate-200", "bg-slate-50/70");
+          choiceMeta.clickedBtn.classList.add("border-rose-500", "bg-rose-50");
+          choiceMeta.clickedBtn.querySelector(".opt-letter").classList.add("bg-rose-500", "text-white", "border-rose-500");
+
+          const correctBtn = choiceMeta.allBtns[currentCorrectDisplayIdx];
+          if (correctBtn) {
+            correctBtn.classList.remove("border-slate-200", "bg-slate-50/70");
+            correctBtn.classList.add("border-emerald-500", "bg-emerald-50");
+            correctBtn.querySelector(".opt-letter").classList.add("bg-emerald-500", "text-white", "border-emerald-500");
+          }
+        }
+
+        fbBox.classList.add("bg-rose-50", "border-rose-300");
+        fbIcon.className = "w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 font-black text-lg mt-0.5";
+        fbIcon.textContent = "!";
+        fbTitle.className = "font-black text-lg sm:text-xl text-rose-900";
+        fbTitle.textContent = "差一點點！本關尚未通過（+0 分）：";
+        fbSub.className = "text-sm font-medium mt-0.5 text-rose-700";
+        fbSub.textContent = `你的作答：${userAnsText}｜正確答案：${correctAnsText}`;
+
+        nextBtn.className = "w-full py-4 rounded-2xl font-black text-lg text-white bg-rose-600 hover:bg-rose-500 shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2";
+        nextBtn.innerHTML = `<span>續作類似題（本關通過方可進下一關）↻</span>`;
+      }
+
+      setTimeout(() => {
+        fbBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 100);
+    }
+
+    function openPrevStageReview() {
+      const targetRec = [...stageRecords].reverse().find(r => r.attempts > 0 && r.lastQuestion);
+      if (!targetRec) return;
+
+      document.getElementById("prev-review-title").textContent = `回顧｜第 ${targetRec.order} 關 ${targetRec.concept}`;
+      document.getElementById("prev-review-question").textContent = targetRec.lastQuestion;
+      const figEl = document.getElementById("prev-review-figure");
+      if (targetRec.lastSvg) {
+        figEl.innerHTML = targetRec.lastSvg;
+        figEl.classList.remove("hidden");
+      } else {
+        figEl.innerHTML = "";
+        figEl.classList.add("hidden");
+      }
+      document.getElementById("prev-review-answer").textContent =
+        `你的作答：${targetRec.lastUserAnswer}（${targetRec.lastIsCorrect ? "答對 ✓" : "未通過 ✕"}）｜正確答案：${targetRec.lastCorrectAnswer}`;
+      document.getElementById("prev-review-explanation").textContent = targetRec.lastExplanation;
+      document.getElementById("prev-review-modal").classList.remove("hidden");
+    }
+
+    function closePrevStageReview() {
+      document.getElementById("prev-review-modal").classList.add("hidden");
+    }
+
+    function handleNextStep() {
+      if (isCurrentQuestionPassed) {
+        if (completedStageIndices.length >= shuffledStageIndices.length) {
+          triggerRecordAndSendScore(true);
+        } else {
+          currentStageIdx++;
+          loadStageQuestion(false);
+        }
+      } else {
+        loadStageQuestion(true);
+      }
+    }
+
+    function getDurationText(targetEnd) {
+      const endRef = targetEnd || new Date();
+      const diffSec = Math.max(1, Math.round((endRef - startTime) / 1000));
+      const mins = Math.floor(diffSec / 60);
+      const secs = diffSec % 60;
+      return mins > 0 ? `${mins}分${secs}秒` : `${secs}秒`;
+    }
+
+    function buildVerifyCode(scoreVal, timestampNum) {
+      const fiveCode = getFiveDigitCode();
+      const rawStr = `${fiveCode}-${studentInfo.name}-${scoreVal}-${timestampNum}`;
+      let hash = 0;
+      for (let i = 0; i < rawStr.length; i++) {
+        hash = ((hash << 5) - hash) + rawStr.charCodeAt(i);
+        hash |= 0;
+      }
+      const hexCode = Math.abs(hash).toString(16).toUpperCase().padStart(4, "0").slice(0, 4);
+      return `JIM-${fiveCode}-${scoreVal}P-${hexCode}`;
+    }
+
+    function setSubmitStatusBanner(type, text) {
+      const banner = document.getElementById("submit-status-banner");
+      banner.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "text-emerald-950", "bg-amber-50", "border-amber-300", "text-amber-950");
+      if (type === "success") {
+        banner.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+      } else {
+        banner.classList.add("bg-amber-50", "border-amber-300", "text-amber-950");
+      }
+      banner.innerHTML = text;
+    }
+
+    function triggerRecordAndSendScore(isAllCompleted) {
+      const now = new Date();
+      if (isAllCompleted) endTime = now;
+
+      const total = shuffledStageIndices.length;
+      const passedCount = completedStageIndices.length;
+      const score = getCurrentScore();
+      verifyCode = buildVerifyCode(score, now.getTime());
+
+      document.getElementById("rec-score").textContent = score;
+      document.getElementById("rec-passed").textContent = passedCount;
+      document.getElementById("rec-total").textContent = total;
+      document.getElementById("rec-attempts").textContent = totalAttempts;
+      document.getElementById("rec-duration").textContent = getDurationText(now);
+      document.getElementById("rec-student-label").textContent =
+        `${studentInfo.className} 班 ${studentInfo.seat} 號 ${studentInfo.name}（${getFiveDigitCode()}・第${studentInfo.loginCount}次登入・${studentInfo.diffMeta.tag}）`;
+
+      document.getElementById("submit-status-banner").classList.add("hidden");
+
+      const giftBox = document.getElementById("mystery-gift-box");
+      const backBtn = document.getElementById("btn-back-to-quiz");
+      const titleEl = document.getElementById("record-main-title");
+      const iconEl = document.getElementById("record-top-icon");
+
+      if (isAllCompleted || passedCount >= total) {
+        iconEl.textContent = "🏆";
+        titleEl.textContent = "恭喜完成全部挑戰！";
+        giftBox.classList.remove("hidden");
+        document.getElementById("gift-verify-code").textContent = verifyCode;
+        backBtn.classList.add("hidden");
+      } else {
+        iconEl.textContent = "📊";
+        titleEl.textContent = "本次闖關記錄與總分";
+        giftBox.classList.add("hidden");
+        backBtn.classList.remove("hidden");
+      }
+
+      const listEl = document.getElementById("record-detail-list");
+      listEl.innerHTML = "";
+      stageRecords.forEach(rec => {
+        const row = document.createElement("div");
+        row.className = rec.passed
+          ? "flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-emerald-200"
+          : "flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 opacity-75";
+        row.innerHTML = `
+          <div class="font-bold text-slate-800 truncate">
+            ${rec.passed ? "✅" : "⬜"} 第 ${rec.order} 關｜${rec.concept}
+          </div>
+          <div class="shrink-0 font-mono text-xs font-bold ${rec.passed ? "text-emerald-700" : "text-slate-400"}">
+            ${rec.passed ? `+${rec.score}分（${rec.attempts}次・${rec.passedTime}）` : "未完成"}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("flex");
+      document.getElementById("btn-record-submit").classList.add("hidden");
+      document.getElementById("btn-toggle-scratchpad").classList.add("hidden");
+      document.getElementById("scratchpad-drawer").classList.add("hidden");
+      document.getElementById("view-record").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let isSubmittingScore = false;
+
+    function submitScoreNow() {
+      if (isSubmittingScore) return;
+      isSubmittingScore = true;
+      setTimeout(() => { isSubmittingScore = false; }, 1200);
+      const total = shuffledStageIndices.length;
+      const passedCount = completedStageIndices.length;
+      const score = getCurrentScore();
+      const durationStr = getDurationText(new Date());
+      const sentClock = formatClockTime(new Date());
+      const summaryText = `${studentInfo.className} ${studentInfo.seat}號 ${studentInfo.name}（第${studentInfo.loginCount}次・${studentInfo.diffMeta.tag}）｜總分：${score}分（${passedCount}/${total}關・作答${totalAttempts}次）`;
+
+      const formUrlStr = (appConfig.googleFormPrefillUrl || DEFAULT_CONFIG.googleFormPrefillUrl || "").trim();
+      const entryKeys = [];
+
+      if (formUrlStr && formUrlStr.includes("docs.google.com/forms")) {
+        try {
+          const urlObj = new URL(formUrlStr);
+          urlObj.searchParams.forEach((_, k) => {
+            if (k.startsWith("entry.") && !entryKeys.includes(k)) {
+              entryKeys.push(k);
+            }
+          });
+
+          if (entryKeys.length >= 1) {
+            const postUrl = urlObj.origin + urlObj.pathname.replace(/\/viewform$/, "/formResponse");
+            const hiddenForm = document.getElementById("bg-form-sender");
+            hiddenForm.action = postUrl;
+            hiddenForm.innerHTML = "";
+
+            const payloadValues = [summaryText, String(score), durationStr];
+            const payload = new URLSearchParams();
+
+            entryKeys.forEach((keyName, idx) => {
+              const val = payloadValues[idx] !== undefined ? payloadValues[idx] : "";
+              const inp = document.createElement("input");
+              inp.type = "hidden";
+              inp.name = keyName;
+              inp.value = val;
+              hiddenForm.appendChild(inp);
+              payload.append(keyName, val);
+            });
+
+            // 僅透過隱藏表單送出一次，避免與 fetch 並行造成同一秒重複寫入兩筆
+            hiddenForm.submit();
+
+            setSubmitStatusBanner(
+              "success",
+              `✅ 已於 <strong>${sentClock}</strong> 在背景自動送出總分與記錄：<br>` +
+              `<strong>${studentInfo.className} ${studentInfo.seat}號 ${studentInfo.name}</strong>・本次總分 <strong>${score} 分</strong>（已過 ${passedCount}/${total} 關・耗時 ${durationStr}），下方為您的個人闖關記錄。`
+            );
+            return;
+          }
+        } catch (e) {}
+      }
+
+      setSubmitStatusBanner(
+        "warning",
+        `⚠️ 目前表單連結尚未包含 <code>entry.</code> 欄位編號，已為您保留本次記錄（<strong>${studentInfo.className} ${studentInfo.seat}號 ${studentInfo.name}・總分 ${score} 分</strong>）。請到右上角「Jim 管理後臺」貼上「預先填寫表單」產生的含 <code>entry.</code> 連結並儲存，即可在背景自動送出。`
+      );
+    }
+
+    function returnToQuizFromRecord() {
+      document.getElementById("view-record").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("hidden");
+      document.getElementById("view-quiz").classList.add("flex");
+      document.getElementById("btn-record-submit").classList.remove("hidden");
+      document.getElementById("btn-record-submit").classList.add("flex");
+      document.getElementById("btn-toggle-scratchpad").classList.remove("hidden");
+      document.getElementById("btn-toggle-scratchpad").classList.add("flex");
+    }
+
+    function resetToHome() {
+      startTime = null;
+      document.getElementById("view-record").classList.add("hidden");
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("flex");
+      document.getElementById("btn-record-submit").classList.add("hidden");
+      document.getElementById("btn-toggle-scratchpad").classList.add("hidden");
+      document.getElementById("view-login").classList.remove("hidden");
+      updateLoginPreview();
+    }
+
+    let padCanvas, padCtx, isDrawing = false, penColor = "#1e293b";
+
+    function initScratchpad() {
+      padCanvas = document.getElementById("scratchpad-canvas");
+      padCtx = padCanvas.getContext("2d");
+
+      const getPos = (e) => {
+        const rect = padCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        isDrawing = true;
+        const pos = getPos(e);
+        padCtx.beginPath();
+        padCtx.moveTo(pos.x, pos.y);
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        padCtx.lineTo(pos.x, pos.y);
+        padCtx.stroke();
+      };
+
+      const endDraw = () => { isDrawing = false; };
+
+      padCanvas.addEventListener("mousedown", startDraw);
+      padCanvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+      padCanvas.addEventListener("touchstart", startDraw, { passive: false });
+      padCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+      window.addEventListener("touchend", endDraw);
+    }
+
+    function syncScratchpadSize(preserveDrawing = true) {
+      if (!padCanvas || !padCtx) return;
+      const rect = padCanvas.getBoundingClientRect();
+      const targetW = Math.round(rect.width);
+      const targetH = Math.round(rect.height);
+      if (targetW <= 0 || targetH <= 0) return;
+      if (padCanvas.width !== targetW || padCanvas.height !== targetH) {
+        let tempCanvas = null;
+        if (preserveDrawing && padCanvas.width > 0 && padCanvas.height > 0) {
+          tempCanvas = document.createElement("canvas");
+          tempCanvas.width = padCanvas.width;
+          tempCanvas.height = padCanvas.height;
+          tempCanvas.getContext("2d").drawImage(padCanvas, 0, 0);
+        }
+        padCanvas.width = targetW;
+        padCanvas.height = targetH;
+        padCtx.lineCap = "round";
+        padCtx.lineJoin = "round";
+        padCtx.lineWidth = 3;
+        padCtx.strokeStyle = penColor;
+        if (tempCanvas) {
+          padCtx.drawImage(tempCanvas, 0, 0);
+        }
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      const drawer = document.getElementById("scratchpad-drawer");
+      if (drawer && !drawer.classList.contains("hidden")) {
+        syncScratchpadSize(true);
+      }
+    });
+
+    function toggleScratchpad() {
+      const drawer = document.getElementById("scratchpad-drawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) {
+        syncScratchpadSize(false);
+      }
+    }
+
+    function setPenColor(color) {
+      penColor = color;
+      if (padCtx) padCtx.strokeStyle = color;
+    }
+
+    function clearScratchpad() {
+      if (padCtx && padCanvas) padCtx.clearRect(0, 0, padCanvas.width, padCanvas.height);
+    }
+
+    function openTeacherLogin() {
+      document.getElementById("teacher-modal").classList.remove("hidden");
+      document.getElementById("teacher-auth-box").classList.remove("hidden");
+      document.getElementById("teacher-panel-box").classList.add("hidden");
+      document.getElementById("teacher-pwd-input").value = "";
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacher-modal").classList.add("hidden");
+    }
+
+    let saveBtnTimer = null;
+
+    function pulseSaveBtn(isErr = false) {
+      const btn = document.getElementById("btn-save-teacher-cfg");
+      if (!btn) return;
+      if (saveBtnTimer) clearTimeout(saveBtnTimer);
+      btn.textContent = isErr ? "⚠ 儲存失敗，請看提示" : "✓ 已經儲存設定！";
+      btn.className = isErr
+        ? "py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow transition"
+        : "py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow transition";
+      saveBtnTimer = setTimeout(() => {
+        btn.textContent = "💾 儲存設定（保留視窗）";
+        btn.className = "py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow transition";
+      }, 2600);
+    }
+
+    function showAdminNotice(msg, isErr = false) {
+      const box = document.getElementById("admin-notice-box");
+      const btnBanner = document.getElementById("btn-save-feedback-banner");
+      const styleCls = `rounded-2xl p-3.5 text-sm font-black border animate-pop ${
+        isErr
+          ? "bg-rose-50 border-rose-300 text-rose-800"
+          : "bg-emerald-50 border-emerald-400 text-emerald-900"
+      }`;
+      if (box) {
+        box.className = styleCls;
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+      if (btnBanner) {
+        btnBanner.className = styleCls;
+        btnBanner.textContent = msg;
+        btnBanner.classList.remove("hidden");
+        btnBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function verifyTeacherPwd() {
+      const pwd = document.getElementById("teacher-pwd-input").value.trim();
+      if (pwd === "18662") {
+        document.getElementById("teacher-auth-box").classList.add("hidden");
+        document.getElementById("teacher-panel-box").classList.remove("hidden");
+        document.getElementById("admin-notice-box").classList.add("hidden");
+        const bB = document.getElementById("btn-save-feedback-banner"); if (bB) bB.classList.add("hidden");
+        document.getElementById("cfg-exam-title").value = appConfig.examTitle;
+        document.getElementById("cfg-google-form-url").value = appConfig.googleFormPrefillUrl || DEFAULT_CONFIG.googleFormPrefillUrl;
+        document.getElementById("cfg-teacher-email").value = appConfig.teacherEmail || "jim5631@chjhs.tyc.edu.tw";
+        document.getElementById("cfg-questions-json").value = JSON.stringify(appConfig.questions, null, 2);
+      } else {
+        alert("密碼錯誤，請重新輸入！");
+      }
+    }
+
+    function saveTeacherConfig() {
+      try {
+        const newTitle = document.getElementById("cfg-exam-title").value.trim() || "段考大挑戰-精熟挑戰";
+        const newFormUrl = document.getElementById("cfg-google-form-url").value.trim() || DEFAULT_CONFIG.googleFormPrefillUrl;
+        const newEmail = document.getElementById("cfg-teacher-email").value.trim() || "jim5631@chjhs.tyc.edu.tw";
+        const newQuestions = JSON.parse(document.getElementById("cfg-questions-json").value);
+        if (!Array.isArray(newQuestions) || newQuestions.length === 0) throw new Error("題庫不能為空");
+
+        appConfig = {
+          examTitle: newTitle,
+          googleFormPrefillUrl: newFormUrl,
+          teacherEmail: newEmail,
+          questions: newQuestions
+        };
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
+        initApp();
+        showAdminNotice(`✓ 已儲存設定與題庫（共 ${newQuestions.length} 關，時間 ${formatClockTime(new Date())}）！`, false);
+        pulseSaveBtn(false);
+      } catch (err) {
+        showAdminNotice(`✕ 儲存失敗：${err.message}`, true);
+        pulseSaveBtn(true);
+      }
+    }
+
+    function restoreDefaultQuestions() {
+      if (confirm("確定要恢復為內建的「段考精熟題庫（含分級難度、圖形與動態變數）」嗎？")) {
+        document.getElementById("cfg-questions-json").value = JSON.stringify(DEFAULT_CONFIG.questions, null, 2);
+        showAdminNotice("已載入預設題庫至編輯框，按「儲存設定」即可生效。", false);
+      }
+    }
+
+    function downloadQuestionTemplate() {
+      const sample = [
+        {
+          id: "sample_01",
+          hasFigure: false,
+          concept: "分級題庫示範｜等速運動與功率",
+          variants: [
+            {
+              difficulty: 1,
+              question: "【Lv.1 基礎】物體以 20 N 的水平力推 5 m，作功為多少焦耳？",
+              options: ["100 焦耳", "25 焦耳", "4 焦耳", "200 焦耳"],
+              answerIndex: 0,
+              explanation: "功 W = F × s = 20 × 5 = 100 焦耳。"
+            },
+            {
+              difficulty: 2,
+              vars: {
+                f: { min: 15, max: 45, step: 5 },
+                s: { min: 4, max: 10, step: 2 }
+              },
+              calc: {
+                w: "f * s"
+              },
+              question: "【Lv.2 動態】物體受 {f} N 水平力推動 {s} m，作功為多少焦耳？",
+              optionsExpr: [
+                "w + \" 焦耳\"",
+                "(w * 2) + \" 焦耳\"",
+                "(f + s) + \" 焦耳\"",
+                "Math.max(10, Math.round(w / 2)) + \" 焦耳\""
+              ],
+              answerIndex: 0,
+              explanation: "W = {f} × {s} = {w} 焦耳。"
+            }
+          ]
+        }
+      ];
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "jim_quiz_questions_template.json";
+      a.click();
+    }
+
+    function importQuestionsFromFile(mode) {
+      const fileInput = document.getElementById("import-json-file");
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        showAdminNotice("請先選擇 .json 題庫檔案。", true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.questions;
+          if (!Array.isArray(importedList) || importedList.length === 0) {
+            throw new Error("JSON 必須為題目陣列或包含非空的 questions 陣列");
+          }
+          const currentList = JSON.parse(document.getElementById("cfg-questions-json").value || "[]");
+          const merged = mode === "append" ? currentList.concat(importedList) : importedList;
+          document.getElementById("cfg-questions-json").value = JSON.stringify(merged, null, 2);
+          showAdminNotice(`已${mode === "append" ? "附加" : "覆蓋"} ${importedList.length} 道關卡，請按「儲存設定」生效。`, false);
+        } catch (err) {
+          showAdminNotice(`匯入失敗：${err.message}`, true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function jumpToCompletionForAdmin() {
+      if (!studentInfo.name) {
+        const inputC = document.getElementById("input-class").value.trim() || "811";
+        const inputS = (document.getElementById("input-seat").value.trim() || "20").padStart(2, "0");
+        const inputN = document.getElementById("input-name").value.trim() || "測試同學";
+        studentInfo = {
+          className: inputC,
+          seat: inputS,
+          name: inputN,
+          loginCount: 1,
+          diffMeta: getDifficultyMeta(1, "auto"),
+          peerOffset: 0
+        };
+      }
+      if (!shuffledStageIndices.length) {
+        shuffledStageIndices = appConfig.questions.map((_, idx) => idx);
+      }
+      completedStageIndices = [...shuffledStageIndices];
+      totalAttempts = shuffledStageIndices.length;
+      if (!startTime) startTime = new Date(Date.now() - 185 * 1000);
+      stageRecords = shuffledStageIndices.map((qIdx, orderIdx) => ({
+        order: orderIdx + 1,
+        concept: appConfig.questions[qIdx].concept,
+        passed: true,
+        score: POINTS_PER_STAGE,
+        attempts: 1,
+        passedTime: formatClockTime(new Date()),
+        lastQuestion: "",
+        lastSvg: "",
+        lastUserAnswer: "",
+        lastCorrectAnswer: "",
+        lastExplanation: "",
+        lastIsCorrect: true
+      }));
+
+      closeTeacherModal();
+      triggerRecordAndSendScore(true);
+    }
+
+    function exportStandaloneHTML() {
+      try {
+        const newTitle = document.getElementById("cfg-exam-title").value.trim() || "段考大挑戰-精熟挑戰";
+        const newFormUrl = document.getElementById("cfg-google-form-url").value.trim() || DEFAULT_CONFIG.googleFormPrefillUrl;
+        const newEmail = document.getElementById("cfg-teacher-email").value.trim() || "jim5631@chjhs.tyc.edu.tw";
+        const newQuestions = JSON.parse(document.getElementById("cfg-questions-json").value);
+        if (!Array.isArray(newQuestions) || newQuestions.length === 0) throw new Error("題庫不能為空");
+
+        const updatedConfig = {
+          examTitle: newTitle,
+          googleFormPrefillUrl: newFormUrl,
+          teacherEmail: newEmail,
+          questions: newQuestions
+        };
+
+        const serialized = JSON.stringify(updatedConfig, null, 6);
+        const markerRegex = /\/\*__DEFAULT_CONFIG_START__\*\/[\s\S]*?\/\*__DEFAULT_CONFIG_END__\*\//;
+        const legacyRegex = /const DEFAULT_CONFIG = \{[\s\S]*?\n    \};/;
+
+        let htmlSource = INITIAL_RAW_HTML;
+        if (markerRegex.test(htmlSource)) {
+          htmlSource = htmlSource.replace(
+            markerRegex,
+            `/*__DEFAULT_CONFIG_START__*/
+    const DEFAULT_CONFIG = ${serialized};
+    /*__DEFAULT_CONFIG_END__*/`
+          );
+        } else if (legacyRegex.test(htmlSource)) {
+          htmlSource = htmlSource.replace(legacyRegex, `const DEFAULT_CONFIG = ${serialized};`);
+        } else {
+          throw new Error("找不到設定區塊標記，請先儲存設定即可正常使用。");
+        }
+
+        const blob = new Blob([htmlSource], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Jim理化_${newTitle}_平板闖關版.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showAdminNotice("✓ 已匯出含最新題庫與難度設定之獨立 HTML 檔！", false);
+      } catch (err) {
+        showAdminNotice(`✕ 匯出失敗：${err.message}`, true);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
