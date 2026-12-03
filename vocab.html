@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jim 811 單字力</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" onerror="window.__tesseractLoadFailed=true; const st=document.getElementById('ocr-status'); if(st) st.innerText='⚠️ OCR 離線／CDN 無法載入（不影響手動貼上與抽考功能）。';"></script>
+<style>
+  :root {
+    --bg-color: #1e272e;
+    --board-bg: #2f3640;
+    --text-main: #f5f6fa;
+    --accent-yellow: #fbc531;
+    --accent-blue: #00a8ff;
+    --accent-green: #4cd137;
+    --accent-purple: #9c88ff;
+    --accent-red: #e84118;
+
+    --ctx-font-size: 2rem;
+    --ctx-gap: 8px;
+  }
+  * { box-sizing: border-box; font-family: "Microsoft JhengHei", "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: #11161a; padding: 10px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #353b48;
+    flex-shrink: 0;
+  }
+  .title-group h1 {
+    margin: 0;
+    font-size: 2.3rem;
+    font-weight: 900;
+    color: var(--accent-yellow);
+    white-space: nowrap;
+    letter-spacing: 2px;
+  }
+  .nav-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button {
+    padding: 8px 15px; font-size: 1rem; font-weight: bold;
+    border: none; border-radius: 8px; cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  button:active { transform: scale(0.96); }
+  .btn-primary { background: var(--accent-blue); color: #fff; }
+  .btn-purple { background: var(--accent-purple); color: #fff; }
+  .btn-success { background: var(--accent-green); color: #1e272e; }
+  .btn-warning { background: var(--accent-yellow); color: #1e272e; }
+  .btn-secondary { background: #718093; color: #fff; }
+  .btn-danger { background: var(--accent-red); color: #fff; }
+  .nav-active { box-shadow: 0 0 0 3px #fff; }
+
+  #exit-fs-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 10000;
+    background: var(--accent-red);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 1rem;
+    font-weight: bold;
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  body.is-fullscreen #exit-fs-btn { display: flex; }
+  body.pseudo-fullscreen header { display: none; }
+
+  main {
+    flex: 1; padding: 10px 16px;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .board-container {
+    flex: 1; background: var(--board-bg); border-radius: 16px;
+    padding: 14px 32px; display: flex; flex-direction: column;
+    border: 4px solid #485460;
+  }
+  .quiz-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px dashed #718093; padding-bottom: 8px; margin-bottom: 10px;
+    flex-shrink: 0; flex-wrap: wrap; gap: 10px;
+  }
+  .date-selector-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .date-display { font-size: 1.9rem; font-weight: bold; color: var(--accent-yellow); }
+  .date-select {
+    background: #1e272e; color: #fff; border: 2px solid var(--accent-yellow);
+    border-radius: 8px; padding: 4px 12px; font-size: 1.15rem; font-weight: bold; cursor: pointer;
+  }
+  .topic-badge { font-size: 1.4rem; color: #dcdde1; }
+
+  .timer-display {
+    display: flex; align-items: center; gap: 8px;
+    background: #1e272e; border: 2px solid var(--accent-yellow);
+    border-radius: 10px; padding: 6px 14px;
+    font-size: 1.6rem; font-weight: bold; color: var(--accent-yellow);
+    font-variant-numeric: tabular-nums;
+    margin-left: auto; margin-right: 14px;
+    cursor: pointer; user-select: none;
+  }
+  .timer-display.running { border-color: var(--accent-green); color: var(--accent-green); }
+  .timer-display.paused { border-color: #718093; color: #dcdde1; }
+  .timer-display.warning { border-color: var(--accent-red); color: var(--accent-red); }
+  .timer-reset-btn {
+    background: transparent; color: inherit; border: 1px solid currentColor;
+    border-radius: 6px; padding: 0 8px; font-size: 1rem; cursor: pointer;
+  }
+
+  .quiz-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    flex: 1;
+  }
+  .quiz-col {
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 10px; height: 100%;
+  }
+  .quiz-item {
+    flex: 1;
+    font-size: clamp(2.8rem, 6.2vh, 4.5rem);
+    font-weight: 900;
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(0,0,0,0.25); padding: 10px 22px; border-radius: 12px;
+    line-height: 1.1;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quiz-item:hover {
+    border-color: rgba(251, 197, 49, 0.35);
+    background: rgba(0,0,0,0.34);
+  }
+  .q-num { color: var(--accent-blue); min-width: 75px; }
+  .q-ans {
+    color: var(--accent-green); margin-left: auto;
+    font-size: clamp(2.4rem, 5.2vh, 3.8rem);
+    display: none;
+  }
+  .show-ans .q-ans,
+  .quiz-item.item-revealed .q-ans {
+    display: inline-block;
+  }
+
+  .empty-state-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    padding: 32px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 14px;
+    border: 2px dashed #718093;
+  }
+  .empty-state-box h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: var(--accent-yellow);
+  }
+  .empty-state-box p {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #dcdde1;
+    line-height: 1.6;
+  }
+
+  .interactive-word {
+    cursor: pointer;
+    border-bottom: 2px dotted rgba(255, 255, 255, 0.35);
+    padding: 0 2px;
+  }
+  .interactive-word:hover, .interactive-word:active {
+    color: var(--accent-yellow);
+    border-bottom-color: var(--accent-yellow);
+  }
+
+  #hover-tooltip {
+    position: fixed;
+    display: none;
+    background: #11161a;
+    color: var(--accent-yellow);
+    border: 3px solid var(--accent-yellow);
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    z-index: 9999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .context-list {
+    display: flex; flex-direction: column; gap: var(--ctx-gap);
+    flex: 1; padding-bottom: 10px;
+  }
+  .context-item {
+    background: rgba(0,0,0,0.25); padding: 10px 20px; border-radius: 12px;
+    font-size: var(--ctx-font-size);
+    display: flex; align-items: center;
+    border-left: 8px solid var(--accent-purple);
+  }
+  .context-sentence {
+    font-weight: bold; letter-spacing: 0.5px;
+    line-height: 1.25;
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    cursor: pointer;
+  }
+  .q-text-wrap { flex: 1; }
+  .blank-line {
+    display: inline-block; min-width: 80px;
+    border-bottom: 4px solid var(--accent-yellow);
+    text-align: center; color: var(--accent-green); padding: 0 4px;
+    margin: 0 4px;
+    cursor: pointer;
+  }
+
+  .choice-options {
+    display: flex;
+    gap: 20px;
+    margin-top: 8px;
+    font-size: 0.92em;
+    font-weight: bold;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .choice-item {
+    color: #dcdde1;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .choice-item:hover { background: rgba(255,255,255,0.1); }
+  .choice-item.correct, .choice-item.user-correct {
+    color: var(--accent-green);
+    background: rgba(76, 209, 55, 0.15);
+    border-color: var(--accent-green);
+  }
+  .choice-item.user-wrong {
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+  }
+
+  .ctx-toolbar {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    margin-right: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ctx-toolbar-group {
+    display: flex;
+    gap: 4px;
+    margin-left: 6px;
+    border-left: 2px solid #718093;
+    padding-left: 8px;
+  }
+
+  .shortcut-hint {
+    font-size: 0.85rem;
+    color: #a4b0be;
+    text-align: right;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  @media (max-height: 850px) {
+    :root {
+      --ctx-font-size: 1.6rem;
+      --ctx-gap: 4px;
+    }
+    .context-item { padding: 4px 16px; }
+    .blank-line { min-width: 60px; }
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 10px 10px; flex-direction: column; gap: 8px; }
+    .title-group h1 { font-size: 1.8rem; letter-spacing: 1px; }
+    .nav-btns { justify-content: center; gap: 6px; }
+    .nav-btns button { padding: 7px 10px; font-size: 0.85rem; }
+    main { padding: 8px; }
+    .board-container { padding: 12px 14px; border-width: 3px; }
+
+    .quiz-grid { grid-template-columns: 1fr; gap: 10px; }
+    .quiz-item { font-size: 1.9rem; padding: 10px 14px; gap: 8px; }
+    .q-num { min-width: 36px; }
+    .q-ans { font-size: 1.75rem; }
+
+    :root { --ctx-font-size: 1.25rem; --ctx-gap: 10px; }
+    .quiz-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .date-display { font-size: 1.45rem; }
+    .date-select { font-size: 1rem; padding: 4px 8px; }
+    .topic-badge { font-size: 1rem; }
+    .context-item { padding: 10px 12px; font-size: var(--ctx-font-size); border-left-width: 5px; }
+    .choice-options { gap: 8px; flex-direction: column; margin-top: 8px; }
+    .choice-item { padding: 9px 12px; background: rgba(255,255,255,0.08); border-radius: 8px; white-space: normal; }
+    .blank-line { min-width: 55px; }
+
+    .timer-display { font-size: 1.2rem; padding: 4px 10px; margin: 0; }
+    #hover-tooltip { font-size: 1.4rem; padding: 6px 14px; }
+    .shortcut-hint { display: none; }
+
+    .manage-container { flex-direction: column; overflow-y: auto; height: auto; padding: 12px; }
+    .upload-box, .db-list-box, .editor-box, .verify-box { flex: none; width: 100%; min-height: auto; }
+    .saved-dates-list { max-height: 180px; }
+    textarea { min-height: 180px; max-height: 220px; }
+    .checklist-area { max-height: 220px; }
+
+    .ctx-toolbar {
+      margin-left: 0;
+      margin-right: 0;
+      width: 100%;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    .ctx-toolbar button {
+      padding: 9px 12px !important;
+      font-size: 0.95rem !important;
+    }
+    .ctx-toolbar-group {
+      margin-left: 4px;
+      padding-left: 8px;
+      gap: 6px;
+    }
+  }
+
+  .manage-container {
+    display: none; gap: 18px; background: var(--board-bg);
+    padding: 18px; border-radius: 16px; flex: 1; overflow: hidden;
+  }
+  .upload-box {
+    flex: 0.85; border: 3px dashed var(--accent-blue); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 10px;
+  }
+  .db-list-box {
+    flex: 0.85; background: #1e272e; border-radius: 12px; padding: 14px;
+    border: 2px solid #485460; display: flex; flex-direction: column; gap: 10px;
+  }
+  .saved-dates-list {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  }
+  .date-card {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #2f3640; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .date-card.active { border-color: var(--accent-yellow); }
+  .editor-box {
+    flex: 1.15; display: flex; flex-direction: column; gap: 8px;
+  }
+  .verify-box {
+    flex: 1.05; display: flex; flex-direction: column; gap: 8px;
+    background: #1e272e; border-radius: 12px; padding: 14px; border: 2px solid #485460;
+  }
+  textarea {
+    flex: 1; width: 100%; background: #1e272e; color: #f5f6fa;
+    border: 2px solid #718093; border-radius: 8px; padding: 12px;
+    font-size: 1.1rem; line-height: 1.5; resize: none;
+  }
+  .checklist-area {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;
+  }
+  .check-item {
+    display: flex; align-items: center; gap: 8px; background: #2f3640;
+    padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 1.05rem;
+  }
+  .check-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent-green); }
+  .check-item.unchecked { opacity: 0.45; }
+  #ocr-status { color: var(--accent-yellow); font-weight: bold; font-size: 0.95rem; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div id="hover-tooltip"></div>
+
+<button id="exit-fs-btn" onclick="exitFullscreenMode()" title="退出全螢幕">✕ 退出全螢幕</button>
+
+<header>
+  <div class="title-group">
+    <h1>Jim 811 單字力</h1>
+  </div>
+  <div class="nav-btns">
+    <button id="btn-tab-quiz" class="btn-primary nav-active" onclick="switchMode('quiz')">📺 一、投影抽考 (5中5英)</button>
+    <button id="btn-tab-context" class="btn-purple" onclick="switchMode('context')">📝 二、字彙文意測驗</button>
+    <button class="btn-warning" onclick="rerollCurrentMode()">🎲 重新出題</button>
+    <button class="btn-success" onclick="toggleAnswers()">👁️ 顯示/隱藏答案</button>
+    <button id="btn-fullscreen" class="btn-secondary" onclick="toggleFullscreen()" title="全螢幕投影">⛶ 全螢幕</button>
+    <button id="btn-tab-manage" class="btn-secondary" onclick="switchMode('manage')">📷 匯入與範圍確認</button>
+  </div>
+</header>
+
+<main>
+  <div id="mode-quiz" class="board-container">
+    <div class="quiz-header">
+      <div class="date-selector-group">
+        <span class="date-display" id="today-date">11/29 (日)</span>
+        <select id="quiz-date-select" class="date-select" onchange="onSelectDateChange(this.value)" title="切換不同單字範圍的已存題庫"></select>
+      </div>
+      <div class="topic-badge" id="current-topic">單元：15. Houses & apartments 房屋</div>
+      <div class="timer-display" id="quiz-timer-display" onclick="toggleTimerPause()" title="點擊暫停／繼續計時">
+        <span>⏱️</span>
+        <span class="timer-text">00:00</span>
+        <button class="timer-reset-btn" onclick="event.stopPropagation(); resetTimer()" title="重置計時">↺</button>
+      </div>
+    </div>
+    <div class="quiz-grid" id="quiz-board">
+      <div class="quiz-col" id="col-zh"></div>
+      <div class="quiz-col" id="col-en"></div>
+    </div>
+    <div class="shortcut-hint">💡 提示：中翻英優先挑選字母數較多單字 ｜ 點擊單題可單獨揭曉答案 ｜ 快捷鍵：[空白鍵] 顯示全部答案 ｜ [R] 重新出題 ｜ [F] 全螢幕</div>
+  </div>
+
+  <div id="mode-context" class="board-container" style="display:none;">
+    <div class="quiz-header">
+      <div style="font-size:1.65rem; font-weight:bold; color:var(--accent-purple);">📝 二、字彙文意測驗 (11～15題)</div>
+      <div class="topic-badge" id="context-topic">單元：15. Houses & apartments 房屋</div>
+
+      <div class="ctx-toolbar">
+        <button id="btn-ctx-fill" class="btn-secondary nav-active" style="padding:5px 10px; font-size:0.95rem;" onclick="setContextType('fill')">📝 填充題</button>
+        <button id="btn-ctx-choice" class="btn-secondary" style="padding:5px 10px; font-size:0.95rem;" onclick="setContextType('choice')">🔤 選擇題</button>
+        <button id="btn-ctx-hint" class="btn-secondary nav-active" style="padding:5px 10px; font-size:0.95rem;" onclick="toggleEdgeLetters()" title="切換填充題首尾字母提示">🔠 首尾提示：開</button>
+
+        <div class="ctx-toolbar-group">
+          <button class="btn-secondary" style="padding:5px 9px; font-size:0.9rem;" onclick="changeContextFontSize(0.15)" title="放大字體">A+</button>
+          <button class="btn-secondary" style="padding:5px 9px; font-size:0.9rem;" onclick="changeContextFontSize(-0.15)" title="縮小字體">A-</button>
+        </div>
+      </div>
+
+      <div class="timer-display" id="context-timer-display" onclick="toggleTimerPause()" title="點擊暫停／繼續計時">
+        <span>⏱️</span>
+        <span class="timer-text">00:00</span>
+        <button class="timer-reset-btn" onclick="event.stopPropagation(); resetTimer()" title="重置計時">↺</button>
+      </div>
+    </div>
+    <div class="context-list" id="context-list"></div>
+    <div class="shortcut-hint">💡 提示：點擊句子朗讀整句、滑鼠滑過/點擊單字查中譯與發音、點擊底線單題揭曉 ｜ 快捷鍵：[空白鍵] 顯示全部答案 ｜ [R] 重新出題</div>
+  </div>
+
+  <div id="mode-manage" class="manage-container">
+    <div class="upload-box">
+      <h2 style="margin:0; color:var(--accent-blue); font-size:1.2rem;">① 拍照批次匯入 & 備份</h2>
+      <p style="color:#dcdde1; font-size:0.9rem; line-height:1.45; margin:0;">
+        檔名設為<strong>單字起訖</strong>（如 <code style="color:#fbc531;">school～music.jpg</code>），辨識後會先放入右側預覽確認，不會直接覆蓋舊題庫。
+      </p>
+      <input type="file" id="image-input" accept="image/*" multiple style="display:none;" onchange="handleBatchImageUpload(event)">
+      <button class="btn-primary" style="font-size:1.05rem; padding:10px 18px;" onclick="document.getElementById('image-input').click()">📂 選取照片 (可多選)</button>
+
+      <div id="ocr-preview-actions" style="display:none; width:100%; background:#1e272e; border:1px solid var(--accent-yellow); border-radius:8px; padding:8px; margin-top:4px;">
+        <div id="ocr-preview-info" style="font-size:0.85rem; color:var(--accent-yellow); margin-bottom:6px; font-weight:bold;"></div>
+        <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-success" style="padding:5px 10px; font-size:0.85rem;" onclick="applyOCRBuffer('replace')">🔄 覆蓋編輯區</button>
+          <button class="btn-primary" style="padding:5px 10px; font-size:0.85rem;" onclick="applyOCRBuffer('append')">➕ 附加到後方</button>
+          <button class="btn-secondary" style="padding:5px 8px; font-size:0.85rem;" onclick="dismissOCRBuffer()">✕ 捨棄</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px; width:100%; justify-content:center; border-top:1px dashed #485460; padding-top:10px;">
+        <button class="btn-secondary" style="font-size:0.85rem; padding:6px 12px;" onclick="exportDBJson()" title="下載所有日期題庫備份">💾 匯出備份</button>
+        <button class="btn-secondary" style="font-size:0.85rem; padding:6px 12px;" onclick="document.getElementById('backup-input').click()" title="從備份檔還原題庫">📥 匯入還原</button>
+        <input type="file" id="backup-input" accept=".json" style="display:none;" onchange="importDBJson(event)">
+      </div>
+      <div id="ocr-status"></div>
+    </div>
+
+    <div class="db-list-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #485460; padding-bottom:6px;">
+        <h3 style="margin:0; font-size:1.1rem; color:var(--accent-yellow);">② 單字範圍題庫</h3>
+        <button class="btn-primary" style="padding:4px 8px; font-size:0.85rem;" onclick="createNewDateEntry()">+ 新增範圍</button>
+      </div>
+      <div class="saved-dates-list" id="saved-dates-list"></div>
+    </div>
+
+    <div class="editor-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <h3 style="margin:0; font-size:1.1rem;">③ 編輯 [<span id="editing-date-label" style="color:#fbc531;">apartment～wash</span>]</h3>
+        <button class="btn-secondary" style="padding:4px 8px; font-size:0.8rem;" onclick="renameCurrentDateEntry()" title="修改此組單字起訖範圍名稱">✏️ 改範圍名</button>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-secondary" style="padding:4px 8px; font-size:0.8rem;" onclick="cleanEditorFormatting()" title="自動整理空白與分隔線">✨ 清理格式</button>
+          <button class="btn-warning" style="padding:4px 8px; font-size:0.8rem;" onclick="runSelfCheck(true)" title="檢查格式、重複字與例句完整性">🩺 自我檢查</button>
+          <button class="btn-danger" style="padding:4px 8px; font-size:0.8rem;" onclick="deleteCurrentDateEntry()">🗑️ 刪除</button>
+        </div>
+      </div>
+      <input type="text" id="topic-input" placeholder="輸入單元名稱" style="padding:7px 10px; border-radius:6px; border:1px solid #718093; background:#1e272e; color:#fff; font-size:0.95rem;">
+      <textarea id="vocab-textarea" oninput="onEditorInput()" placeholder="支援格式：&#10;apartment 公寓&#10;apartment | 公寓&#10;apartment | 公寓 | We moved to a new _______ last month. (選填自訂例句)"></textarea>
+      <div id="self-check-banner" style="font-size:0.88rem; padding:6px 10px; border-radius:6px; background:#1e272e; border:1px solid #485460; color:#dcdde1; line-height:1.45; max-height:110px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="verify-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #485460; padding-bottom:6px;">
+        <h3 style="margin:0; font-size:1.1rem; color:var(--accent-yellow);">④ 勾選考試範圍</h3>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-secondary" style="padding:3px 8px; font-size:0.8rem;" onclick="toggleAllChecks(true)">全選</button>
+          <button class="btn-secondary" style="padding:3px 8px; font-size:0.8rem;" onclick="toggleAllChecks(false)">全不選</button>
+        </div>
+      </div>
+      <div class="checklist-area" id="checklist-area"></div>
+      <button class="btn-success" style="width:100%; font-size:1.1rem; padding:10px;" onclick="applyCheckedAndStart()">✅ 確認範圍無誤，開始抽考 (<span id="checked-count">0</span>字)</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  'use strict';
+
+  const defaultVocabText = `apartment | 公寓
+street | 街道
+home | 房子；家
+house | 房子
+road | 路
+balcony | 陽台
+garden | 花園
+yard | 庭院
+bathroom | 浴室
+kitchen | 廚房
+bedroom | 臥房
+living room | 客廳
+dining room | 飯廳
+room | 房間
+basket | 籃子
+blanket | 毛毯
+computer | 電腦
+drawer | 抽屜
+bath | 洗澡
+camera | 相機
+couch | 沙發
+fan | 電風扇
+bed | 床
+candle | 蠟燭
+desk | 書桌
+floor | 地板
+bench | 長椅
+chair | 椅子
+door | 門
+key | 鑰匙
+lamp | 檯燈
+light | 燈；光
+machine | 機器
+pot | 茶壺；鍋
+radio | 收音機
+refrigerator (fridge) | 冰箱
+sofa | 沙發
+stairs | 階梯；樓梯
+table | 桌子
+towel | 毛巾
+window | 窗戶
+tape | 膠帶
+umbrella | 雨傘
+telephone (phone) | 電話
+video | 影片
+television (TV) | 電視
+wall | 牆壁
+build | 建造
+clean | 清理
+fix | 修理
+wash | 洗`;
+
+  const sentenceBank = {
+    /* ===== 房屋與居家生活 ===== */
+    "apartment": [
+      "My family lives in a big _______ near the MRT station.",
+      "The rent for this small _______ in the city is very high.",
+      "We moved to a new _______ on the fifth floor last month."
+    ],
+    "street": [
+      "Be careful when you cross the busy _______.",
+      "There are many nice coffee shops along this _______.",
+      "Don't play ball on the _______; it's too dangerous."
+    ],
+    "home": [
+      "It is getting dark. Let's go _______ right now.",
+      "After a long trip, it feels great to be back _______.",
+      "My parents usually stay _______ and watch movies on Sunday."
+    ],
+    "house": [
+      "They bought a new _______ with a beautiful front garden.",
+      "Whose _______ is that white one at the end of the road?",
+      "We are going to paint our _______ blue this summer."
+    ],
+    "road": [
+      "Follow this _______, and you will see the school on your left.",
+      "Drive slowly because the mountain _______ is wet and narrow.",
+      "The workers are fixing the broken _______ in front of the park."
+    ],
+    "balcony": [
+      "Mom likes to water her flowers on the _______ every morning.",
+      "You can see the whole city from our _______ at night.",
+      "Dad hung the wet clothes on the _______ to dry."
+    ],
+    "garden": [
+      "There are many colorful roses in my grandmother's _______.",
+      "Butterflies love flying around the flowers in the _______.",
+      "Grandpa spends two hours taking care of his vegetable _______."
+    ],
+    "yard": [
+      "The kids are playing with their dog in the front _______.",
+      "We had a fun barbecue party in the back _______ yesterday.",
+      "Look! A big brown dog is sleeping in Mr. Wang's _______."
+    ],
+    "bathroom": [
+      "Please wash your hands in the _______ before dinner.",
+      "Excuse me, may I go to the _______?",
+      "Someone is taking a shower in the _______ right now."
+    ],
+    "kitchen": [
+      "Dad is cooking beef noodles for us in the _______.",
+      "Something smells delicious! Who is baking in the _______?",
+      "Please put the dirty dishes into the _______ sink."
+    ],
+    "bedroom": [
+      "I am very tired and want to sleep in my _______.",
+      "There is a big desk and a soft bed in my _______.",
+      "Go back to your _______ and finish your homework."
+    ],
+    "living room": [
+      "The whole family is watching TV together in the _______.",
+      "Please invite our guests to sit in the _______.",
+      "The sofa in our _______ is very soft and comfortable."
+    ],
+    "dining room": [
+      "Dinner is ready! Come to the _______ and eat.",
+      "We have a large wooden table in the _______ for family meals.",
+      "Everyone is sitting in the _______ waiting for the birthday cake."
+    ],
+    "room": [
+      "Please clean your _______; your toys are everywhere.",
+      "This hotel _______ has two beds and a great view.",
+      "Is there enough _______ in the car for one more person?"
+    ],
+    "basket": [
+      "Put the dirty clothes into the laundry _______.",
+      "Mom carried a _______ full of fresh apples from the market.",
+      "The little cat likes sleeping inside that warm _______."
+    ],
+    "blanket": [
+      "It is cold tonight. You need a warm _______ on your bed.",
+      "She wrapped a soft _______ around her shoulders.",
+      "Please fold your _______ neatly after you wake up."
+    ],
+    "computer": [
+      "Don't play _______ games for too long; it's bad for your eyes.",
+      "I use my _______ to search for information and write reports.",
+      "My _______ crashed, so I lost all my unsaved files."
+    ],
+    "drawer": [
+      "I keep my pens and erasers in the top _______ of my desk.",
+      "Open the second _______, and you will find a pair of scissors.",
+      "He locked his secret diary in his desk _______."
+    ],
+    "bath": [
+      "Taking a hot _______ helps me relax after a long day.",
+      "It's time to give our dirty puppy a _______.",
+      "She prefers taking a warm _______ before going to sleep."
+    ],
+    "camera": [
+      "Bring your _______ so we can take some nice photos.",
+      "Smile at the _______! Say cheese!",
+      "This new _______ takes very clear pictures at night."
+    ],
+    "couch": [
+      "Grandpa is taking a nap on the comfortable _______.",
+      "Move over a little so I can sit on the _______ with you.",
+      "Don't eat potato chips on the new white _______!"
+    ],
+    "fan": [
+      "Turn on the electric _______; it is so hot in the classroom.",
+      "The _______ is blowing cool air across the room.",
+      "Even with the _______ on, the summer afternoon is still hot."
+    ],
+    "bed": [
+      "Students should go to _______ early on school nights.",
+      "Don't jump on the _______, or you might fall and get hurt.",
+      "It is 11 p.m. Why aren't you in _______ yet?"
+    ],
+    "candle": [
+      "When the power went out, we lit a _______ in the dark.",
+      "Make a wish and blow out the birthday _______!",
+      "The warm light from the _______ made the room cozy."
+    ],
+    "desk": [
+      "Put your workbook on the _______ before you leave.",
+      "My _______ is always clean and tidy before class starts.",
+      "I sat at my _______ and studied English for two hours."
+    ],
+    "floor": [
+      "Pick up the trash on the _______ and throw it away.",
+      "Be careful! The _______ is wet and slippery.",
+      "Our classroom is on the third _______ of that building."
+    ],
+    "bench": [
+      "Let's sit on the park _______ and take a rest.",
+      "An old man is feeding birds beside the wooden _______.",
+      "The basketball players sat on the _______ during the break."
+    ],
+    "chair": [
+      "Please pull up a _______ and join our discussion.",
+      "Don't lean back on your _______; you might fall over.",
+      "Is anyone sitting on this _______?"
+    ],
+    "door": [
+      "Remember to lock the front _______ when you go out.",
+      "Someone is knocking on the _______. Go see who it is.",
+      "Please close the _______ quietly when you leave the library."
+    ],
+    "key": [
+      "I can't open the door because I lost my _______.",
+      "Practice every day is the _______ to learning English well.",
+      "Did you put the house _______ in your schoolbag?"
+    ],
+    "lamp": [
+      "Turn on the desk _______ when you read at night.",
+      "The light from this _______ is bright enough for studying.",
+      "She bought a cute little _______ for her bedside table."
+    ],
+    "light": [
+      "Please turn off the _______ when you leave the room.",
+      "Open the curtains to let the morning _______ come in.",
+      "Wait until the traffic _______ turns green before crossing."
+    ],
+    "machine": [
+      "This washing _______ makes doing laundry very easy.",
+      "Put a coin into the _______ to buy a cold drink.",
+      "My dad knows how to fix this broken _______."
+    ],
+    "pot": [
+      "Mom is boiling water in a big _______ to make tea.",
+      "Be careful! That soup _______ on the stove is very hot.",
+      "She planted a small sunflower in a red _______."
+    ],
+    "radio": [
+      "My grandfather likes listening to the news on the _______.",
+      "We listened to music on the car _______ during the road trip.",
+      "Turn down the _______ a little; I am trying to study."
+    ],
+    "refrigerator": [
+      "Put the milk back into the _______, or it will go bad.",
+      "There is some cold juice and fruit inside the _______.",
+      "Don't leave the _______ door open for too long."
+    ],
+    "sofa": [
+      "There is enough space for three people on this _______.",
+      "Dad fell asleep on the _______ while watching the baseball game.",
+      "We bought a soft gray _______ for our new living room."
+    ],
+    "stairs": [
+      "Don't run up and down the _______; it's dangerous.",
+      "Walk up the _______ to the second floor, and turn right.",
+      "The elevator is broken, so we have to take the _______."
+    ],
+    "table": [
+      "Help me set the _______ for dinner, please.",
+      "Put your soup bowl in the middle of the _______.",
+      "We sat around the _______ and talked about our school day."
+    ],
+    "towel": [
+      "Dry your wet hair with a clean _______.",
+      "Bring a _______ with you when you go swimming.",
+      "Use this paper _______ to wipe the spilled water."
+    ],
+    "window": [
+      "Open the _______ to let some fresh air in.",
+      "Look out of the _______! It is snowing outside!",
+      "Please close the _______ before the rain comes in."
+    ],
+    "tape": [
+      "Can I borrow some _______ to fix this torn page?",
+      "Use sticky _______ to put the poster on the wall.",
+      "I need a roll of _______ to wrap this birthday gift."
+    ],
+    "umbrella": [
+      "It is raining outside. Don't forget to take an _______.",
+      "Two people can share this big _______ in the rain.",
+      "I left my _______ on the bus this morning."
+    ],
+    "telephone": [
+      "Someone is calling you. Answer the _______, please.",
+      "Don't use your _______ during class.",
+      "May I use your _______ to call my mom?"
+    ],
+    "video": [
+      "Our teacher showed us an interesting science _______ in class.",
+      "Let's watch a funny cat _______ on YouTube.",
+      "He recorded a _______ of our class singing contest."
+    ],
+    "television": [
+      "Finish your homework before you watch _______.",
+      "What is your favorite show on _______?",
+      "Turn off the _______ and go to bed now."
+    ],
+    "wall": [
+      "We hung a beautiful painting on the living room _______.",
+      "Don't draw pictures on the classroom _______.",
+      "There is a big clock hanging on the _______."
+    ],
+    "build": [
+      "It took the workers two years to _______ this bridge.",
+      "The children love to _______ sandcastles at the beach.",
+      "Birds use twigs and leaves to _______ their nests."
+    ],
+    "clean": [
+      "Every student has to help _______ the classroom after school.",
+      "Your shoes are very muddy; go _______ them right now.",
+      "We always _______ our house before Chinese New Year."
+    ],
+    "fix": [
+      "My dad knows how to _______ a broken bicycle.",
+      "Can you help me _______ this computer problem?",
+      "We need to call someone to _______ the leaking pipe."
+    ],
+    "wash": [
+      "You should _______ your hands with soap for 20 seconds.",
+      "Help me _______ the vegetables before we cook dinner.",
+      "Dad is going to _______ his car this Sunday morning."
+    ],
+
+    /* ===== 學校、校園設施與學習生活 ===== */
+    "school": [
+      "What time do you usually go to _______ in the morning?",
+      "Our _______ has a big library and a new basketball court.",
+      "After _______, many students stay in the classroom to study."
+    ],
+    "elementary school": [
+      "Children in Taiwan usually enter _______ at the age of six.",
+      "My little sister is a third-grade student at that _______.",
+      "We played on the swings together when we were in _______."
+    ],
+    "junior high school": [
+      "Students in _______ have to take many subjects like math and English.",
+      "After finishing elementary school, Tom went to a _______ near his home.",
+      "Most eighth graders in _______ are fourteen years old."
+    ],
+    "senior high school": [
+      "My older brother is studying hard to enter a good _______.",
+      "Students in _______ wear uniforms and prepare for college exams.",
+      "After graduating from junior high, she went to _______ in Taipei."
+    ],
+    "high school": [
+      "My sister is in _______ now and wants to join the guitar club.",
+      "He met his best friends when they were in _______ together.",
+      "Life in _______ is busy, with lots of homework and club activities."
+    ],
+    "college": [
+      "She hopes to study medicine at a famous _______ in the future.",
+      "My cousin is a _______ student and lives in a dorm.",
+      "Many students work part-time jobs during _______ to earn money."
+    ],
+    "university": [
+      "His dream is to enter National Taiwan _______ after high school.",
+      "The _______ campus is huge and has thousands of students.",
+      "Professor Lin teaches history at a local _______."
+    ],
+    "library": [
+      "Please keep quiet when you are reading books in the _______.",
+      "I borrowed three English storybooks from the school _______.",
+      "Many students go to the _______ to prepare for their exams."
+    ],
+    "playground": [
+      "The kids love running and playing games on the school _______.",
+      "During recess, the _______ is full of happy, laughing children.",
+      "We have our PE class on the _______ when the weather is sunny."
+    ],
+    "restroom": [
+      "Excuse me, teacher. May I go to the _______?",
+      "The _______ is at the end of the hallway on your left.",
+      "Always wash your hands with soap after using the _______."
+    ],
+    "gate": [
+      "My mom always waits for me at the school _______ after class.",
+      "The security guard closes the front _______ at five o'clock.",
+      "Please meet me near the main _______ of the park at noon."
+    ],
+    "classroom": [
+      "Don't run or shout in the _______ between classes.",
+      "Our _______ is on the second floor, right next to the stairs.",
+      "Everyone helped clean the _______ before going home."
+    ],
+    "gym": [
+      "When it rains, we play basketball inside the school _______.",
+      "The graduation ceremony will be held in the _______ tomorrow.",
+      "He goes to the _______ twice a week to exercise."
+    ],
+    "course": [
+      "I signed up for a summer cooking _______ to learn how to bake.",
+      "This online English _______ helps students improve their speaking.",
+      "Math is a required _______ for all students in this grade."
+    ],
+    "class": [
+      "Be quiet! Our English _______ is about to begin.",
+      "There are thirty students in my _______ this year.",
+      "We had a fun science experiment in _______ today."
+    ],
+    "lesson": [
+      "Today's _______ is about how to protect the environment.",
+      "She takes piano _______ every Saturday afternoon.",
+      "Please review _______ Five before tomorrow's quiz."
+    ],
+    "subject": [
+      "English is my favorite _______ because I love talking to foreigners.",
+      "Which _______ is harder for you, math or history?",
+      "Students have to study seven different _______ at school."
+    ],
+    "language": [
+      "English is an international _______ used all over the world.",
+      "Learning a foreign _______ takes time and daily practice.",
+      "How many _______ can your uncle speak?"
+    ],
+    "seesaw": [
+      "Two children are sitting on both ends of the _______ in the park.",
+      "You need a friend to play on the _______ with you.",
+      "The little boy laughed as the _______ went up and down."
+    ],
+    "slide": [
+      "The kids lined up to go down the yellow _______ at the park.",
+      "Be careful! The metal _______ is very hot under the sun.",
+      "Little Amy loves climbing up the ladder and going down the _______."
+    ],
+    "swing": [
+      "Push me higher on the _______, please!",
+      "A little girl is sitting on the _______ in the playground.",
+      "Be careful not to walk too close to a moving _______."
+    ],
+    "blackboard": [
+      "The teacher wrote the new vocabulary words on the _______.",
+      "Please help me clean the _______ with an eraser after class.",
+      "Can you see the words on the _______ from the back row?"
+    ],
+    "chalk": [
+      "The teacher used white and yellow _______ to draw a map.",
+      "There is a box of colorful _______ on the teacher's desk.",
+      "Please bring me a piece of _______ from the office."
+    ],
+    "eraser": [
+      "May I borrow your _______? I made a spelling mistake.",
+      "Use a clean _______ so you don't make the paper dirty.",
+      "I keep my pencils and _______ inside my pencil case."
+    ],
+    "ruler": [
+      "Use a _______ to draw a straight line in your notebook.",
+      "How long is this pencil? Let's measure it with a _______.",
+      "I forgot to bring my _______ to math class today."
+    ],
+    "notebook": [
+      "Write down the important grammar notes in your _______.",
+      "I bought a new _______ with a cute cat on the cover.",
+      "Check your _______ before the test to review the key points."
+    ],
+    "workbook": [
+      "Finish pages ten and eleven in your English _______ tonight.",
+      "Please hand in your _______ to the class leader tomorrow morning.",
+      "The teacher checked our _______ answers in class."
+    ],
+    "textbook": [
+      "Open your _______ to page twenty-five and read the dialogue.",
+      "Don't forget to put your math _______ in your schoolbag.",
+      "All the new words are listed at the back of the _______."
+    ],
+    "dictionary": [
+      "When you see a new word, look it up in the _______.",
+      "An online _______ can also show you how to pronounce words.",
+      "My parents bought me an English-Chinese _______ for school."
+    ],
+    "homework": [
+      "You must finish all your _______ before you can play video games.",
+      "The math _______ today was so easy that I finished it in ten minutes.",
+      "Did you hand in your English _______ this morning?"
+    ],
+    "test": [
+      "We are going to have a vocabulary _______ tomorrow morning.",
+      "Study hard tonight so you can get a good grade on the _______.",
+      "Don't be nervous; just read every question carefully during the _______."
+    ],
+    "exam": [
+      "The final _______ is coming next week, so everyone is studying hard.",
+      "He stayed up late last night preparing for his science _______.",
+      "Make sure you bring two pencils and an eraser to the _______."
+    ],
+    "quiz": [
+      "Our teacher gives us a short ten-word _______ every Friday.",
+      "I got one hundred points on today's English _______!",
+      "Let's review the new words together before the _______ starts."
+    ],
+    "grade": [
+      "She studied very hard and got a high _______ in math.",
+      "My brother is in the ninth _______ at junior high school.",
+      "Your English _______ improved a lot this semester!"
+    ],
+    "score": [
+      "What was your _______ on the English listening test?",
+      "He was very happy because he got a full _______ on the quiz.",
+      "Our team won the basketball game with a final _______ of 68 to 65."
+    ],
+    "practice": [
+      "Speaking English well requires a lot of _______.",
+      "We have basketball _______ every Wednesday after school.",
+      "Keep doing listening _______ every day, and you will improve."
+    ],
+    "question": [
+      "Raise your hand if you have any _______ about the lesson.",
+      "Number five was the hardest _______ on the math test.",
+      "Can you answer this _______ in a complete English sentence?"
+    ],
+    "answer": [
+      "Please write your _______ clearly on the line.",
+      "Do you know the right _______ to this riddle?",
+      "Nobody knew the _______ to the teacher's last question."
+    ],
+    "club": [
+      "Which school _______ do you want to join this semester?",
+      "He joined the guitar _______ because he loves playing music.",
+      "The art _______ meets every Friday afternoon in Room 302."
+    ],
+    "uniform": [
+      "Students at our school have to wear a _______ from Monday to Friday.",
+      "Wash your dirty school _______ so it will be clean for Monday.",
+      "Everyone looks neat in their blue and white school _______."
+    ],
+    "principal": [
+      "The _______ gave a welcome speech to all the new students.",
+      "Our _______ stands at the school gate every morning to greet us.",
+      "The winning team took a photo with the _______."
+    ],
+    "classmate": [
+      "Be friendly and helpful to your _______ in school.",
+      "My _______ lent me a pen when mine ran out of ink.",
+      "We are going to have a picnic with our _______ this Sunday."
+    ],
+    "student": [
+      "Every _______ in the class passed the English test.",
+      "She is a hardworking _______ who always finishes her work on time.",
+      "As a _______, it is important to manage your study time well."
+    ],
+    "teacher": [
+      "Our English _______ always tells funny stories in class.",
+      "Thank you, _______, for helping me understand this grammar rule.",
+      "Listen carefully when the _______ is explaining the lesson."
+    ],
+    "history": [
+      "In _______ class, we learned about ancient Egypt and Greece.",
+      "My dad loves reading books about Chinese _______.",
+      "This old temple has a long _______ of over three hundred years."
+    ],
+    "math": [
+      "Use a calculator only when your _______ teacher allows it.",
+      "Solving _______ problems helps train your logical thinking.",
+      "She is very good at _______ and always gets top scores."
+    ],
+    "science": [
+      "We did an interesting experiment in the _______ lab today.",
+      "Reading _______ magazines helps us learn about space and nature.",
+      "My favorite part of _______ class is learning about animals."
+    ],
+    "art": [
+      "We learned how to paint watercolors in _______ class today.",
+      "Her colorful drawing won first prize in the school _______ contest.",
+      "The city _______ museum has many famous paintings."
+    ],
+    "music": [
+      "Listening to soft _______ helps me relax before sleeping.",
+      "We learned to play the recorder in _______ class.",
+      "What kind of _______ do you like best, pop or classical?"
+    ],
+    "pe": [
+      "Wear your sneakers tomorrow because we have _______ class.",
+      "We played volleyball and ran laps during _______ today.",
+      "Most boys in my class love _______ more than any other subject."
+    ],
+    "english": [
+      "Practice speaking _______ with your classmates every day.",
+      "Watching movies in _______ is a fun way to learn new words.",
+      "She can write a short story in _______ without using a dictionary."
+    ],
+    "chinese": [
+      "We have to memorize a famous poem for _______ class tomorrow.",
+      "Writing _______ characters neatly takes a lot of patience.",
+      "Both English and _______ are important subjects at school."
+    ]
+  };
+
+  const synonymGroups = [
+    ["couch", "sofa"],
+    ["home", "house"],
+    ["street", "road"],
+    ["lamp", "light"],
+    ["college", "university"],
+    ["test", "exam", "quiz"],
+    ["restroom", "bathroom"]
+  ];
+
+  /* 全英文生活化情境備援句型（絕不出現中文翻譯提示，依詞性自動搭配自然語境） */
+  const fallbackContextTemplates = {
+    verb: [
+      "Could you please help me _______ this before we go home?",
+      "Our teacher taught us how to _______ properly during class today.",
+      "Don't forget to _______ carefully before you finish your work."
+    ],
+    phrase: [
+      "Students often talk about _______ when they chat after class.",
+      "We saw a sign for the _______ near the corner of the street.",
+      "Many people visit the _______ on weekends with their families."
+    ],
+    noun: [
+      "Please bring your _______ to school tomorrow for the class activity.",
+      "Everyone in our class knows how to use a _______ in daily life.",
+      "Look! There is a new _______ right next to the window."
+    ]
+  };
+
+  const commonDict = {
+    "family": "家人；家庭", "lives": "居住", "live": "居住", "big": "大的", "near": "在…附近",
+    "station": "車站", "rent": "租金", "small": "小的", "city": "城市", "high": "高的",
+    "moved": "搬家", "move": "搬家；移動", "fifth": "第五", "last": "上一個的", "month": "月",
+    "careful": "小心的", "cross": "穿越", "busy": "忙碌的；繁忙的", "many": "許多的",
+    "nice": "美好的；不錯的", "coffee": "咖啡", "shops": "商店", "shop": "商店", "along": "沿著",
+    "play": "玩", "ball": "球", "dangerous": "危險的", "getting": "變得", "dark": "黑暗的",
+    "right": "立刻；右邊", "now": "現在", "after": "在…之後", "long": "長的", "trip": "旅行",
+    "feels": "感覺", "feel": "感覺", "great": "很棒的", "back": "回來", "parents": "父母",
+    "usually": "通常", "stay": "待在", "watch": "觀看", "movies": "電影", "movie": "電影",
+    "bought": "買 (buy過去式)", "buy": "買", "beautiful": "美麗的", "front": "前面的",
+    "whose": "誰的", "white": "白色的", "end": "盡頭", "paint": "油漆；畫", "blue": "藍色的",
+    "summer": "夏天", "follow": "跟隨", "see": "看見", "school": "學校", "left": "左邊",
+    "drive": "開車", "slowly": "慢慢地", "because": "因為", "mountain": "山", "wet": "濕的",
+    "narrow": "窄的", "workers": "工人", "fixing": "修理", "broken": "壞掉的", "park": "公園",
+    "likes": "喜歡", "like": "喜歡", "water": "澆水；水", "flowers": "花", "flower": "花",
+    "every": "每一個", "morning": "早上", "whole": "整個的", "night": "夜晚", "hung": "懸掛",
+    "clothes": "衣服", "dry": "弄乾；乾的", "colorful": "色彩繽紛的", "roses": "玫瑰",
+    "grandmother": "奶奶；外婆", "butterflies": "蝴蝶", "flying": "飛翔", "around": "在…周圍",
+    "grandpa": "爺爺；外公", "spends": "花費", "hours": "小時", "care": "照顧", "vegetable": "蔬菜",
+    "kids": "孩子們", "playing": "玩耍", "dog": "狗", "fun": "有趣的", "barbecue": "烤肉",
+    "party": "派對", "yesterday": "昨天", "look": "看", "brown": "棕色的", "sleeping": "睡覺",
+    "please": "請", "hands": "手", "before": "在…之前", "dinner": "晚餐", "excuse": "原諒",
+    "someone": "某人", "taking": "正在…", "shower": "淋浴", "cooking": "煮飯", "beef": "牛肉",
+    "noodles": "麵條", "something": "某事；某物", "smells": "聞起來", "delicious": "美味的",
+    "baking": "烘焙", "dirty": "髒的", "dishes": "盤子；碗盤", "sink": "水槽", "very": "非常",
+    "tired": "疲倦的", "want": "想要", "sleep": "睡覺", "soft": "柔軟的", "finish": "完成",
+    "homework": "功課", "together": "一起", "invite": "邀請", "guests": "客人", "sit": "坐",
+    "comfortable": "舒適的", "ready": "準備好的", "come": "來", "eat": "吃", "large": "大的",
+    "wooden": "木製的", "meals": "餐食", "everyone": "每個人", "sitting": "坐著", "waiting": "等待",
+    "birthday": "生日", "cake": "蛋糕", "toys": "玩具", "everywhere": "到處", "hotel": "飯店",
+    "view": "風景；視野", "enough": "足夠的", "car": "汽車", "more": "更多的", "person": "人",
+    "put": "放", "laundry": "待洗衣物", "carried": "提；搬", "full": "滿的", "fresh": "新鮮的",
+    "apples": "蘋果", "market": "市場", "little": "小的", "cat": "貓", "inside": "在…裡面",
+    "warm": "溫暖的", "cold": "寒冷的", "tonight": "今晚", "need": "需要", "wrapped": "包裹",
+    "shoulders": "肩膀", "fold": "摺疊", "neatly": "整齊地", "wake": "醒來", "games": "遊戲",
+    "bad": "壞的；有害的", "eyes": "眼睛", "use": "使用", "search": "搜尋", "information": "資訊",
+    "write": "寫", "reports": "報告", "crashed": "當機", "lost": "遺失", "files": "檔案",
+    "keep": "保存；放", "pens": "筆", "erasers": "橡皮擦", "top": "頂端的", "open": "打開",
+    "second": "第二", "find": "找到", "pair": "一雙；一把", "scissors": "剪刀", "locked": "鎖上",
+    "secret": "秘密的", "diary": "日記", "hot": "熱的", "helps": "幫助", "relax": "放鬆",
+    "day": "天；日子", "time": "時間", "give": "給", "puppy": "小狗", "prefers": "較喜歡",
+    "bring": "帶來", "take": "拿；拍", "photos": "照片", "smile": "微笑", "say": "說",
+    "cheese": "起司", "new": "新的", "clear": "清晰的", "pictures": "照片；圖畫", "nap": "小睡",
+    "potato": "馬鈴薯", "chips": "洋芋片", "turn": "轉；開關", "electric": "電的",
+    "classroom": "教室", "blowing": "吹", "cool": "涼爽的", "air": "空氣", "across": "穿過",
+    "even": "甚至", "afternoon": "下午", "still": "仍然", "students": "學生", "early": "早地",
+    "nights": "夜晚", "jump": "跳", "might": "可能", "fall": "跌倒", "hurt": "受傷",
+    "yet": "還", "power": "電力", "went": "去 (go過去式)", "lit": "點燃", "make": "許；做",
+    "wish": "願望", "blow": "吹", "cozy": "舒適溫馨的", "workbook": "習作", "leave": "離開",
+    "always": "總是", "tidy": "整潔的", "starts": "開始", "sat": "坐 (sit過去式)", "studied": "讀書",
+    "pick": "撿起", "trash": "垃圾", "throw": "丟", "away": "離開；掉", "slippery": "滑的",
+    "third": "第三", "building": "建築物", "rest": "休息", "old": "老的", "man": "男人",
+    "feeding": "餵食", "birds": "鳥", "beside": "在…旁邊", "basketball": "籃球", "players": "球員",
+    "during": "在…期間", "break": "休息時間", "pull": "拉", "join": "加入", "discussion": "討論",
+    "lean": "倚靠", "anyone": "任何人", "remember": "記得", "lock": "鎖上", "knocking": "敲門",
+    "close": "關閉", "quietly": "安靜地", "library": "圖書館", "practice": "練習", "learning": "學習",
+    "well": "好地", "schoolbag": "書包", "read": "閱讀", "bright": "明亮的", "studying": "讀書",
+    "bedside": "床邊", "curtains": "窗簾", "let": "讓", "wait": "等待", "until": "直到",
+    "traffic": "交通", "turns": "變成", "green": "綠色的", "washing": "洗", "makes": "使",
+    "easy": "容易的", "coin": "硬幣", "drink": "飲料", "knows": "知道", "boiling": "煮沸",
+    "tea": "茶", "soup": "湯", "stove": "爐子", "planted": "種植", "sunflower": "向日葵",
+    "red": "紅色的", "listening": "聽", "news": "新聞", "listened": "聽", "music": "音樂",
+    "down": "向下", "trying": "嘗試", "milk": "牛奶", "juice": "果汁",
+    "fruit": "水果", "space": "空間", "three": "三", "people": "人們", "fell": "掉落；睡著",
+    "asleep": "睡著的", "watching": "觀看", "baseball": "棒球", "gray": "灰色的", "run": "跑",
+    "walk": "走", "elevator": "電梯", "help": "幫忙", "set": "擺設", "bowl": "碗",
+    "middle": "中間", "talked": "交談", "hair": "頭髮", "swimming": "游泳", "paper": "紙",
+    "wipe": "擦拭", "spilled": "灑出的", "snowing": "下雪", "outside": "外面", "rain": "雨",
+    "borrow": "借入", "torn": "撕破的", "page": "頁", "sticky": "黏的", "poster": "海報",
+    "roll": "捲", "wrap": "包裝", "gift": "禮物", "raining": "下雨", "forget": "忘記",
+    "share": "分享；共用", "bus": "公車", "calling": "打電話", "answer": "接聽；回答",
+    "class": "課堂；班級", "mom": "媽媽", "dad": "爸爸", "teacher": "老師", "student": "學生",
+    "showed": "展示", "interesting": "有趣的", "science": "科學", "funny": "好笑的",
+    "recorded": "錄製", "singing": "唱歌", "contest": "比賽", "favorite": "最喜愛的",
+    "show": "節目", "painting": "畫作", "draw": "畫", "clock": "時鐘", "hanging": "懸掛",
+    "took": "花費 (take過去式)", "years": "年", "bridge": "橋", "children": "孩子們",
+    "sandcastles": "沙堡", "beach": "海灘", "twigs": "細枝", "leaves": "樹葉", "nests": "鳥巢",
+    "shoes": "鞋子", "muddy": "泥濘的", "chinese": "中華的；中文", "year": "年",
+    "problem": "問題", "leaking": "漏水的", "pipe": "水管", "soap": "肥皂", "seconds": "秒",
+    "vegetables": "蔬菜", "sunday": "星期日",
+    "houses": "房子", "apartments": "公寓", "rooms": "房間", "streets": "街道", "roads": "道路",
+    "balconies": "陽台", "gardens": "花園", "yards": "庭院", "bathrooms": "浴室", "kitchens": "廚房",
+    "bedrooms": "臥房", "baskets": "籃子", "blankets": "毛毯", "computers": "電腦", "drawers": "抽屜",
+    "baths": "洗澡", "cameras": "相機", "couches": "沙發", "fans": "電風扇", "beds": "床",
+    "candles": "蠟燭", "desks": "書桌", "floors": "地板", "benches": "長椅", "chairs": "椅子",
+    "doors": "門", "keys": "鑰匙", "lamps": "檯燈", "lights": "燈；光", "machines": "機器",
+    "pots": "茶壺；鍋", "radios": "收音機", "refrigerators": "冰箱", "sofas": "沙發",
+    "tables": "桌子", "towels": "毛巾", "windows": "窗戶", "tapes": "膠帶", "umbrellas": "雨傘",
+    "telephones": "電話", "videos": "影片", "walls": "牆壁",
+    "tv": "電視", "fridge": "冰箱", "phone": "電話",
+    "living": "活的；生活", "dining": "用餐", "store": "商店",
+    "builds": "建造", "built": "建造 (build過去式)", "cleans": "清理", "cleaned": "清理",
+    "fixes": "修理", "fixed": "修理", "washes": "洗", "washed": "洗",
+    "call": "打電話；呼叫", "bicycle": "腳踏車", "may": "可以", "how": "如何", "say": "說",
+    "english": "英文", "today": "今天", "vocabulary": "單字", "list": "清單", "word": "單字",
+    "board": "黑板", "know": "知道", "spell": "拼寫", "yes": "是的", "check": "檢查",
+    "often": "時常；經常", "talking": "談論", "talk": "說話；談論", "about": "關於",
+    "test": "測驗；考試", "review": "複習", "meaning": "意思；含意", "complete": "完成",
+    "clue": "線索；提示", "carefully": "仔細地", "careful": "小心的", "refers": "指的是",
+    "refer": "提到；指涉", "missing": "遺失的；缺少的", "miss": "錯過；想念", "expresses": "表達",
+    "express": "表達", "matches": "符合；搭配", "match": "搭配；比賽", "context": "上下文；情境",
+    "daily": "日常的", "conversation": "對話", "topic": "主題", "key": "關鍵的；鑰匙",
+    "listen": "聽", "court": "球場", "study": "讀書；學習", "taiwan": "台灣",
+    "enter": "進入", "age": "年齡", "six": "六", "sister": "妹妹；姊姊", "student": "學生",
+    "swings": "鞦韆", "swing": "鞦韆", "subjects": "科目", "subject": "科目", "math": "數學",
+    "finishing": "完成", "most": "大多數的", "eighth": "第八", "graders": "年級生",
+    "fourteen": "十四", "older": "較年長的", "brother": "哥哥；弟弟", "hard": "努力地；困難的",
+    "good": "好的", "wear": "穿著", "uniforms": "制服", "uniform": "制服", "prepare": "準備",
+    "college": "大學；學院", "exams": "考試", "exam": "考試", "graduating": "畢業",
+    "junior": "初級的；年少的", "taipei": "台北", "guitar": "吉他", "club": "社團",
+    "met": "遇見 (meet過去式)", "best": "最好的", "friends": "朋友", "friend": "朋友",
+    "life": "生活", "lots": "許多", "activities": "活動", "activity": "活動", "hopes": "希望",
+    "hope": "希望", "medicine": "醫學；藥", "famous": "著名的", "future": "未來",
+    "cousin": "堂表兄弟姊妹", "dorm": "宿舍", "work": "工作", "jobs": "工作", "earn": "賺取",
+    "money": "錢", "dream": "夢想", "national": "國立的；國家的", "university": "大學",
+    "campus": "校園", "huge": "巨大的", "thousands": "數千", "professor": "教授",
+    "teaches": "教導", "teach": "教", "history": "歷史", "local": "當地的", "quiet": "安靜的",
+    "reading": "閱讀", "books": "書", "book": "書", "borrowed": "借入", "storybooks": "故事書",
+    "playground": "操場", "recess": "下課休息", "happy": "快樂的", "laughing": "笑",
+    "pe": "體育課", "weather": "天氣", "sunny": "晴朗的", "restroom": "廁所；洗手間",
+    "hallway": "走廊", "gate": "大門", "security": "警衛；安全", "guard": "警衛",
+    "closes": "關閉", "five": "五", "clock": "點鐘", "meet": "見面", "main": "主要的",
+    "noon": "中午", "shout": "大喊", "between": "在…之間", "classes": "課程", "next": "下一個；隔壁",
+    "gym": "體育館", "rains": "下雨", "graduation": "畢業", "ceremony": "典禮",
+    "held": "舉行", "tomorrow": "明天", "twice": "兩次", "week": "星期", "exercise": "運動",
+    "signed": "報名；簽名", "course": "課程", "online": "線上的", "improve": "改善；進步",
+    "speaking": "口說", "required": "必修的", "grade": "年級；成績", "thirty": "三十",
+    "experiment": "實驗", "lesson": "課；教訓", "protect": "保護", "environment": "環境",
+    "piano": "鋼琴", "saturday": "星期六", "quiz": "小考", "foreigners": "外國人",
+    "harder": "更難的", "seven": "七", "different": "不同的", "language": "語言",
+    "international": "國際的", "used": "被使用", "world": "世界", "foreign": "外國的",
+    "uncle": "叔叔；伯伯；舅舅", "speak": "說", "seesaw": "蹺蹺板", "both": "兩者都",
+    "ends": "兩端", "boy": "男孩", "laughed": "笑", "slide": "溜滑梯", "lined": "排隊",
+    "yellow": "黃色的", "metal": "金屬的", "under": "在…下面", "sun": "太陽",
+    "climbing": "爬", "ladder": "梯子", "push": "推", "higher": "更高", "girl": "女孩",
+    "moving": "移動中的", "blackboard": "黑板", "wrote": "寫 (write過去式)", "words": "單字",
+    "row": "排", "chalk": "粉筆", "map": "地圖", "box": "盒子", "piece": "一支；一塊",
+    "office": "辦公室", "mistake": "錯誤", "case": "盒子；鉛筆盒", "ruler": "尺",
+    "straight": "直的", "line": "線", "measure": "測量", "forgot": "忘記", "notebook": "筆記本",
+    "important": "重要的", "grammar": "文法", "notes": "筆記", "cover": "封面", "points": "重點",
+    "pages": "頁", "ten": "十", "eleven": "十一", "hand": "交出；手", "leader": "幹部；領袖",
+    "answers": "答案", "textbook": "課本", "twenty": "二十", "dialogue": "對話",
+    "listed": "列出", "dictionary": "字典", "pronounce": "發音", "minutes": "分鐘",
+    "final": "期末的；最後的", "coming": "即將到來", "nervous": "緊張的", "stayed": "熬夜；待在",
+    "late": "晚的", "preparing": "準備", "sure": "確定的", "friday": "星期五",
+    "hundred": "百", "high": "高的", "ninth": "第九", "improved": "進步了", "lot": "許多",
+    "semester": "學期", "score": "分數", "won": "贏得", "team": "隊伍", "game": "比賽",
+    "requires": "需要", "wednesday": "星期三", "doing": "做", "raise": "舉起",
+    "hardest": "最難的", "complete": "完整的", "sentence": "句子", "clearly": "清楚地",
+    "riddle": "謎語", "nobody": "沒有人", "knew": "知道 (know過去式)", "guitar": "吉他",
+    "meets": "集合；見面", "monday": "星期一", "principal": "校長", "gave": "給予",
+    "welcome": "歡迎", "speech": "演講", "stands": "站立", "greet": "問候", "winning": "獲勝的",
+    "photo": "照片", "classmate": "同學", "friendly": "友善的", "helpful": "樂於助人的",
+    "lent": "借出", "pen": "筆", "mine": "我的", "ran": "用完 (run過去式)", "ink": "墨水",
+    "picnic": "野餐", "passed": "通過", "hardworking": "勤奮的", "manage": "管理",
+    "tells": "說；講", "stories": "故事", "thank": "感謝", "understanding": "理解",
+    "explaining": "解釋", "ancient": "古老的", "egypt": "埃及", "greece": "希臘",
+    "temple": "寺廟", "calculator": "計算機", "only": "只有", "allows": "允許",
+    "solving": "解決", "logical": "邏輯的", "thinking": "思考", "lab": "實驗室",
+    "magazines": "雜誌", "nature": "大自然", "animals": "動物", "art": "美術",
+    "watercolors": "水彩", "drawing": "畫作", "first": "第一", "prize": "獎項",
+    "museum": "博物館", "recorder": "直笛", "kind": "種類", "pop": "流行音樂",
+    "classical": "古典的", "sneakers": "運動鞋", "volleyball": "排球", "laps": "圈",
+    "boys": "男孩們", "without": "沒有", "memorize": "背誦", "poem": "詩",
+    "characters": "文字", "patience": "耐心", "both": "兩者", "taught": "教導",
+    "properly": "正確地", "chat": "聊天", "sign": "告示牌", "corner": "轉角",
+    "visit": "拜訪；參觀", "weekends": "週末", "activity": "活動"
+  };
+
+  let vocabDB = {};
+  let activeDateCode = "";
+  let editingDateCode = "";
+  let activeVocabList = [];
+  let currentMode = 'quiz';
+
+  /* 拆分「投影抽考」與「字彙文意測驗」各自的答案顯示狀態，切換與重出題互不干擾 */
+  let showQuizAnsState = false;
+  let showContextAnsState = false;
+  let currentContextItems = [];
+
+  let lastQuizWordSet = new Set();
+  let lastContextWordSet = new Set();
+  let lastSentenceIndexMap = {};
+
+  let contextType = 'fill';
+  let showEdgeLetters = true;
+
+  /* ================= 計時器 ================= */
+  let timerSeconds = 0;
+  let timerInterval = null;
+
+  function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      updateTimerDisplay();
+    }, 1000);
+    updateTimerDisplay();
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    updateTimerDisplay();
+  }
+
+  function toggleTimerPause() {
+    if (timerInterval) stopTimer();
+    else startTimer();
+  }
+
+  function resetTimer() {
+    stopTimer();
+    timerSeconds = 0;
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    const timeText = `${m}:${s}`;
+
+    document.querySelectorAll('.timer-display').forEach(boxEl => {
+      const textEl = boxEl.querySelector('.timer-text');
+      if (textEl) textEl.innerText = timeText;
+
+      boxEl.classList.toggle('running', !!timerInterval);
+      boxEl.classList.toggle('paused', !timerInterval && timerSeconds > 0);
+      boxEl.classList.toggle('warning', timerSeconds >= 180);
+    });
+  }
+
+  /* ================= 全螢幕 ================= */
+  let isPseudoFullscreen = false;
+
+  function syncFullscreenUI() {
+    const isNativeFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const activeFS = isNativeFS || isPseudoFullscreen;
+    document.body.classList.toggle('is-fullscreen', activeFS);
+    document.body.classList.toggle('pseudo-fullscreen', isPseudoFullscreen && !isNativeFS);
+  }
+
+  function toggleFullscreen() {
+    const isNativeFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (isNativeFS || isPseudoFullscreen) {
+      exitFullscreenMode();
+    } else {
+      const docEl = document.documentElement;
+      const reqFS = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (reqFS) {
+        reqFS.call(docEl).then(() => syncFullscreenUI()).catch(() => {
+          isPseudoFullscreen = true;
+          syncFullscreenUI();
+        });
+      } else {
+        isPseudoFullscreen = true;
+        syncFullscreenUI();
+      }
+    }
+  }
+
+  function exitFullscreenMode() {
+    isPseudoFullscreen = false;
+    const isNativeFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (isNativeFS) {
+      const exitFS = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFS) exitFS.call(document).catch(() => {});
+    }
+    syncFullscreenUI();
+  }
+
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+  /* ================= 語音與提示 ================= */
+  let preferredEnVoice = null;
+  let speechWatchdogTimer = null;
+
+  function pickEnglishVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (voices.length === 0) return null;
+    preferredEnVoice =
+      voices.find(v => /^en[-_]US$/i.test(v.lang) && !/compact|espeak/i.test(v.name)) ||
+      voices.find(v => /^en[-_]/i.test(v.lang) && !/compact|espeak/i.test(v.name)) ||
+      voices.find(v => /^en/i.test(v.lang)) ||
+      null;
+    return preferredEnVoice;
+  }
+
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', pickEnglishVoice);
+  }
+
+  function speakEnglish(text) {
+    if (!('speechSynthesis' in window)) return;
+    const cleanText = String(text)
+      .replace(/\(.*?\)/g, '')
+      .replace(/[“”"]/g, '')
+      .replace(/_{2,}/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleanText) return;
+
+    if (speechWatchdogTimer) {
+      clearTimeout(speechWatchdogTimer);
+      speechWatchdogTimer = null;
+    }
+
+    try {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      window.speechSynthesis.cancel();
+    } catch (_) {}
+
+    const launchUtterance = () => {
+      try {
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        const voice = preferredEnVoice || pickEnglishVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || 'en-US';
+        } else {
+          utterance.lang = 'en-US';
+        }
+        utterance.rate = 0.92;
+        utterance.pitch = 1.0;
+
+        utterance.onend = () => {
+          if (speechWatchdogTimer) {
+            clearTimeout(speechWatchdogTimer);
+            speechWatchdogTimer = null;
+          }
+        };
+        utterance.onerror = () => {
+          if (speechWatchdogTimer) {
+            clearTimeout(speechWatchdogTimer);
+            speechWatchdogTimer = null;
+          }
+        };
+
+        window.__lastSpeechUtterance = utterance;
+        window.speechSynthesis.speak(utterance);
+
+        /* 部分瀏覽器在連續快速點擊時會卡住佇列，若未啟動則自動重試一次 */
+        speechWatchdogTimer = setTimeout(() => {
+          try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+              const retryUtt = new SpeechSynthesisUtterance(cleanText);
+              const retryVoice = preferredEnVoice || pickEnglishVoice();
+              if (retryVoice) {
+                retryUtt.voice = retryVoice;
+                retryUtt.lang = retryVoice.lang || 'en-US';
+              } else {
+                retryUtt.lang = 'en-US';
+              }
+              retryUtt.rate = 0.92;
+              window.__lastSpeechUtterance = retryUtt;
+              window.speechSynthesis.speak(retryUtt);
+            }
+          } catch (_) {}
+        }, 160);
+      } catch (_) {}
+    };
+
+    setTimeout(launchUtterance, 20);
+  }
+
+  const tooltip = document.getElementById('hover-tooltip');
+  let touchTooltipTimer = null;
+
+  function showTooltip(e, zhText) {
+    if (!zhText) return;
+    tooltip.innerText = zhText;
+    tooltip.style.display = 'block';
+    moveTooltip(e);
+  }
+
+  function showTouchTooltip(e, zhText) {
+    if (!zhText) return;
+    clearTimeout(touchTooltipTimer);
+    tooltip.innerText = zhText;
+    tooltip.style.display = 'block';
+
+    const rect = tooltip.getBoundingClientRect();
+    const cx = (e && typeof e.clientX === 'number' && e.clientX > 0) ? e.clientX : window.innerWidth / 2;
+    const cy = (e && typeof e.clientY === 'number' && e.clientY > 0) ? e.clientY : window.innerHeight / 2;
+
+    const x = Math.min(Math.max(cx - rect.width / 2, 12), window.innerWidth - rect.width - 12);
+    const y = Math.min(cy + 24, window.innerHeight - rect.height - 16);
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+    touchTooltipTimer = setTimeout(hideTooltip, 1800);
+  }
+
+  function moveTooltip(e) {
+    if (tooltip.style.display === 'none' || !e.clientX) return;
+    const rect = tooltip.getBoundingClientRect();
+    const x = Math.min(e.clientX + 16, window.innerWidth - rect.width - 20);
+    const y = Math.max(e.clientY - 55, 10);
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+  }
+
+  function hideTooltip() {
+    tooltip.style.display = 'none';
+  }
+  document.addEventListener('mousemove', moveTooltip);
+
+  /* ================= 中文查詢與安全 DOM 互動建立 ================= */
+  function normalizeWord(w) {
+    return String(w).toLowerCase().replace(/[^a-z\s]/g, '').trim();
+  }
+
+  function stripContractionOrPossessive(rawToken) {
+    let w = String(rawToken).toLowerCase().replace(/^[^a-z]+|[^a-z']+$/g, '');
+    if (!w) return '';
+    if (w === "won't") return "will";
+    if (w === "can't") return "can";
+    if (w === "shan't") return "shall";
+    if (w.endsWith("n't")) return w.slice(0, -3);
+    w = w.replace(/('s|'m|'re|'ve|'ll|'d)$/i, '');
+    return w.replace(/[^a-z\s]/g, '').trim();
+  }
+
+  const irregularMap = {
+    "went": "go", "gone": "go", "saw": "see", "seen": "see", "bought": "buy",
+    "hung": "hang", "spent": "spend", "took": "take", "taken": "take",
+    "sat": "sit", "lit": "light", "fell": "fall", "fallen": "fall",
+    "lost": "lose", "built": "build", "made": "make", "said": "say",
+    "wrote": "write", "written": "write", "knew": "know", "known": "know",
+    "lent": "lend", "ran": "run", "gave": "give", "given": "give",
+    "met": "meet", "taught": "teach", "won": "win", "forgot": "forget",
+    "children": "child", "people": "person", "men": "man", "women": "woman",
+    "teeth": "tooth", "feet": "foot", "mice": "mouse", "leaves": "leaf",
+    "knives": "knife", "shelves": "shelf", "wives": "wife", "lives": "live"
+  };
+
+  function buildInflectedCandidates(base) {
+    const c = normalizeWord(base);
+    if (!c || c.length <= 2) return [];
+    const set = new Set();
+    if (irregularMap[c]) set.add(irregularMap[c]);
+    const isConsonant = (ch) => /^[b-df-hj-np-tv-z]$/.test(ch);
+
+    if (c.endsWith('ies') && c.length > 4) set.add(c.slice(0, -3) + 'y');
+    if (c.endsWith('ves') && c.length > 4) {
+      set.add(c.slice(0, -3) + 'f');
+      set.add(c.slice(0, -3) + 'fe');
+    }
+    if (c.endsWith('es') && c.length > 3) set.add(c.slice(0, -2));
+    if (c.endsWith('s') && !c.endsWith('ss') && c.length > 3) set.add(c.slice(0, -1));
+
+    if (c.endsWith('ied') && c.length > 4) set.add(c.slice(0, -3) + 'y');
+    if (c.endsWith('ed') && c.length > 3) {
+      set.add(c.slice(0, -1));
+      set.add(c.slice(0, -2));
+      const stem = c.slice(0, -2);
+      if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2] && isConsonant(stem[stem.length - 1])) {
+        set.add(stem.slice(0, -1));
+      }
+    }
+
+    if (c.endsWith('ing') && c.length > 4) {
+      const stem = c.slice(0, -3);
+      set.add(stem);
+      set.add(stem + 'e');
+      if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2] && isConsonant(stem[stem.length - 1])) {
+        set.add(stem.slice(0, -1));
+      }
+    }
+
+    return Array.from(set);
+  }
+
+  function findExactInSources(cleanKey) {
+    if (!cleanKey) return "";
+    const lowerKey = cleanKey.toLowerCase();
+    for (const item of activeVocabList) {
+      const parts = String(item.en).split(/[()\/]/).map(s => normalizeWord(s)).filter(Boolean);
+      if (parts.includes(lowerKey)) return item.zh;
+    }
+    if (commonDict[lowerKey]) return commonDict[lowerKey];
+    return "";
+  }
+
+  function lookupWordChinese(word) {
+    const raw = stripContractionOrPossessive(word);
+    if (!raw) return "";
+
+    const exactMatch = findExactInSources(raw);
+    if (exactMatch) return exactMatch;
+
+    const inflectedList = buildInflectedCandidates(raw);
+    for (const cand of inflectedList) {
+      const match = findExactInSources(cand);
+      if (match) return match;
+    }
+    return "";
+  }
+
+  function createInteractiveSpan(displayText, speechWord, zhText) {
+    const span = document.createElement('span');
+    span.className = 'interactive-word';
+    span.textContent = displayText;
+    span.title = '滑鼠滑過查中譯，點擊發音';
+    span.addEventListener('mouseenter', (e) => showTooltip(e, zhText));
+    span.addEventListener('mouseleave', hideTooltip);
+    span.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakEnglish(speechWord);
+      showTouchTooltip(e, zhText);
+    });
+    return span;
+  }
+
+  function appendInteractiveSentenceFragment(parentEl, sentenceText) {
+    if (!sentenceText) return;
+
+    const phraseSet = new Set();
+    activeVocabList.forEach(v => {
+      String(v.en).split(/[()\/]/).forEach(part => {
+        const norm = normalizeWord(part);
+        if (norm.includes(' ')) phraseSet.add(norm);
+      });
+    });
+    const phrases = Array.from(phraseSet).sort((a, b) => b.length - a.length);
+
+    const placeholders = [];
+    let marked = sentenceText;
+
+    phrases.forEach((phrase) => {
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(^|[^a-zA-Z])(${escaped}(?:es|s)?)(?=[^a-zA-Z]|$)`, 'gi');
+      marked = marked.replace(re, (m, pre, match) => {
+        const zh = lookupWordChinese(phrase);
+        if (!zh) return m;
+        const idx = placeholders.length;
+        placeholders.push({ word: match, zh, display: match });
+        return `${pre}\x00P${idx}\x00`;
+      });
+    });
+
+    const tokens = marked.split(' ');
+    tokens.forEach((token, idx) => {
+      if (idx > 0) parentEl.appendChild(document.createTextNode(' '));
+
+      const phMatch = token.match(/^(.*?)\x00P(\d+)\x00(.*)$/);
+      if (phMatch) {
+        if (phMatch[1]) parentEl.appendChild(document.createTextNode(phMatch[1]));
+        const p = placeholders[Number(phMatch[2])];
+        if (p) parentEl.appendChild(createInteractiveSpan(p.display, p.word, p.zh));
+        if (phMatch[3]) parentEl.appendChild(document.createTextNode(phMatch[3]));
+        return;
+      }
+
+      if (token.includes('_______')) {
+        parentEl.appendChild(document.createTextNode(token));
+        return;
+      }
+
+      const cleanBase = stripContractionOrPossessive(token);
+      if (!cleanBase) {
+        parentEl.appendChild(document.createTextNode(token));
+        return;
+      }
+
+      const zh = lookupWordChinese(token) || `英文詞彙：${cleanBase}`;
+      parentEl.appendChild(createInteractiveSpan(token, cleanBase, zh));
+    });
+  }
+
+  /* ================= 共用單行解析 ================= */
+  function parseVocabLine(line) {
+    const trimmed = String(line).trim();
+    if (!trimmed) return null;
+    if (trimmed.includes('|')) {
+      const parts = trimmed.split('|');
+      const en = (parts[0] || '').trim();
+      const zh = (parts[1] || '').trim();
+      const customSentence = parts.slice(2).join('|').trim();
+      if (en && zh) return { en, zh, customSentence };
+      return null;
+    }
+    const zhIdx = trimmed.search(/[\u4e00-\u9fa5]/);
+    if (zhIdx > 0) {
+      const en = trimmed.slice(0, zhIdx).trim();
+      const zh = trimmed.slice(zhIdx).trim();
+      if (en && zh) return { en, zh, customSentence: '' };
+    }
+    return null;
+  }
+
+  function parseVocab(text) {
+    return String(text).split('\n').map(parseVocabLine).filter(Boolean);
+  }
+
+  /* ================= 日期與資料庫 ================= */
+  function getTodayInfo() {
+    const now = new Date();
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const w = days[now.getDay()];
+    const code = String(m).padStart(2, '0') + String(d).padStart(2, '0');
+    return { display: `${m}/${d} (${w})`, code };
+  }
+
+  function normalizeRangeCode(raw) {
+    return String(raw || '')
+      .trim()
+      .replace(/\s*[~～—–\-]+\s*/g, '～')
+      .replace(/\s+/g, ' ');
+  }
+
+  function formatCodeToLabel(code) {
+    return normalizeRangeCode(code);
+  }
+
+  function autoDetectRangeLabel(text, fallback) {
+    const list = parseVocab(text);
+    if (list.length === 0) return fallback || '';
+    const first = String(list[0].en).split('(')[0].trim();
+    const last = String(list[list.length - 1].en).split('(')[0].trim();
+    if (!first) return fallback || '';
+    return first === last ? first : `${first}～${last}`;
+  }
+
+  function smartPickWords(pool, count, lastSet) {
+    const fresh = pool.filter(item => !lastSet.has(item.en)).sort(() => Math.random() - 0.5);
+    const used = pool.filter(item => lastSet.has(item.en)).sort(() => Math.random() - 0.5);
+    return [...fresh, ...used].slice(0, count);
+  }
+
+  function syncTextToChecklist() {
+    const parsed = parseVocab(document.getElementById('vocab-textarea').value);
+    const area = document.getElementById('checklist-area');
+    area.innerHTML = '';
+
+    parsed.forEach((item) => {
+      const label = document.createElement('label');
+      label.className = 'check-item';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = true;
+      cb.dataset.en = item.en;
+      cb.dataset.zh = item.zh;
+      cb.dataset.sentence = item.customSentence || '';
+      cb.addEventListener('change', () => updateCheckedCount(cb));
+
+      const enSpan = document.createElement('span');
+      enSpan.style.color = '#00a8ff';
+      enSpan.style.fontWeight = 'bold';
+      enSpan.style.minWidth = '130px';
+      enSpan.textContent = item.en;
+
+      const zhSpan = document.createElement('span');
+      zhSpan.textContent = item.customSentence ? `${item.zh} 📝` : item.zh;
+      if (item.customSentence) zhSpan.title = `自訂例句：${item.customSentence}`;
+
+      label.appendChild(cb);
+      label.appendChild(enSpan);
+      label.appendChild(zhSpan);
+      area.appendChild(label);
+    });
+    updateCheckedCount();
+  }
+
+  function toggleAllChecks(state) {
+    document.querySelectorAll('#checklist-area input[type="checkbox"]').forEach(b => {
+      b.checked = state;
+      b.parentElement.classList.toggle('unchecked', !state);
+    });
+    updateCheckedCount();
+  }
+
+  function updateCheckedCount(checkbox) {
+    if (checkbox) {
+      checkbox.parentElement.classList.toggle('unchecked', !checkbox.checked);
+    }
+    const checked = document.querySelectorAll('#checklist-area input[type="checkbox"]:checked').length;
+    document.getElementById('checked-count').innerText = checked;
+  }
+
+  function saveDBToStorage() {
+    try {
+      localStorage.setItem('jim811_vocab_db', JSON.stringify(vocabDB));
+      return true;
+    } catch (e) {
+      alert('⚠️ 瀏覽器儲存空間已滿，建議先匯出 JSON 備份並清理舊題庫。');
+      return false;
+    }
+  }
+
+  function applyCheckedAndStart() {
+    const checkedBoxes = document.querySelectorAll('#checklist-area input[type="checkbox"]:checked');
+    const allBoxes = document.querySelectorAll('#checklist-area input[type="checkbox"]');
+    if (checkedBoxes.length === 0) {
+      alert('請至少勾選 1 個單字！');
+      return;
+    }
+
+    const uncheckedCount = allBoxes.length - checkedBoxes.length;
+    if (uncheckedCount > 0) {
+      if (!confirm(`有 ${uncheckedCount} 個未勾選的單字將從 [${editingDateCode}] 題庫中移除，確定要繼續嗎？`)) {
+        return;
+      }
+    }
+
+    const selectedList = Array.from(checkedBoxes).map(b => ({
+      en: b.dataset.en,
+      zh: b.dataset.zh,
+      customSentence: b.dataset.sentence || ''
+    }));
+
+    const topic = document.getElementById('topic-input').value.trim() || `${editingDateCode} 單字範圍`;
+    const normalizedText = selectedList.map(item =>
+      item.customSentence ? `${item.en} | ${item.zh} | ${item.customSentence}` : `${item.en} | ${item.zh}`
+    ).join('\n');
+
+    const prevEntry = vocabDB[editingDateCode];
+    vocabDB[editingDateCode] = { topic, text: normalizedText };
+    if (!saveDBToStorage()) {
+      if (prevEntry) vocabDB[editingDateCode] = prevEntry;
+      else delete vocabDB[editingDateCode];
+      return;
+    }
+
+    activeDateCode = editingDateCode;
+    activeVocabList = selectedList;
+    lastQuizWordSet.clear();
+    lastContextWordSet.clear();
+
+    refreshDateSelectors();
+    document.getElementById('current-topic').innerText = `單元：${topic}`;
+    document.getElementById('context-topic').innerText = `單元：${topic}`;
+
+    generateQuiz();
+    generateContextQuiz();
+    switchMode('quiz');
+  }
+
+  function loadDateForQuiz(code) {
+    if (!vocabDB[code]) return;
+    activeDateCode = code;
+    const entry = vocabDB[code];
+    activeVocabList = parseVocab(entry.text);
+    lastQuizWordSet.clear();
+    lastContextWordSet.clear();
+
+    document.getElementById('current-topic').innerText = `單元：${entry.topic}`;
+    document.getElementById('context-topic').innerText = `單元：${entry.topic}`;
+
+    const select = document.getElementById('quiz-date-select');
+    if (select) select.value = code;
+
+    generateQuiz();
+    generateContextQuiz();
+  }
+
+  function onSelectDateChange(code) {
+    loadDateForQuiz(code);
+  }
+
+  function refreshDateSelectors() {
+    const codes = Object.keys(vocabDB);
+    const select = document.getElementById('quiz-date-select');
+    select.innerHTML = '';
+
+    codes.forEach(code => {
+      const count = parseVocab(vocabDB[code].text).length;
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = `題庫：${formatCodeToLabel(code)} [${count}字]`;
+      select.appendChild(opt);
+    });
+
+    if (activeDateCode && vocabDB[activeDateCode]) {
+      select.value = activeDateCode;
+    }
+
+    const listContainer = document.getElementById('saved-dates-list');
+    listContainer.innerHTML = '';
+    codes.forEach(code => {
+      const count = parseVocab(vocabDB[code].text).length;
+      const div = document.createElement('div');
+      div.className = `date-card ${code === editingDateCode ? 'active' : ''}`;
+
+      const leftDiv = document.createElement('div');
+      const strongEl = document.createElement('strong');
+      strongEl.style.color = '#fbc531';
+      strongEl.style.fontSize = '1.1rem';
+      strongEl.textContent = formatCodeToLabel(code);
+
+      const subDiv = document.createElement('div');
+      subDiv.style.fontSize = '0.8rem';
+      subDiv.style.color = '#dcdde1';
+      subDiv.style.marginTop = '2px';
+      subDiv.textContent = vocabDB[code].topic;
+
+      leftDiv.appendChild(strongEl);
+      leftDiv.appendChild(subDiv);
+
+      const badge = document.createElement('span');
+      badge.style.background = '#1e272e';
+      badge.style.padding = '2px 8px';
+      badge.style.borderRadius = '12px';
+      badge.style.fontSize = '0.8rem';
+      badge.style.color = '#4cd137';
+      badge.textContent = `${count} 字`;
+
+      div.appendChild(leftDiv);
+      div.appendChild(badge);
+      div.addEventListener('click', () => selectDateToEdit(code));
+      listContainer.appendChild(div);
+    });
+  }
+
+  function selectDateToEdit(code) {
+    editingDateCode = code;
+    const entry = vocabDB[code];
+    document.getElementById('editing-date-label').innerText = code;
+    document.getElementById('topic-input').value = entry.topic;
+    document.getElementById('vocab-textarea').value = entry.text;
+    syncTextToChecklist();
+    runSelfCheck(false);
+    showOCRPreviewForDate(code);
+    refreshDateSelectors();
+  }
+
+  function createNewDateEntry() {
+    const input = prompt("請輸入單字起訖範圍（例如 school～music）：");
+    if (!input) return;
+    const code = normalizeRangeCode(input);
+    if (!code) {
+      alert("請輸入有效的單字起訖範圍，例如 school～music！");
+      return;
+    }
+    if (!vocabDB[code]) {
+      vocabDB[code] = { topic: `${code} 單字範圍`, text: "" };
+      saveDBToStorage();
+    }
+    selectDateToEdit(code);
+  }
+
+  function renameCurrentDateEntry() {
+    if (!editingDateCode || !vocabDB[editingDateCode]) return;
+    const input = prompt("請輸入新的單字起訖範圍（例如 school～music）：", editingDateCode);
+    if (!input) return;
+    const newCode = normalizeRangeCode(input);
+    if (!newCode || newCode === editingDateCode) return;
+    if (vocabDB[newCode]) {
+      alert(`「${newCode}」已經存在，請改用其他範圍名稱！`);
+      return;
+    }
+
+    const oldCode = editingDateCode;
+    const oldEntry = vocabDB[oldCode];
+    const updatedTopic = (oldEntry.topic === `${oldCode} 單字範圍` || oldEntry.topic === `${oldCode} 每日單字`)
+      ? `${newCode} 單字範圍`
+      : oldEntry.topic;
+
+    const rebuiltDB = {};
+    for (const [k, v] of Object.entries(vocabDB)) {
+      if (k === oldCode) {
+        rebuiltDB[newCode] = { topic: updatedTopic, text: v.text };
+      } else {
+        rebuiltDB[k] = v;
+      }
+    }
+    vocabDB = rebuiltDB;
+    saveDBToStorage();
+
+    if (activeDateCode === oldCode) {
+      activeDateCode = newCode;
+      document.getElementById('current-topic').innerText = `單元：${updatedTopic}`;
+      document.getElementById('context-topic').innerText = `單元：${updatedTopic}`;
+    }
+    selectDateToEdit(newCode);
+    refreshDateSelectors();
+  }
+
+  function deleteCurrentDateEntry() {
+    if (Object.keys(vocabDB).length <= 1) {
+      alert("至少需保留一組單字範圍題庫！");
+      return;
+    }
+    if (!confirm(`確定要刪除 [${editingDateCode}] 的單字題庫嗎？`)) return;
+
+    const wasActive = (activeDateCode === editingDateCode);
+    const deletedCode = editingDateCode;
+    delete vocabDB[deletedCode];
+    saveDBToStorage();
+
+    const nextCode = Object.keys(vocabDB)[0];
+    selectDateToEdit(nextCode);
+    if (wasActive) {
+      loadDateForQuiz(nextCode);
+    } else if (vocabDB[activeDateCode]) {
+      loadDateForQuiz(activeDateCode);
+    }
+  }
+
+  function exportDBJson() {
+    const dataStr = JSON.stringify(vocabDB, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Jim811_單字範圍題庫備份_${getTodayInfo().code}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importDBJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (typeof imported !== 'object' || imported === null || Array.isArray(imported)) {
+          throw new Error('格式錯誤');
+        }
+        const validated = {};
+        for (const [k, v] of Object.entries(imported)) {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          if (v && typeof v === 'object' && typeof v.topic === 'string' && typeof v.text === 'string') {
+            validated[k] = { topic: v.topic, text: v.text };
+          }
+        }
+        if (Object.keys(validated).length === 0) {
+          throw new Error('無有效題庫資料');
+        }
+        const merged = { ...vocabDB, ...validated };
+        const backup = vocabDB;
+        vocabDB = merged;
+        if (!saveDBToStorage()) {
+          vocabDB = backup;
+          throw new Error('儲存失敗');
+        }
+        refreshDateSelectors();
+        const firstCode = Object.keys(vocabDB)[0];
+        selectDateToEdit(firstCode);
+        loadDateForQuiz(firstCode);
+        alert(`✅ 成功還原 ${Object.keys(validated).length} 組單字範圍題庫！`);
+      } catch {
+        alert("❌ 檔案格式錯誤或無有效題庫，請選取正確的 JSON 備份檔！");
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  /* ================= 投影抽考出題 ================= */
+  function renderEmptyState(container, title, desc) {
+    container.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'empty-state-box';
+
+    const h3 = document.createElement('h3');
+    h3.textContent = title;
+
+    const p = document.createElement('p');
+    p.textContent = desc;
+
+    const btn = document.createElement('button');
+    btn.className = 'btn-primary';
+    btn.style.fontSize = '1.15rem';
+    btn.style.padding = '10px 22px';
+    btn.textContent = '📷 前往匯入與確認範圍';
+    btn.addEventListener('click', () => switchMode('manage'));
+
+    box.appendChild(h3);
+    box.appendChild(p);
+    box.appendChild(btn);
+    container.appendChild(box);
+  }
+
+  function getWordLetterLength(enText) {
+    const mainPart = String(enText || '').split('(')[0];
+    return mainPart.replace(/[^a-zA-Z]/g, '').length;
+  }
+
+  function generateQuiz() {
+    const board = document.getElementById('quiz-board');
+    showQuizAnsState = false;
+    board.classList.remove('show-ans');
+
+    if (activeVocabList.length === 0) {
+      board.style.display = 'flex';
+      renderEmptyState(board, '📭 目前此範圍尚無單字', '請先到「匯入與範圍確認」貼上單字或拍照辨識。');
+      resetTimer();
+      return;
+    }
+
+    board.style.display = 'grid';
+    board.innerHTML = `
+      <div class="quiz-col" id="col-zh"></div>
+      <div class="quiz-col" id="col-en"></div>
+    `;
+
+    const totalCount = Math.min(10, activeVocabList.length);
+    const zhCount = Math.ceil(totalCount / 2);
+    const enCount = totalCount - zhCount;
+
+    const zhPoolSorted = [...activeVocabList].sort((a, b) => {
+      const lenDiff = getWordLetterLength(b.en) - getWordLetterLength(a.en);
+      if (lenDiff !== 0) return lenDiff;
+      return Math.random() - 0.5;
+    });
+
+    const zhFresh = zhPoolSorted.filter(item => !lastQuizWordSet.has(item.en));
+    const zhUsed = zhPoolSorted.filter(item => lastQuizWordSet.has(item.en));
+    const zhQuestions = [...zhFresh, ...zhUsed].slice(0, zhCount);
+
+    const usedEnSet = new Set(zhQuestions.map(item => item.en));
+    const remainingPool = activeVocabList.filter(item => !usedEnSet.has(item.en));
+    const enQuestions = smartPickWords(remainingPool, enCount, lastQuizWordSet);
+
+    lastQuizWordSet = new Set([
+      ...zhQuestions.map(item => item.en),
+      ...enQuestions.map(item => item.en)
+    ]);
+
+    const colZh = document.getElementById('col-zh');
+    const colEn = document.getElementById('col-en');
+
+    zhQuestions.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'quiz-item';
+      row.title = '點擊單獨顯示／隱藏此題答案';
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'q-num';
+      numSpan.textContent = `${idx + 1}.`;
+
+      const zhSpan = document.createElement('span');
+      zhSpan.textContent = item.zh;
+
+      const ansSpan = document.createElement('span');
+      ansSpan.className = 'q-ans interactive-word';
+      ansSpan.textContent = item.en;
+      ansSpan.title = '點擊發音';
+      ansSpan.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakEnglish(item.en);
+      });
+
+      row.addEventListener('click', () => {
+        row.classList.toggle('item-revealed');
+        if (row.classList.contains('item-revealed')) speakEnglish(item.en);
+      });
+
+      row.appendChild(numSpan);
+      row.appendChild(zhSpan);
+      row.appendChild(ansSpan);
+      colZh.appendChild(row);
+    });
+
+    enQuestions.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'quiz-item';
+      row.title = '點擊單獨顯示／隱藏此題答案';
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'q-num';
+      numSpan.textContent = `${zhQuestions.length + idx + 1}.`;
+
+      const enSpan = document.createElement('span');
+      enSpan.className = 'interactive-word';
+      enSpan.textContent = item.en;
+      enSpan.title = '點擊發音與提示';
+      enSpan.addEventListener('mouseenter', (e) => showTooltip(e, item.zh));
+      enSpan.addEventListener('mouseleave', hideTooltip);
+      enSpan.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakEnglish(item.en);
+        showTouchTooltip(e, item.zh);
+      });
+
+      const ansSpan = document.createElement('span');
+      ansSpan.className = 'q-ans';
+      ansSpan.textContent = item.zh;
+
+      row.addEventListener('click', () => {
+        row.classList.toggle('item-revealed');
+        speakEnglish(item.en);
+      });
+
+      row.appendChild(numSpan);
+      row.appendChild(enSpan);
+      row.appendChild(ansSpan);
+      colEn.appendChild(row);
+    });
+
+    resetTimer();
+    startTimer();
+  }
+
+  /* ================= 文意測驗出題與選擇題干擾項優化 ================= */
+  function isSynonymPair(wordA, wordB) {
+    const a = normalizeWord(wordA);
+    const b = normalizeWord(wordB);
+    return synonymGroups.some(group => group.includes(a) && group.includes(b));
+  }
+
+  function guessPartOfSpeech(item) {
+    const zh = String(item.zh || '').trim();
+    const en = normalizeWord(item.en.split('(')[0]);
+    if (en.includes(' ')) return 'phrase';
+    const verbHints = ['build', 'clean', 'fix', 'wash', 'make', 'take', 'play', 'watch', 'read', 'write', 'open', 'close'];
+    if (verbHints.includes(en)) return 'verb';
+    if (/^(建造|清理|修理|洗|看|寫|讀|玩|買|賣|吃|喝|走|跑|睡|坐|站)/.test(zh)) return 'verb';
+    return 'noun';
+  }
+
+  function pickSmartDistractors(targetItem, count) {
+    const targetClean = normalizeWord(targetItem.en.split('(')[0]);
+    const targetPOS = guessPartOfSpeech(targetItem);
+    const targetLen = targetClean.length;
+
+    const candidates = activeVocabList.filter(v => {
+      const candClean = normalizeWord(v.en.split('(')[0]);
+      if (!candClean || candClean === targetClean) return false;
+      if (isSynonymPair(candClean, targetClean)) return false;
+      return true;
+    });
+
+    const scored = candidates.map(v => {
+      const samePOS = guessPartOfSpeech(v) === targetPOS ? 0 : 10;
+      const lenDiff = Math.abs(normalizeWord(v.en.split('(')[0]).length - targetLen);
+      return {
+        word: v.en.split('(')[0].trim(),
+        score: samePOS + lenDiff + Math.random() * 2.5
+      };
+    }).sort((a, b) => a.score - b.score);
+
+    const unique = [];
+    const seen = new Set([targetClean]);
+    for (const item of scored) {
+      const norm = normalizeWord(item.word);
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        unique.push(item.word);
+      }
+      if (unique.length >= count) break;
+    }
+    return unique;
+  }
+
+  function pickSentenceForItem(item) {
+    const key = normalizeWord(item.en.split('(')[0]);
+    const bankList = sentenceBank[key];
+    if (bankList && bankList.length > 0) {
+      const prevIdx = lastSentenceIndexMap[key];
+      let nextIdx = Math.floor(Math.random() * bankList.length);
+      if (bankList.length > 1 && nextIdx === prevIdx) {
+        nextIdx = (nextIdx + 1) % bankList.length;
+      }
+      lastSentenceIndexMap[key] = nextIdx;
+      return bankList[nextIdx];
+    }
+
+    const pos = guessPartOfSpeech(item);
+    const pool = fallbackContextTemplates[pos] || fallbackContextTemplates.noun;
+    const prevTpl = lastSentenceIndexMap[key];
+    let nextTpl = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && nextTpl === prevTpl) {
+      nextTpl = (nextTpl + 1) % pool.length;
+    }
+    lastSentenceIndexMap[key] = nextTpl;
+    return pool[nextTpl];
+  }
+
+  function generateContextQuiz() {
+    /* 獨立重設文意測驗的解答狀態，不影響投影抽考分頁的作答進度 */
+    showContextAnsState = false;
+
+    if (activeVocabList.length === 0) {
+      currentContextItems = [];
+      renderContextQuiz();
+      return;
+    }
+
+    const pickCount = Math.min(5, activeVocabList.length);
+    const picked = smartPickWords(activeVocabList, pickCount, lastContextWordSet);
+    lastContextWordSet = new Set(picked.map(item => item.en));
+
+    currentContextItems = picked.map(item => {
+      const cleanWord = String(item.en).split('(')[0].trim();
+      const distractors = pickSmartDistractors(item, 3);
+      const choiceOptions = [cleanWord, ...distractors].sort(() => Math.random() - 0.5);
+      const sentenceTemplate = (item.customSentence && item.customSentence.includes('_______'))
+        ? item.customSentence
+        : pickSentenceForItem(item);
+
+      return {
+        ...item,
+        cleanWord,
+        sentenceTemplate,
+        choiceOptions,
+        revealed: false,
+        answeredCorrect: false
+      };
+    });
+
+    renderContextQuiz();
+  }
+
+  function setContextType(type) {
+    contextType = type;
+    document.getElementById('btn-ctx-fill').classList.toggle('nav-active', type === 'fill');
+    document.getElementById('btn-ctx-choice').classList.toggle('nav-active', type === 'choice');
+    const hintBtn = document.getElementById('btn-ctx-hint');
+    if (hintBtn) hintBtn.style.display = type === 'fill' ? 'inline-block' : 'none';
+    renderContextQuiz();
+  }
+
+  function toggleEdgeLetters() {
+    showEdgeLetters = !showEdgeLetters;
+    const btn = document.getElementById('btn-ctx-hint');
+    if (btn) {
+      btn.textContent = showEdgeLetters ? '🔠 首尾提示：開' : '🔠 首尾提示：關';
+      btn.classList.toggle('nav-active', showEdgeLetters);
+    }
+    renderContextQuiz();
+  }
+
+  function changeContextFontSize(delta) {
+    const root = document.documentElement;
+    let currentSize = parseFloat(getComputedStyle(root).getPropertyValue('--ctx-font-size'));
+    if (isNaN(currentSize)) currentSize = 2;
+    const newSize = Math.min(4, Math.max(1, currentSize + delta));
+    root.style.setProperty('--ctx-font-size', newSize + 'rem');
+    localStorage.setItem('jim811_ctx_fontsize', newSize);
+  }
+
+  function handleChoiceClick(itemObj, el, chosenWord, correctWord, blankEl) {
+    speakEnglish(chosenWord);
+    if (chosenWord === correctWord) {
+      itemObj.answeredCorrect = true;
+      itemObj.revealed = true;
+      el.classList.add('user-correct');
+      if (!el.textContent.includes('✅')) el.textContent = '✅ ' + el.textContent;
+      if (blankEl) {
+        blankEl.innerHTML = '';
+        blankEl.style.color = 'var(--accent-green)';
+        blankEl.appendChild(createInteractiveSpan(correctWord, correctWord, itemObj.zh));
+      }
+    } else if (!showContextAnsState && !itemObj.revealed && !itemObj.answeredCorrect) {
+      /* 對答案模式下已公布正解，點選錯誤選項僅朗讀發音、不閃紅框干擾視覺 */
+      el.classList.add('user-wrong');
+      setTimeout(() => el.classList.remove('user-wrong'), 600);
+    }
+  }
+
+  function buildBlankHint(cleanWord) {
+    const parts = String(cleanWord).trim().split(/\s+/).filter(Boolean);
+    if (parts.length > 1) {
+      return parts.map(p => p.charAt(0) + '_______').join(' ');
+    }
+    const w = parts[0] || '';
+    if (w.length <= 2) return '_______';
+    return `${w.charAt(0)}_______${w.charAt(w.length - 1)}`;
+  }
+
+  function renderContextQuiz() {
+    const container = document.getElementById('context-list');
+    container.innerHTML = '';
+
+    if (currentContextItems.length === 0) {
+      renderEmptyState(container, '📭 目前此範圍尚無單字可出題', '請先到「匯入與範圍確認」新增並勾選單字。');
+      return;
+    }
+
+    currentContextItems.forEach((item, idx) => {
+      const cleanWord = item.cleanWord || String(item.en).split('(')[0].trim();
+      const parts = item.sentenceTemplate.split('_______');
+
+      const card = document.createElement('div');
+      card.className = 'context-item';
+
+      const sentenceRow = document.createElement('div');
+      sentenceRow.className = 'context-sentence';
+      sentenceRow.title = '點擊朗讀整句';
+      const fullSentenceForSpeech = String(item.sentenceTemplate).replace('_______', cleanWord);
+      sentenceRow.addEventListener('click', () => speakEnglish(fullSentenceForSpeech));
+
+      const numSpan = document.createElement('span');
+      numSpan.style.color = 'var(--accent-yellow)';
+      numSpan.style.marginRight = '8px';
+      numSpan.style.fontWeight = 'bold';
+      numSpan.textContent = `${idx + 11}.`;
+
+      const wrapDiv = document.createElement('div');
+      wrapDiv.className = 'q-text-wrap';
+
+      const isItemShown = showContextAnsState || item.revealed || item.answeredCorrect;
+
+      if (contextType === 'fill') {
+        appendInteractiveSentenceFragment(wrapDiv, parts[0] || '');
+
+        const blankSpan = document.createElement('span');
+        blankSpan.className = 'blank-line';
+        blankSpan.title = '點擊單獨顯示／隱藏此題答案';
+
+        const updateFillBlank = () => {
+          const shown = showContextAnsState || item.revealed || item.answeredCorrect;
+          blankSpan.innerHTML = '';
+          if (shown) {
+            blankSpan.appendChild(createInteractiveSpan(cleanWord, cleanWord, item.zh));
+          } else {
+            blankSpan.textContent = showEdgeLetters ? buildBlankHint(cleanWord) : '_______';
+          }
+        };
+        updateFillBlank();
+
+        blankSpan.addEventListener('click', (e) => {
+          e.stopPropagation();
+          item.revealed = !(showContextAnsState || item.revealed || item.answeredCorrect);
+          if (!item.revealed) item.answeredCorrect = false;
+          updateFillBlank();
+          if (item.revealed) speakEnglish(cleanWord);
+        });
+
+        wrapDiv.appendChild(blankSpan);
+        appendInteractiveSentenceFragment(wrapDiv, parts[1] || '');
+
+      } else if (contextType === 'choice') {
+        const lineDiv = document.createElement('div');
+        appendInteractiveSentenceFragment(lineDiv, parts[0] || '');
+
+        const blankSpan = document.createElement('span');
+        blankSpan.className = 'blank-line';
+        blankSpan.title = '點擊單獨顯示／隱藏此題答案';
+
+        const updateChoiceBlank = () => {
+          const shown = showContextAnsState || item.revealed || item.answeredCorrect;
+          blankSpan.innerHTML = '';
+          if (shown) {
+            blankSpan.style.color = 'var(--accent-green)';
+            blankSpan.appendChild(createInteractiveSpan(cleanWord, cleanWord, item.zh));
+          } else {
+            blankSpan.innerHTML = '&nbsp;&nbsp;&nbsp;&nbsp;';
+          }
+        };
+        updateChoiceBlank();
+
+        blankSpan.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nextShown = !(showContextAnsState || item.revealed || item.answeredCorrect);
+          item.revealed = nextShown;
+          if (!nextShown) {
+            item.answeredCorrect = false;
+            if (showContextAnsState) showContextAnsState = false;
+          }
+          renderContextQuiz();
+          if (nextShown) speakEnglish(cleanWord);
+        });
+
+        lineDiv.appendChild(blankSpan);
+        appendInteractiveSentenceFragment(lineDiv, parts[1] || '');
+        wrapDiv.appendChild(lineDiv);
+
+        const options = item.choiceOptions || [cleanWord];
+        const labels = ['(A)', '(B)', '(C)', '(D)'];
+
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'choice-options';
+
+        options.forEach((opt, i) => {
+          const isCorrect = (opt === cleanWord);
+          const optSpan = document.createElement('span');
+          optSpan.className = 'choice-item';
+          if (isItemShown && isCorrect) optSpan.classList.add('correct');
+          if (item.answeredCorrect && isCorrect) optSpan.classList.add('user-correct');
+          optSpan.textContent = `${labels[i]} ${(isItemShown && isCorrect) ? '✅ ' : ''}${opt}`;
+
+          optSpan.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleChoiceClick(item, optSpan, opt, cleanWord, blankSpan);
+          });
+
+          optionsDiv.appendChild(optSpan);
+        });
+
+        wrapDiv.appendChild(optionsDiv);
+      }
+
+      sentenceRow.appendChild(numSpan);
+      sentenceRow.appendChild(wrapDiv);
+      card.appendChild(sentenceRow);
+      container.appendChild(card);
+    });
+  }
+
+  function rerollCurrentMode() {
+    if (currentMode === 'context') {
+      generateContextQuiz();
+    } else {
+      switchMode('quiz');
+      generateQuiz();
+    }
+  }
+
+  function toggleAnswers() {
+    if (currentMode === 'context') {
+      showContextAnsState = !showContextAnsState;
+      if (!showContextAnsState) {
+        currentContextItems.forEach(item => {
+          item.revealed = false;
+          item.answeredCorrect = false;
+        });
+      }
+      renderContextQuiz();
+    } else {
+      showQuizAnsState = !showQuizAnsState;
+      const board = document.getElementById('quiz-board');
+      board.classList.toggle('show-ans', showQuizAnsState);
+      if (!showQuizAnsState) {
+        board.querySelectorAll('.quiz-item.item-revealed').forEach(el => el.classList.remove('item-revealed'));
+      }
+    }
+  }
+
+  function switchMode(mode) {
+    currentMode = mode;
+    hideTooltip();
+    document.getElementById('mode-quiz').style.display = mode === 'quiz' ? 'flex' : 'none';
+    document.getElementById('mode-context').style.display = mode === 'context' ? 'flex' : 'none';
+    document.getElementById('mode-manage').style.display = mode === 'manage' ? 'flex' : 'none';
+
+    document.getElementById('btn-tab-quiz').classList.toggle('nav-active', mode === 'quiz');
+    document.getElementById('btn-tab-context').classList.toggle('nav-active', mode === 'context');
+    document.getElementById('btn-tab-manage').classList.toggle('nav-active', mode === 'manage');
+
+    if (mode === 'context' && currentContextItems.length === 0) {
+      generateContextQuiz();
+    }
+    if (mode === 'manage') {
+      const anyCode = activeDateCode || Object.keys(vocabDB)[0];
+      if (anyCode) selectDateToEdit(anyCode);
+    }
+  }
+
+  /* ================= 鍵盤快捷鍵 ================= */
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (currentMode === 'manage') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      toggleAnswers();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      rerollCurrentMode();
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (e.key === 'Escape' && isPseudoFullscreen) {
+      exitFullscreenMode();
+    }
+  });
+
+  /* ================= OCR ================= */
+  let pendingOCRMap = {};
+  let activeOCRPreviewCode = "";
+
+  function cleanSingleOCRLine(line) {
+    return String(line)
+      .replace(/^\s*\d+[\.\)、]\s*/, '')
+      .replace(/\b(n|v|vt|vi|adj|adv|prep|conj|pron|int)\.\s*/gi, ' ')
+      .replace(/[｜]/g, '|')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function autoFormatOCRText(raw) {
+    const rawLines = String(raw).split('\n').map(cleanSingleOCRLine).filter(Boolean);
+    const output = [];
+    const seenEn = new Set();
+
+    const addPair = (enRaw, zhRaw) => {
+      const en = enRaw.replace(/^[^a-zA-Z]+|[^a-zA-Z\)\-]+$/g, '').trim();
+      const zh = zhRaw.replace(/^[^\u4e00-\u9fa5（(]+/, '').trim();
+      if (en.length >= 2 && /[\u4e00-\u9fa5]/.test(zh)) {
+        const key = en.toLowerCase();
+        if (!seenEn.has(key)) {
+          seenEn.add(key);
+          output.push(`${en} | ${zh}`);
+        }
+      }
+    };
+
+    const inlineRegex = /^([a-zA-Z][a-zA-Z\s\(\)\-\/'’]+?)\s+([\u4e00-\u9fa5（(][\u4e00-\u9fa5；、，（）()\/~\s]+)$/;
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const line = rawLines[i];
+
+      const inlineMatch = line.match(inlineRegex);
+      if (inlineMatch) {
+        addPair(inlineMatch[1], inlineMatch[2]);
+        continue;
+      }
+
+      const isPureEn = /^[a-zA-Z][a-zA-Z\s\(\)\-\/'’]+$/.test(line) && !/[\u4e00-\u9fa5]/.test(line);
+      if (isPureEn && i + 1 < rawLines.length) {
+        const nextLine = rawLines[i + 1];
+        const isPureZh = /^[\u4e00-\u9fa5（(][\u4e00-\u9fa5；、，（）()\/~\s]+$/.test(nextLine);
+        if (isPureZh) {
+          addPair(line, nextLine);
+          i++;
+        }
+      }
+    }
+
+    return output.length > 0 ? output.join('\n') : rawLines.join('\n');
+  }
+
+  async function handleBatchImageUpload(event) {
+    const files = Array.from(event.target.files);
+    if (files.length === 0) return;
+
+    const status = document.getElementById('ocr-status');
+
+    if (typeof Tesseract === 'undefined' || window.__tesseractLoadFailed) {
+      status.innerText = '❌ OCR 引擎未載入（目前離線或 CDN 無法連線），請檢查網路後重試，或直接貼上文字匯入。';
+      event.target.value = '';
+      return;
+    }
+
+    pendingOCRMap = {};
+    let lastProcessedCode = "";
+    let currentFileIndex = 0;
+    let currentFileName = "";
+
+    try {
+      const worker = await Tesseract.createWorker(['eng', 'chi_tra'], 1, {
+        logger: (m) => {
+          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+            const pct = Math.round(m.progress * 100);
+            status.innerText = `⏳ (${currentFileIndex}/${files.length}) 辨識 [${currentFileName}] 中... ${pct}%`;
+          }
+        }
+      });
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        currentFileIndex = i + 1;
+        currentFileName = file.name;
+
+        const nameNoExt = file.name.replace(/\.[^.]+$/, '').trim();
+        let rangeCode = null;
+        if (/[a-zA-Z]+\s*[~～—–\-]+\s*[a-zA-Z]+/.test(nameNoExt)) {
+          rangeCode = normalizeRangeCode(nameNoExt);
+        }
+
+        status.innerText = `⏳ (${currentFileIndex}/${files.length}) 辨識 [${file.name}] 中...`;
+
+        const ret = await worker.recognize(file);
+        const formatted = autoFormatOCRText(ret.data.text);
+        if (!rangeCode) {
+          rangeCode = autoDetectRangeLabel(formatted, editingDateCode || '未命名範圍');
+        }
+
+        if (!pendingOCRMap[rangeCode]) {
+          pendingOCRMap[rangeCode] = { text: formatted, fileNames: [file.name] };
+        } else {
+          pendingOCRMap[rangeCode].text += '\n' + formatted;
+          pendingOCRMap[rangeCode].fileNames.push(file.name);
+        }
+        lastProcessedCode = rangeCode;
+      }
+
+      await worker.terminate();
+
+      if (lastProcessedCode) {
+        if (!vocabDB[lastProcessedCode]) {
+          vocabDB[lastProcessedCode] = {
+            topic: `${lastProcessedCode} 單字範圍`,
+            text: ""
+          };
+          saveDBToStorage();
+          refreshDateSelectors();
+        }
+        selectDateToEdit(lastProcessedCode);
+        showOCRPreviewForDate(lastProcessedCode);
+      }
+
+      status.innerText = `✅ 辨識完成！請在上方黃框選擇「覆蓋」或「附加」到編輯區，避免誤洗舊資料。`;
+    } catch (err) {
+      status.innerText = '❌ 批次辨識發生錯誤，請確認網路連線後重試。';
+      console.error(err);
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  function showOCRPreviewForDate(code) {
+    const box = document.getElementById('ocr-preview-actions');
+    const info = document.getElementById('ocr-preview-info');
+    const data = pendingOCRMap[code];
+    if (!data) {
+      box.style.display = 'none';
+      activeOCRPreviewCode = "";
+      return;
+    }
+    activeOCRPreviewCode = code;
+    const parsedCount = parseVocab(data.text).length;
+    info.textContent = `📷 [${code}] 辨識到 ${parsedCount} 個單字（來源：${data.fileNames.join(', ')}）`;
+    box.style.display = 'block';
+  }
+
+  function applyOCRBuffer(mode) {
+    if (!activeOCRPreviewCode || !pendingOCRMap[activeOCRPreviewCode]) return;
+    const textarea = document.getElementById('vocab-textarea');
+    const incoming = pendingOCRMap[activeOCRPreviewCode].text.trim();
+
+    if (mode === 'append' && textarea.value.trim()) {
+      textarea.value = textarea.value.trim() + '\n' + incoming;
+    } else {
+      textarea.value = incoming;
+    }
+
+    delete pendingOCRMap[activeOCRPreviewCode];
+    document.getElementById('ocr-preview-actions').style.display = 'none';
+    activeOCRPreviewCode = "";
+    onEditorInput();
+  }
+
+  function dismissOCRBuffer() {
+    if (activeOCRPreviewCode) delete pendingOCRMap[activeOCRPreviewCode];
+    document.getElementById('ocr-preview-actions').style.display = 'none';
+    activeOCRPreviewCode = "";
+  }
+
+  function cleanEditorFormatting() {
+    const textarea = document.getElementById('vocab-textarea');
+    const lines = textarea.value.split('\n');
+    const cleaned = lines.map(line => {
+      const trimmed = line.replace(/[｜]/g, '|').trim();
+      if (!trimmed) return '';
+      if (trimmed.includes('|')) {
+        return trimmed.split('|').map(p => p.trim()).join(' | ');
+      }
+      const zhIdx = trimmed.search(/[\u4e00-\u9fa5]/);
+      if (zhIdx > 0) {
+        return `${trimmed.slice(0, zhIdx).trim()} | ${trimmed.slice(zhIdx).trim()}`;
+      }
+      return trimmed;
+    }).filter(Boolean);
+
+    textarea.value = cleaned.join('\n');
+    onEditorInput();
+  }
+
+  /* ================= 自我檢查（debounce + 安全輸出） ================= */
+  let selfCheckTimer = null;
+
+  function onEditorInput() {
+    syncTextToChecklist();
+    clearTimeout(selfCheckTimer);
+    selfCheckTimer = setTimeout(() => runSelfCheck(false), 200);
+  }
+
+  function runSelfCheck(showDetailedReport = false) {
+    const banner = document.getElementById('self-check-banner');
+    if (!banner) return;
+
+    const rawLines = document.getElementById('vocab-textarea').value.split('\n');
+    const issues = [];
+    const seenMap = new Map();
+    let validCount = 0;
+    const missingSentenceWords = [];
+
+    rawLines.forEach((rawLine, idx) => {
+      const lineNum = idx + 1;
+      const line = rawLine.trim();
+      if (!line) return;
+
+      let en = '';
+      let zh = '';
+      let customSentence = '';
+
+      if (line.includes('|')) {
+        const parts = line.split('|');
+        en = (parts[0] || '').trim();
+        zh = (parts[1] || '').trim();
+        customSentence = parts.slice(2).join('|').trim();
+      } else {
+        const zhIdx = line.search(/[\u4e00-\u9fa5]/);
+        if (zhIdx > 0) {
+          en = line.slice(0, zhIdx).trim();
+          zh = line.slice(zhIdx).trim();
+        } else {
+          issues.push(`第 ${lineNum} 行：無法辨識中英配對「${line}」`);
+          return;
+        }
+      }
+
+      if (!en || !/[a-zA-Z]/.test(en)) {
+        issues.push(`第 ${lineNum} 行：缺少有效英文單字`);
+        return;
+      }
+      if (!zh || !/[\u4e00-\u9fa5]/.test(zh)) {
+        issues.push(`第 ${lineNum} 行（${en}）：缺少中文釋義`);
+        return;
+      }
+      if (/[^\x00-\x7F]/.test(en)) {
+        issues.push(`第 ${lineNum} 行（${en}）：英文欄含有全形或中文異常字元`);
+      }
+
+      const normEn = normalizeWord(en.split('(')[0]);
+      if (seenMap.has(normEn)) {
+        issues.push(`第 ${lineNum} 行（${en}）：與第 ${seenMap.get(normEn)} 行單字重複`);
+      } else {
+        seenMap.set(normEn, lineNum);
+      }
+
+      if (customSentence && !customSentence.includes('_______')) {
+        issues.push(`第 ${lineNum} 行（${en}）：自訂例句漏寫底線空格 _______`);
+      }
+
+      if (!customSentence && (!sentenceBank[normEn] || sentenceBank[normEn].length === 0)) {
+        missingSentenceWords.push(en);
+      }
+
+      validCount++;
+    });
+
+    banner.innerHTML = '';
+
+    if (issues.length === 0) {
+      banner.style.borderColor = 'var(--accent-green)';
+      banner.style.color = 'var(--accent-green)';
+      const okLine = document.createElement('div');
+      okLine.textContent = `✅ 自我檢查通過：共 ${validCount} 個有效單字，格式與例句皆正常。`;
+      banner.appendChild(okLine);
+
+      if (showDetailedReport && missingSentenceWords.length > 0) {
+        const noteLine = document.createElement('div');
+        noteLine.style.color = '#dcdde1';
+        noteLine.style.marginTop = '4px';
+        noteLine.textContent = `ℹ️ 提醒：其中 ${missingSentenceWords.length} 字無專屬例句（將自動套用全英文生活情境句）：${missingSentenceWords.join(', ')}`;
+        banner.appendChild(noteLine);
+      }
+    } else {
+      banner.style.borderColor = 'var(--accent-red)';
+      banner.style.color = '#ff7675';
+      const title = document.createElement('strong');
+      title.textContent = `⚠️ 自我檢查發現 ${issues.length} 項異常（有效 ${validCount} 字）：`;
+      banner.appendChild(title);
+      banner.appendChild(document.createElement('br'));
+
+      issues.forEach((item, i) => {
+        if (i > 0) banner.appendChild(document.createElement('br'));
+        const span = document.createElement('span');
+        span.textContent = `• ${item}`;
+        banner.appendChild(span);
+      });
+    }
+  }
+
+  /* ================= 啟動 ================= */
+  function bootstrap() {
+    const today = getTodayInfo();
+    document.getElementById('today-date').innerText = today.display;
+
+    if (window.__tesseractLoadFailed) {
+      const st = document.getElementById('ocr-status');
+      if (st) st.innerText = '⚠️ OCR 離線／CDN 無法載入（不影響手動貼上與抽考功能）。';
+    }
+
+    const savedDB = localStorage.getItem('jim811_vocab_db');
+    if (savedDB) {
+      try { vocabDB = JSON.parse(savedDB) || {}; } catch { vocabDB = {}; }
+    }
+
+    /* 將舊版四碼日期（如 1206～1209）自動轉換為「首字～末字」起訖範圍 */
+    if (Object.keys(vocabDB).length > 0) {
+      const migratedDB = {};
+      let migrated = false;
+      for (const [k, v] of Object.entries(vocabDB)) {
+        if (/^\d{4}$/.test(k) && v && typeof v.text === 'string') {
+          const detectedRange = autoDetectRangeLabel(v.text, k);
+          const finalKey = (detectedRange && detectedRange !== k && !migratedDB[detectedRange])
+            ? detectedRange
+            : k;
+          const isGenericDateTopic = /^\d{2}\/\d{2}\s*(每日單字|單字)$/.test((v.topic || '').trim());
+          const newTopic = (finalKey !== k && isGenericDateTopic)
+            ? `${finalKey} 單字範圍`
+            : v.topic;
+          migratedDB[finalKey] = { topic: newTopic, text: v.text };
+          if (finalKey !== k) migrated = true;
+        } else {
+          migratedDB[k] = v;
+        }
+      }
+      if (migrated) {
+        vocabDB = migratedDB;
+        saveDBToStorage();
+      }
+    }
+
+    if (Object.keys(vocabDB).length === 0) {
+      const defaultRangeCode = autoDetectRangeLabel(defaultVocabText, 'apartment～wash');
+      vocabDB[defaultRangeCode] = {
+        topic: '15. Houses & apartments 房屋',
+        text: defaultVocabText
+      };
+      saveDBToStorage();
+    }
+
+    const targetCode = Object.keys(vocabDB)[0];
+    activeDateCode = targetCode;
+    editingDateCode = targetCode;
+
+    const savedFontSize = localStorage.getItem('jim811_ctx_fontsize');
+    if (savedFontSize && !isNaN(parseFloat(savedFontSize))) {
+      document.documentElement.style.setProperty('--ctx-font-size', parseFloat(savedFontSize) + 'rem');
+    }
+
+    refreshDateSelectors();
+    loadDateForQuiz(targetCode);
+    setContextType('fill');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
+  }
+</script>
+</body>
+</html>
