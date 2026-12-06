@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jim 理化｜熱平衡互動工具（H = m S ΔT）｜30 題演練</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --panel:#ffffff; --panel-sub:#f8fafc;
+    --ink:#0f172a; --muted:#475569; --line:#cbd5e1;
+    --brand:#0284c7; --brand-light:#0369a1;
+    --a:#4f46e5; --b:#0891b2; --hot:#dc2626; --cold:#2563eb;
+    --warm:#d97706; --good:#059669;
+  }
+  *{box-sizing:border-box}
+  html{font-size:18px}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+  }
+  .app{max-width:1380px; margin:0 auto; padding:16px 20px}
+
+  header{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:12px; padding-bottom:14px; margin-bottom:16px; border-bottom:2px solid var(--line);
+  }
+  .title-group{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .brand-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background:linear-gradient(135deg, #0284c7, #4f46e5); color:#fff;
+    font-weight:800; font-size:1.05rem; padding:6px 14px; border-radius:10px;
+    letter-spacing:0.04em; box-shadow:0 2px 8px rgba(2,132,199,0.22);
+  }
+  header h1{font-size:1.55rem; margin:0; font-weight:800; color:var(--ink); letter-spacing:0.02em;}
+  header h1 .subtitle{font-size:0.9rem; color:var(--muted); font-weight:700; margin-left:6px;}
+  .formula-pill{
+    margin:0; color:#1e293b; background:#ffffff; border:1px solid var(--line);
+    padding:6px 14px; border-radius:999px; font-size:0.95rem; font-weight:600;
+    box-shadow:0 1px 3px rgba(15,23,42,0.05);
+  }
+  .formula-pill span{color:var(--brand); margin:0 6px}
+
+  .nav-tabs{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center;}
+  .fullscreen-btn{
+    width:auto; margin:0 0 0 auto; padding:9px 14px; border-radius:10px;
+    border:1px solid #cbd5e1; background:#ffffff; color:#334155;
+    font-size:0.92rem; font-weight:700; cursor:pointer;
+  }
+  .fullscreen-btn:hover{border-color:var(--brand); color:var(--brand); background:#f0f9ff;}
+  .share-btn{
+    width:auto; padding:4px 10px; margin:0; font-size:0.8rem;
+    background:#f1f5f9; border-color:#94a3b8; color:#334155;
+  }
+  .share-btn:hover{background:#e2e8f0;}
+  .nav-tab{
+    flex:1; max-width:290px; padding:10px 16px; border-radius:10px;
+    border:1px solid #cbd5e1; background:#ffffff; color:#334155;
+    font-size:1rem; font-weight:700; cursor:pointer; margin-top:0; transition:all .15s;
+  }
+  .nav-tab:hover{border-color:var(--brand); color:var(--brand)}
+  .nav-tab.active{
+    background:linear-gradient(135deg, #0284c7, #4f46e5);
+    border-color:#0284c7; color:#ffffff;
+    box-shadow:0 3px 10px rgba(2,132,199,0.24);
+  }
+
+  .view-section.hidden{display:none}
+
+  main{
+    display:grid;
+    grid-template-columns:minmax(310px,1.08fr) minmax(380px,1.42fr) minmax(310px,1.15fr);
+    gap:16px; align-items:start;
+  }
+  @media (max-width:1080px){ main{grid-template-columns:1fr} }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; box-shadow:0 2px 10px rgba(15,23,42,0.06);
+  }
+  .panel h2{
+    font-size:1.12rem; font-weight:800; margin:0 0 12px; color:var(--brand-light);
+    display:flex; align-items:center; gap:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0;
+  }
+  .panel h2:not(:first-child){margin-top:20px}
+
+  /* 教學快速預設範例列 */
+  .preset-bar{
+    display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;
+  }
+  .preset-btn{
+    margin-top:0; padding:7px 8px; font-size:0.82rem; font-weight:700;
+    background:#f8fafc; border:1px solid #cbd5e1; color:#334155; border-radius:8px;
+  }
+  .preset-btn:hover{border-color:var(--brand); background:#f0f9ff; color:#0369a1}
+
+  .obj{
+    background:var(--panel-sub); border:1px solid #e2e8f0; border-radius:12px;
+    padding:12px 14px; margin-bottom:12px;
+  }
+  .obj-a{border-left:5px solid var(--a)}
+  .obj-b{border-left:5px solid var(--b)}
+  .obj-title{
+    font-weight:800; font-size:1.05rem; margin-bottom:10px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink);
+  }
+  .obj-title-left{display:flex; align-items:center; gap:8px;}
+  .dot{width:12px; height:12px; border-radius:50%}
+  .obj-a .dot{background:var(--a)}
+  .obj-b .dot{background:var(--b)}
+
+  .mat-select{
+    font-size:0.8rem; font-weight:700; padding:3px 6px; border-radius:6px;
+    border:1px solid #cbd5e1; background:#ffffff; color:#334155; cursor:pointer;
+  }
+  .mat-select:focus{outline:none; border-color:var(--brand)}
+
+  label.row{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    font-size:0.95rem; margin-bottom:8px; color:#334155; font-weight:600; white-space:nowrap;
+  }
+  label.row:last-child{margin-bottom:0}
+  label.row input[type=number]{
+    width:105px; flex-shrink:0; padding:6px 10px; border:1px solid #94a3b8;
+    border-radius:8px; background:#ffffff; color:#0f172a; font-size:1.05rem;
+    font-weight:700; text-align:right; font-variant-numeric:tabular-nums;
+  }
+  label.row input[type=number]:focus{
+    outline:none; border-color:var(--brand); box-shadow:0 0 0 2px rgba(2,132,199,0.2);
+  }
+  label.row input[type=number].invalid{
+    border-color:var(--hot); box-shadow:0 0 0 2px rgba(220,38,38,0.2);
+  }
+
+  .mode{display:flex; gap:10px; margin:12px 0}
+  .mode label{
+    flex:1; justify-content:center; border:1px solid #cbd5e1; border-radius:10px;
+    padding:10px 8px; cursor:pointer; font-size:0.95rem; font-weight:700;
+    background:#f8fafc; color:#334155; display:flex; align-items:center; gap:6px; transition:all .15s;
+  }
+  .mode label input[type=radio]{accent-color:var(--brand); transform:scale(1.15)}
+  .mode label.checked{border-color:var(--brand); background:#e0f2fe; color:#0369a1}
+
+  #r-wrap{
+    margin:12px 0; padding:10px 12px; background:#fffbeb;
+    border:1px solid #fcd34d; border-radius:10px;
+  }
+  #r-wrap.hidden{display:none}
+  #r-wrap label.row{display:block; color:#92400e; font-weight:700}
+  #rOut{color:#b45309; font-size:1.05rem}
+  input[type=range]{width:100%; margin-top:8px; accent-color:#d97706; cursor:pointer}
+  .r-note{font-size:0.82rem; color:var(--muted); margin-top:6px; font-weight:500}
+  .r-absorb-note{font-size:0.82rem; color:#0369a1; margin-top:4px; font-weight:600}
+
+  button{
+    width:100%; padding:11px; border:1px solid #0284c7; background:#e0f2fe; color:#0369a1;
+    border-radius:10px; font-size:0.98rem; font-weight:700; cursor:pointer;
+    margin-top:8px; transition:all .15s;
+  }
+  button:hover{background:#bae6fd}
+  button.reset-done{border-color:#059669; background:#d1fae5; color:#065f46}
+  button:disabled{opacity:0.45; cursor:not-allowed}
+
+  .chart-wrap{
+    width:100%; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px;
+    padding:8px; position:relative;
+  }
+  canvas{display:block; width:100%}
+  #chart{cursor:default; touch-action:none}
+  #chart:focus-visible{outline:3px solid #0284c7; outline-offset:2px; border-radius:8px}
+  .chart-note{font-size:0.8rem; color:var(--muted); margin-top:6px; text-align:center}
+  .legend{
+    display:flex; flex-wrap:wrap; gap:18px; font-size:0.95rem; font-weight:700;
+    color:#1e293b; margin-top:10px; align-items:center;
+  }
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend-line{display:inline-block; width:22px; height:0; border-top:3.5px solid #4f46e5;}
+  .legend-line.obj-b-line{border-top:3.5px solid #0891b2;}
+
+  .equation{font-size:1rem}
+  .eq-line{
+    padding:8px 12px; margin-bottom:8px; border-radius:8px; background:#f8fafc;
+    border:1px solid #e2e8f0; color:#0f172a; font-variant-numeric:tabular-nums; font-weight:600;
+  }
+  .eq-line.step-sub{font-size:0.9rem; color:#334155; background:#f1f5f9; line-height:1.6;}
+  .eq-line.cond{
+    background:#eef2ff; border-color:#a5b4fc; font-weight:800; color:#3730a3;
+    text-align:center; font-size:1.05rem;
+  }
+  .eq-line.result{background:#ecfdf5; border-color:#6ee7b7; color:#065f46; font-weight:700}
+  .eq-line.big{font-size:1.25rem; font-weight:800; color:#047857; text-align:center}
+  .tag{
+    display:inline-block; font-size:0.8rem; padding:2px 8px; border-radius:5px;
+    margin-right:8px; font-weight:700;
+  }
+  .tag.hot{background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5}
+  .tag.cold{background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd}
+  .tag.loss{background:#fef3c7; color:#b45309; border:1px solid #fcd34d}
+
+  .eq-toolbar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px}
+  .mini-btn{
+    width:auto; padding:4px 10px; margin:0; font-size:0.8rem;
+    background:#f1f5f9; border-color:#94a3b8; color:#334155;
+  }
+  .mini-btn:hover{background:#e2e8f0}
+  .copy-btn{
+    width:auto; padding:4px 12px; margin:0 0 0 auto; font-size:0.82rem;
+    background:#f1f5f9; border-color:#94a3b8; color:#334155;
+  }
+  .copy-btn:hover{background:#e2e8f0}
+
+  .answer{
+    background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px;
+  }
+  .answer .big-num{
+    font-size:2.75rem; font-weight:800; color:var(--brand);
+    line-height:1.15; font-variant-numeric:tabular-nums;
+  }
+  .answer .big-num span{font-size:1.25rem; margin-left:6px; color:#475569}
+  .answer .sub{font-size:0.9rem; color:var(--muted); margin-bottom:10px; font-weight:700}
+  .facts{margin:0; padding-left:20px; font-size:0.95rem; color:#1e293b}
+  .facts li{margin-bottom:6px}
+
+  .tips p{margin:0 0 8px; font-size:0.95rem; color:#334155; padding-left:2px; line-height:1.55}
+  .tips p.phase-note{color:#b45309; font-weight:600}
+
+  svg text{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+  .warn{color:#b91c1c; font-size:1rem; font-weight:700}
+
+  .drill-layout{display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start}
+  @media (max-width:960px){ .drill-layout{grid-template-columns:1fr} }
+
+  .group-btn{
+    display:flex; justify-content:space-between; align-items:center; text-align:left;
+    background:#f8fafc; border:1px solid #cbd5e1; color:#1e293b;
+    padding:11px 14px; margin-top:0; margin-bottom:8px; font-size:0.95rem;
+  }
+  .group-btn:hover{border-color:var(--brand); background:#f0f9ff}
+  .group-btn.active{border-color:var(--brand); background:#e0f2fe; color:#0369a1}
+  .group-badge{
+    font-size:0.8rem; padding:2px 8px; border-radius:999px;
+    background:#ffffff; color:#475569; border:1px solid #cbd5e1;
+  }
+  .group-btn.active .group-badge{background:#ffffff; color:#0284c7; border-color:#7dd3fc}
+
+  .progress-tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+  .progress-tools button{
+    width:auto; margin-top:0; padding:7px 12px; font-size:0.85rem;
+    background:#f8fafc; border-color:#94a3b8; color:#334155;
+  }
+  .progress-tools button:hover{background:#e2e8f0}
+
+  .reset-progress-btn{
+    margin-top:12px; background:#fef2f2; border-color:#fca5a5; color:#b91c1c; font-size:0.9rem;
+  }
+  .reset-progress-btn:hover{background:#fee2e2}
+
+  .q-pills{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .q-pill{
+    width:auto; min-width:68px; padding:8px 14px; margin-top:0;
+    background:#f8fafc; border:1px solid #cbd5e1; color:#334155; font-size:0.95rem;
+  }
+  .q-pill.active{border-color:var(--brand); background:#0284c7; color:#ffffff}
+  .q-pill.done{border-color:#059669; background:#ecfdf5; color:#047857}
+  .q-pill.active.done{background:#059669; color:#ffffff}
+  .q-pill.dim{opacity:0.35}
+  .q-pill:disabled{cursor:not-allowed}
+
+  .q-card{background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:18px}
+  .q-meta{
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:8px; margin-bottom:10px;
+  }
+  .q-tag{
+    display:inline-block; padding:3px 10px; border-radius:6px; font-size:0.85rem;
+    font-weight:700; background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;
+  }
+  .q-text{
+    font-size:1.15rem; font-weight:700; color:#0f172a; line-height:1.65; margin:10px 0 16px;
+  }
+  .q-chart-box{
+    margin:12px 0 16px; background:#ffffff; border:1px solid #cbd5e1;
+    border-radius:12px; padding:10px 12px;
+  }
+  .q-chart-box.hidden{display:none}
+  .q-chart-title{
+    font-size:0.88rem; font-weight:700; color:#0369a1; margin-bottom:6px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+
+  .ans-box{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px}
+  .ans-input{
+    width:180px; padding:9px 12px; border-radius:8px; border:1px solid #94a3b8;
+    background:#ffffff; color:#0f172a; font-size:1.1rem; font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .ans-input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 2px rgba(2,132,199,0.2)}
+  .ans-unit{font-size:1rem; font-weight:700; color:#475569}
+  .btn-inline{width:auto; padding:9px 18px; margin-top:0}
+  .btn-sim{border-color:#6366f1; background:#eef2ff; color:#3730a3}
+  .btn-sim:hover{background:#e0e7ff}
+
+  .choice-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px}
+  .choice-btn{
+    width:auto; min-width:110px; margin-top:0; background:#f8fafc;
+    border:1px solid #94a3b8; color:#1e293b;
+  }
+  .choice-btn:hover{background:#f1f5f9; border-color:var(--brand)}
+  .choice-btn.selected{border-color:var(--brand); background:#0284c7; color:#ffffff}
+
+  .feedback{
+    margin-top:12px; padding:12px 14px; border-radius:10px; font-size:1rem;
+    font-weight:600; line-height:1.6;
+  }
+  .feedback.hidden{display:none}
+  .feedback.ok{background:#ecfdf5; border:1px solid #34d399; color:#065f46}
+  .feedback.err{background:#fef2f2; border:1px solid #f87171; color:#991b1b}
+  .feedback .hint{display:block; margin-top:6px; color:#92400e; font-weight:600; font-size:0.92rem}
+  .sol-step{
+    margin-top:8px; padding-top:8px; border-top:1px dashed #6ee7b7;
+    color:#064e3b; font-weight:500; font-size:0.98rem;
+  }
+  .drill-nav-footer{display:flex; justify-content:space-between; gap:10px; margin-top:14px}
+  .drill-nav-footer button{width:auto; padding:8px 16px; margin-top:0}
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+  .empty-state{
+    padding:24px; text-align:center; color:#64748b; font-size:0.95rem;
+    background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px;
+  }
+  .wrong-only-badge{
+    display:inline-block; margin-left:8px; padding:2px 8px; border-radius:6px;
+    background:#fef3c7; color:#b45309; border:1px solid #fcd34d;
+    font-size:0.8rem; font-weight:700;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-group">
+      <span class="brand-badge">Jim 理化</span>
+      <h1>熱平衡互動工具<span class="subtitle">30 題演練</span></h1>
+    </div>
+    <p class="formula-pill">H = m S ΔT <span>｜</span> 絕熱：H<sub>吸</sub> = H<sub>放</sub> <span>｜</span> 非絕熱：H<sub>放</sub> = H<sub>吸</sub> + H<sub>損</sub></p>
+  </header>
+
+  <nav class="nav-tabs">
+    <button type="button" class="nav-tab active" data-tab="sim">互動模擬器</button>
+    <button type="button" class="nav-tab" data-tab="drill">典型例題演練（6組×5題）</button>
+    <button type="button" class="fullscreen-btn" id="fullscreenBtn" title="適合黑板投影全螢幕切換">⛶ 全螢幕投影</button>
+  </nav>
+
+  <div id="view-sim" class="view-section">
+    <main>
+      <section class="panel">
+        <h2>參數設定</h2>
+
+        <div class="preset-bar" aria-label="教學預設情境">
+          <button type="button" class="preset-btn" data-preset="hotcold">🌡️ 不等量冷熱水</button>
+          <button type="button" class="preset-btn" data-preset="equal">⚖️ 等質量冷熱水</button>
+          <button type="button" class="preset-btn" data-preset="metal">🔩 高溫金屬入水</button>
+          <button type="button" class="preset-btn" data-preset="loss">💨 非絕熱有熱損</button>
+        </div>
+
+        <div class="obj obj-a">
+          <div class="obj-title">
+            <div class="obj-title-left"><span class="dot"></span>物體 甲</div>
+            <select class="mat-select" data-target="1" aria-label="物體甲常見物質比熱快選">
+              <option value="">快選材質比熱…</option>
+              <option value="1">純水 (1.0)</option>
+              <option value="0.5">冰 / 食用油 (0.5)</option>
+              <option value="0.217">鋁 (0.217)</option>
+              <option value="0.113">鐵 (0.113)</option>
+              <option value="0.093">銅 (0.093)</option>
+              <option value="0.031">鉛 (0.031)</option>
+            </select>
+          </div>
+          <label class="row">質量 m<sub>甲</sub>（g）<input id="m1" type="number" min="0" step="10" value="200"></label>
+          <label class="row">比熱 S<sub>甲</sub>（cal/(g·°C)）<input id="S1" type="number" min="0" step="0.05" value="1"></label>
+          <label class="row">初溫 T<sub>甲</sub>（°C）<input id="T1" type="number" step="1" value="80"></label>
+        </div>
+
+        <div class="obj obj-b">
+          <div class="obj-title">
+            <div class="obj-title-left"><span class="dot"></span>物體 乙</div>
+            <select class="mat-select" data-target="2" aria-label="物體乙常見物質比熱快選">
+              <option value="">快選材質比熱…</option>
+              <option value="1">純水 (1.0)</option>
+              <option value="0.5">冰 / 食用油 (0.5)</option>
+              <option value="0.217">鋁 (0.217)</option>
+              <option value="0.113">鐵 (0.113)</option>
+              <option value="0.093">銅 (0.093)</option>
+              <option value="0.031">鉛 (0.031)</option>
+            </select>
+          </div>
+          <label class="row">質量 m<sub>乙</sub>（g）<input id="m2" type="number" min="0" step="10" value="100"></label>
+          <label class="row">比熱 S<sub>乙</sub>（cal/(g·°C)）<input id="S2" type="number" min="0" step="0.05" value="1"></label>
+          <label class="row">初溫 T<sub>乙</sub>（°C）<input id="T2" type="number" step="1" value="20"></label>
+        </div>
+
+        <div class="mode">
+          <label class="mode-label"><input type="radio" name="mode" value="adiabatic" checked> 絕熱系統</label>
+          <label class="mode-label"><input type="radio" name="mode" value="nonadiabatic"> 非絕熱系統</label>
+        </div>
+
+        <div id="r-wrap" class="hidden">
+          <label class="row" for="r">熱損比例 r：<span id="rOut">10%</span></label>
+          <input id="r" type="range" min="0" max="0.9" step="0.05" value="0.1">
+          <div class="r-note">模擬器以「放熱的 r 比例散失」計算，題組答案可能為近似值。</div>
+          <div class="r-absorb-note" id="rAbsorbNote">被吸收比例 = 1 − r = 90%</div>
+        </div>
+
+        <button id="reset" type="button">重設範例（冷熱水混合）</button>
+      </section>
+
+      <section class="panel">
+        <h2>溫度－時間圖（示意）</h2>
+        <div class="chart-wrap">
+          <canvas id="chart" tabindex="0" role="img"
+                  aria-label="溫度時間示意圖" aria-describedby="chartDesc"></canvas>
+          <p id="chartDesc" class="sr-only"></p>
+        </div>
+        <div class="chart-note">💡 提示：可直接拖曳「曲線起點」改變初溫；鍵盤 ↑/↓ 調甲、Alt+↑/↓ 調乙</div>
+        <div class="legend" id="legend"></div>
+
+        <h2>能量流向</h2>
+        <div id="flow" role="img" aria-label="能量流向圖"></div>
+      </section>
+
+      <section class="panel">
+        <h2>自動列式</h2>
+        <div class="eq-toolbar">
+          <button type="button" class="mini-btn" id="toggleStepsBtn">展開化簡步驟</button>
+          <button type="button" class="share-btn" id="copyLinkBtn" title="複製目前參數網址">🔗 分享參數</button>
+          <button type="button" class="copy-btn" id="copyEqBtn">📋 複製列式</button>
+        </div>
+        <div id="equation" class="equation"></div>
+
+        <h2>計算結果</h2>
+        <div id="answer" class="answer"></div>
+
+        <h2>發現提示</h2>
+        <div id="tips" class="tips"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="view-drill" class="view-section hidden">
+    <div class="drill-layout">
+      <section class="panel">
+        <h2>題組選擇</h2>
+        <div id="groupList"></div>
+
+        <div class="progress-tools">
+          <button type="button" id="exportProgressBtn">⬇ 匯出進度</button>
+          <button type="button" id="importProgressBtn">⬆ 匯入進度</button>
+          <button type="button" id="wrongOnlyBtn">只練錯題</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+        <button type="button" class="reset-progress-btn" id="resetProgressBtn">重置所有作答進度</button>
+
+        <div style="margin-top:12px; font-size:0.9rem; color:#475569; line-height:1.55;">
+          • 涵蓋冷熱水、固液混合、絕熱與非絕熱（熱損比例 r）。<br>
+          • 訓練求末溫、初溫、質量、比熱 S 與熱量關係。<br>
+          • 可隨時按「帶入模擬器驗證」觀察曲線與列式。
+        </div>
+      </section>
+
+      <section class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
+          <h2 id="drillGroupTitle" style="margin:0; border:0; padding:0;">第一組：基礎絕熱混合</h2>
+          <span id="drillProgress" style="font-size:0.92rem; color:#047857; font-weight:700;">已完成 0 / 30 題</span>
+        </div>
+
+        <div class="q-pills" id="qPills"></div>
+
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="q-tag" id="qTag">求平衡末溫</span>
+            <button type="button" id="loadToSimBtn" class="btn-inline btn-sim">帶入模擬器驗證</button>
+          </div>
+
+          <div class="q-text" id="qText"></div>
+
+          <div id="qChartBox" class="q-chart-box hidden">
+            <div class="q-chart-title">
+              <span>題附溫度－時間變化曲線圖</span>
+              <span id="qChartLegend" style="color:#475569;"></span>
+            </div>
+            <canvas id="qChartCanvas" role="img" aria-label="題附溫度時間曲線圖"></canvas>
+          </div>
+
+          <div id="inputArea"></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+            <button type="button" id="checkBtn" class="btn-inline">送出作答</button>
+            <button type="button" id="showSolBtn" class="btn-inline" style="background:#f1f5f9; border-color:#94a3b8; color:#334155;">直接看詳解</button>
+          </div>
+
+          <div id="feedback" class="feedback hidden"></div>
+
+          <div class="drill-nav-footer">
+            <button type="button" id="prevQBtn">← 上一題</button>
+            <button type="button" id="nextQBtn">下一題 →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="drillData">
+{
+  "groups": [
+    {
+      "title": "第一組：基礎絕熱混合",
+      "short": "基礎絕熱混合",
+      "questions": [
+        {
+          "tag": "求平衡末溫",
+          "text": "1. 絕熱容器中，將 200 g、80°C 的熱水與 100 g、20°C 的冷水混合（水的比熱 S = 1 cal/(g·°C)），達熱平衡時的末溫為多少 °C？",
+          "type": "number", "answer": 60, "unit": "°C",
+          "solution": "絕熱系統 H吸 = H放 → 100 × 1 × (T − 20) = 200 × 1 × (80 − T) → T − 20 = 160 − 2T → 3T = 180 → T = 60 °C。",
+          "sim": { "m1":200, "S1":1, "T1":80, "m2":100, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "先列出 H吸 = H放，把 T 留在等號一邊。"
+        },
+        {
+          "tag": "溫度變化量",
+          "text": "2. 承上題（200 g、80°C 熱水與 100 g、20°C 冷水絕熱混合，末溫 60°C），冷水溫度上升了多少 °C？",
+          "type": "number", "answer": 40, "unit": "°C",
+          "solution": "冷水由 20°C 升至 60°C，溫度變化量 ΔT冷 = 60 − 20 = 40 °C（熱水下降 20°C，兩者變化量比為 1 : 2）。",
+          "sim": { "m1":200, "S1":1, "T1":80, "m2":100, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "溫度變化量 = 末溫 − 初溫（取正值）。"
+        },
+        {
+          "tag": "等質量混合",
+          "text": "3. 將 300 g、90°C 的熱水倒入 300 g、30°C 的冷水中（絕熱），達熱平衡時的末溫為多少 °C？",
+          "type": "number", "answer": 60, "unit": "°C",
+          "solution": "兩杯水質量與比熱皆相同（m·S 相等），末溫恰為兩初溫的算術平均：T = (90 + 30) ÷ 2 = 60 °C。",
+          "sim": { "m1":300, "S1":1, "T1":90, "m2":300, "S2":1, "T2":30, "adiabatic":true, "r":0 },
+          "hint": "等質量、等比熱時，末溫為初溫的算術平均。"
+        },
+        {
+          "tag": "不等質量混合",
+          "text": "4. 絕熱容器中，將 450 g、50°C 的熱水與 150 g、10°C 的冷水混合，達熱平衡時的末溫為多少 °C？",
+          "type": "number", "answer": 40, "unit": "°C",
+          "solution": "450 × 1 × (50 − T) = 150 × 1 × (T − 10) → 3(50 − T) = T − 10 → 150 − 3T = T − 10 → 4T = 160 → T = 40 °C（靠近質量較大的熱水）。",
+          "sim": { "m1":450, "S1":1, "T1":50, "m2":150, "S2":1, "T2":10, "adiabatic":true, "r":0 },
+          "hint": "兩邊同除以較小質量，可簡化方程式。"
+        },
+        {
+          "tag": "逆推質量比",
+          "text": "5. 甲、乙兩杯水初溫分別為 15°C 與 75°C，在絕熱條件下混合後末溫為 35°C，則甲水質量是乙水質量的多少倍？",
+          "type": "number", "answer": 2, "unit": "倍",
+          "solution": "m甲 × 1 × (35 − 15) = m乙 × 1 × (75 − 35) → 20 m甲 = 40 m乙 → m甲 : m乙 = 2 : 1，故為 2 倍。",
+          "sim": { "m1":200, "S1":1, "T1":15, "m2":100, "S2":1, "T2":75, "adiabatic":true, "r":0 },
+          "hint": "設 m甲、m乙 為未知數，代入 H吸 = H放 求比值。"
+        }
+      ]
+    },
+    {
+      "title": "第二組：固體投入液體",
+      "short": "固液混合與比熱 S",
+      "questions": [
+        {
+          "tag": "固液平衡末溫",
+          "text": "1. 將一塊 200 g、比熱 S = 0.25 cal/(g·°C) 的金屬塊加熱至 130°C，投入 200 g、20°C 的水中（絕熱），平衡末溫為多少 °C？",
+          "type": "number", "answer": 42, "unit": "°C",
+          "solution": "200 × 0.25 × (130 − T) = 200 × 1 × (T − 20) → 50(130 − T) = 200(T − 20) → 130 − T = 4T − 80 → 5T = 210 → T = 42 °C。",
+          "sim": { "m1":200, "S1":0.25, "T1":130, "m2":200, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "金屬放熱 = 水吸熱，注意比熱不同。"
+        },
+        {
+          "tag": "計算吸放熱量",
+          "text": "2. 承上題，達熱平衡的過程中，水吸收了多少 cal 的熱量？",
+          "type": "number", "answer": 4400, "unit": "cal",
+          "solution": "H吸 = m水 × S水 × ΔT水 = 200 × 1 × (42 − 20) = 4400 cal（絕熱下金屬放熱亦為 4400 cal）。",
+          "sim": { "m1":200, "S1":0.25, "T1":130, "m2":200, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "H = m·S·ΔT，ΔT 取水上升的溫差。"
+        },
+        {
+          "tag": "逆推金屬比熱 S",
+          "text": "3. 某未知金屬塊質量 250 g、初溫 105°C，投入 350 g、25°C 的水中，達熱平衡時末溫為 35°C（絕熱）。此金屬的比熱 S 為多少 cal/(g·°C)？",
+          "type": "number", "answer": 0.2, "unit": "cal/(g·°C)",
+          "solution": "250 × S × (105 − 35) = 350 × 1 × (35 − 25) → 250 × S × 70 = 3500 → 17500 S = 3500 → S = 0.2 cal/(g·°C)。",
+          "sim": { "m1":250, "S1":0.2, "T1":105, "m2":350, "S2":1, "T2":25, "adiabatic":true, "r":0 },
+          "hint": "把未知 S 留在等號左邊，其餘數值先代入。"
+        },
+        {
+          "tag": "比熱大小比較",
+          "text": "4. 甲、乙兩金屬質量相同，比熱比 S甲 : S乙 = 1 : 3。將初溫皆為 100°C 的兩金屬分別投入相同質量與初溫的兩杯冷水中（絕熱），哪一杯水的平衡末溫較高？",
+          "type": "choice",
+          "choices": ["投入甲金屬的水", "投入乙金屬的水", "兩杯一樣高"],
+          "answer": "投入乙金屬的水",
+          "solution": "質量與初溫相同時，乙的比熱 S乙 較大，降溫時放出的熱量較多，使冷水升溫更多，故投入乙金屬的水末溫較高。",
+          "sim": { "m1":100, "S1":0.6, "T1":100, "m2":200, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "比熱越大，降相同溫差時放熱越多。"
+        },
+        {
+          "tag": "逆推液體質量",
+          "text": "5. 將 400 g、80°C 的某液體（比熱 S = 0.5 cal/(g·°C)）倒入 m g、20°C 的水中（比熱 S = 1 cal/(g·°C)，絕熱），若平衡末溫為 40°C，則水的質量 m 為多少 g？",
+          "type": "number", "answer": 400, "unit": "g",
+          "solution": "400 × 0.5 × (80 − 40) = m × 1 × (40 − 20) → 8000 = 20 m → m = 400 g。",
+          "sim": { "m1":400, "S1":0.5, "T1":80, "m2":400, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "列出 H放 = H吸，解 m。"
+        }
+      ]
+    },
+    {
+      "title": "第三組：非絕熱與熱散失",
+      "short": "非絕熱與熱損 r",
+      "questions": [
+        {
+          "tag": "求散失熱量 H損",
+          "text": "1. 在非絕熱環境下，將 200 g、85°C 的熱水與 200 g、20°C 的冷水混合，測得平衡末溫為 45°C。此過程中散失到環境的熱量 H損 為多少 cal？",
+          "type": "number", "answer": 3000, "unit": "cal",
+          "solution": "H放 = 200 × 1 × (85 − 45) = 8000 cal；H吸 = 200 × 1 × (45 − 20) = 5000 cal；H損 = H放 − H吸 = 8000 − 5000 = 3000 cal。",
+          "sim": { "m1":200, "S1":1, "T1":85, "m2":200, "S2":1, "T2":20, "adiabatic":false, "r":0.375 },
+          "hint": "先算 H放 與 H吸，兩者差即為 H損。"
+        },
+        {
+          "tag": "求熱損比例 r",
+          "text": "2. 承上題，若熱水放出的熱量有比例 r 散失到環境，此實驗的熱損比例 r 為多少 %？",
+          "type": "number", "answer": 37.5, "unit": "%",
+          "solution": "熱損比例 r = H損 ÷ H放 = 3000 ÷ 8000 = 0.375 = 37.5%。",
+          "sim": { "m1":200, "S1":1, "T1":85, "m2":200, "S2":1, "T2":20, "adiabatic":false, "r":0.375 },
+          "hint": "r = H損 ÷ H放 × 100%。"
+        },
+        {
+          "tag": "已知熱損 r 求末溫",
+          "text": "3. 某非絕熱實驗中，熱水放出 2400 cal 的熱量，其中 20%（即 r = 0.2）散失至環境，其餘全被冷水吸收。若冷水質量為 160 g、初溫 20°C，則冷水末溫為多少 °C？",
+          "type": "number", "answer": 32, "unit": "°C",
+          "solution": "H吸 = 2400 × (1 − 0.2) = 1920 cal → 1920 = 160 × 1 × (T − 20) → T − 20 = 12 → T = 32 °C。",
+          "sim": { "m1":200, "S1":1, "T1":80, "m2":160, "S2":1, "T2":20, "adiabatic":false, "r":0.2 },
+          "hint": "被吸收的熱量 = H放 × (1 − r)。"
+        },
+        {
+          "tag": "絕熱與非絕熱比較",
+          "text": "4. 在相同初始條件下，分別進行「絕熱」與「非絕熱」的冷熱水混合實驗，非絕熱實驗的平衡末溫通常會比絕熱實驗高還是低？",
+          "type": "choice",
+          "choices": ["較高", "較低", "完全相同"],
+          "answer": "較低",
+          "solution": "非絕熱時部分熱量散失到周圍環境，冷水實際吸收到的熱量變少，因此平衡末溫會比絕熱實驗低。",
+          "sim": { "m1":200, "S1":1, "T1":80, "m2":100, "S2":1, "T2":20, "adiabatic":false, "r":0.2 },
+          "hint": "部分熱量散失，被吸收的熱量變少。"
+        },
+        {
+          "tag": "吸收比例反推放熱",
+          "text": "5. 某金屬塊初溫 90°C 投入 100 g、20°C 水中，平衡末溫為 30°C。已知水吸收的熱量恰為金屬塊放出熱量的 5/6，則金屬塊放出的總熱量為多少 cal？",
+          "type": "number", "answer": 1200, "unit": "cal",
+          "solution": "水吸熱 H吸 = 100 × 1 × (30 − 20) = 1000 cal。因 H吸 = (5/6) H放，故 H放 = 1000 × (6/5) = 1200 cal。",
+          "sim": { "m1":100, "S1":0.2, "T1":90, "m2":100, "S2":1, "T2":20, "adiabatic":false, "r":0.1667 },
+          "hint": "H放 = H吸 ÷ (5/6)。"
+        }
+      ]
+    },
+    {
+      "title": "第四組：逆推初溫與多階段",
+      "short": "逆推初溫與連續投入",
+      "questions": [
+        {
+          "tag": "逆推冷水初溫",
+          "text": "1. 絕熱容器中原有 150 g、初溫 T0 的冷水，加入 150 g、70°C 的熱水後，平衡末溫為 45°C。求冷水的初溫 T0 為多少 °C？",
+          "type": "number", "answer": 20, "unit": "°C",
+          "solution": "150 × 1 × (45 − T0) = 150 × 1 × (70 − 45) → 45 − T0 = 25 → T0 = 20 °C。",
+          "sim": { "m1":150, "S1":1, "T1":70, "m2":150, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "等質量下，末溫為初溫算術平均，可反推。"
+        },
+        {
+          "tag": "多階段連續混合",
+          "text": "2. 承上題（此時容器內已有 300 g、45°C 的水），若再加入 300 g、75°C 的熱水繼續達熱平衡（仍絕熱），新的平衡末溫會是多少 °C？",
+          "type": "number", "answer": 60, "unit": "°C",
+          "solution": "容器內已有 150 + 150 = 300 g、45°C 的水，再加入 300 g、75°C 的水，兩者質量相等，末溫為 (45 + 75) ÷ 2 = 60 °C。",
+          "sim": { "m1":300, "S1":1, "T1":75, "m2":300, "S2":1, "T2":45, "adiabatic":true, "r":0 },
+          "hint": "把前一步的水視為單一物體，再與新熱水混合。"
+        },
+        {
+          "tag": "異種液體逆推初溫",
+          "text": "3. 甲液體質量 100 g、比熱 S甲 = 0.6 cal/(g·°C)、初溫 T甲；乙液體質量 300 g、比熱 S乙 = 0.4 cal/(g·°C)、初溫 20°C。絕熱混合後末溫為 35°C，求甲液體初溫 T甲 為多少 °C？",
+          "type": "number", "answer": 65, "unit": "°C",
+          "solution": "100 × 0.6 × (T甲 − 35) = 300 × 0.4 × (35 − 20) → 60(T甲 − 35) = 1800 → T甲 − 35 = 30 → T甲 = 65 °C。",
+          "sim": { "m1":100, "S1":0.6, "T1":65, "m2":300, "S2":0.4, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "設 T甲 為未知數，列 H放 = H吸。"
+        },
+        {
+          "tag": "異種液體逆推比熱 S",
+          "text": "4. 某物體質量 50 g、比熱 S = 0.8 cal/(g·°C)，初溫 90°C，放入初溫 25°C、質量 100 g 的某液體中，達熱平衡時溫度為 45°C（絕熱）。該液體的比熱 S 為多少 cal/(g·°C)？",
+          "type": "number", "answer": 0.9, "unit": "cal/(g·°C)",
+          "solution": "50 × 0.8 × (90 − 45) = 100 × S × (45 − 25) → 1800 = 2000 S → S = 0.9 cal/(g·°C)。",
+          "sim": { "m1":50, "S1":0.8, "T1":90, "m2":100, "S2":0.9, "T2":25, "adiabatic":true, "r":0 },
+          "hint": "未知 S 保留在等號一邊，最後再除。"
+        },
+        {
+          "tag": "連續投入相同金屬",
+          "text": "5. 一杯 180 g、20°C 的水，先投入一塊初溫 120°C 的熱金屬後，平衡溫度變為 30°C；接著再投入另一塊完全相同（質量、比熱、初溫 120°C 皆相同）的熱金屬，達平衡後溫度變為多少 °C？（絕熱）",
+          "type": "number", "answer": 39, "unit": "°C",
+          "solution": "第一輪：180 × 1 × (30 − 20) = (m金S金) × (120 − 30) → 1800 = 90(m金S金) → m金S金 = 20 cal/°C。第二輪：180 × 1 × (T' − 30) = 20 × (120 − T') → 9(T' − 30) = 120 − T' → 10T' = 390 → T' = 39 °C。",
+          "sim": { "m1":100, "S1":0.2, "T1":120, "m2":180, "S2":1, "T2":30, "adiabatic":true, "r":0 },
+          "hint": "先用第一輪求出金屬的 m·S，再處理第二輪。"
+        }
+      ]
+    },
+    {
+      "title": "第五組：綜合觀念與比熱乘積",
+      "short": "綜合判讀與 m·S",
+      "questions": [
+        {
+          "tag": "比熱乘積 m·S 計算",
+          "text": "1. 兩物體甲、乙在絕熱系統中達熱平衡，已知甲的比熱乘積 m甲S甲 = 400 cal/°C，乙的比熱乘積 m乙S乙 = 100 cal/°C。若甲初溫 10°C、乙初溫 60°C，平衡末溫為多少 °C？",
+          "type": "number", "answer": 20, "unit": "°C",
+          "solution": "400 × (T − 10) = 100 × (60 − T) → 4(T − 10) = 60 − T → 5T = 100 → T = 20 °C。",
+          "sim": { "m1":400, "S1":1, "T1":10, "m2":100, "S2":1, "T2":60, "adiabatic":true, "r":0 },
+          "hint": "直接以 m·S 為係數列式，不必拆質量與比熱。"
+        },
+        {
+          "tag": "溫度變化比例",
+          "text": "2. 承上題（m甲S甲 = 400 cal/°C，m乙S乙 = 100 cal/°C，絕熱達熱平衡），乙的溫度變化量是甲的溫度變化量的多少倍？",
+          "type": "number", "answer": 4, "unit": "倍",
+          "solution": "絕熱下 H吸 = H放，溫度變化量與比熱乘積 m·S 成反比：|ΔT甲| : |ΔT乙| = 100 : 400 = 1 : 4（甲升 10°C、乙降 40°C），故乙是甲的 4 倍。",
+          "sim": { "m1":400, "S1":1, "T1":10, "m2":100, "S2":1, "T2":60, "adiabatic":true, "r":0 },
+          "hint": "ΔT 與 m·S 成反比。"
+        },
+        {
+          "tag": "觀念辨析",
+          "text": "3. 關於「比熱乘積 m·S」的敘述，下列何者正確？",
+          "type": "choice",
+          "choices": [
+            "m·S 越大，吸收相同熱量時升溫越少",
+            "兩物體質量不同，m·S 一定不同",
+            "絕熱混合時，平衡末溫一定在兩初溫正中間"
+          ],
+          "answer": "m·S 越大，吸收相同熱量時升溫越少",
+          "solution": "由 H = (m·S)ΔT 可知，吸收相同熱量 H 時，m·S 越大則 ΔT 越小。質量不同仍可能因比熱不同而使 m甲S甲 = m乙S乙。",
+          "sim": { "m1":400, "S1":0.5, "T1":80, "m2":200, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "H = m·S·ΔT，H 固定時 ΔT 與 m·S 成反比。"
+        },
+        {
+          "tag": "溫度－時間圖判讀",
+          "text": "4. 在「溫度－時間」圖中，兩物體溫度隨時間逐漸靠近並趨於同一條水平直線，代表系統已達熱平衡。此時兩物體的哪一項物理量一定相同？",
+          "type": "choice",
+          "choices": ["溫度", "所含熱量", "比熱 S"],
+          "answer": "溫度",
+          "solution": "熱平衡的定義即兩物體「溫度相同」、不再有淨熱量流動。熱量是能量傳遞的過程量，不能說物體「含有多少熱量」。",
+          "sim": { "m1":200, "S1":1, "T1":80, "m2":100, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "hint": "熱平衡 = 溫度相同，而非熱量相同。"
+        },
+        {
+          "tag": "非絕熱整數計算",
+          "text": "5. 將 250 g、80°C 的熱水（比熱 S = 1 cal/(g·°C)）與 100 g、20°C 的冷水混合，在非絕熱條件下熱損比例 r = 20%，則平衡末溫為多少 °C？",
+          "type": "number", "answer": 60, "unit": "°C",
+          "solution": "(1 − 0.2) × 250 × 1 × (80 − T) = 100 × 1 × (T − 20) → 200(80 − T) = 100(T − 20) → 160 − 2T = T − 20 → 3T = 180 → T = 60 °C。",
+          "sim": { "m1":250, "S1":1, "T1":80, "m2":100, "S2":1, "T2":20, "adiabatic":false, "r":0.2 },
+          "hint": "被吸收的熱量 = (1−r) × H放。"
+        }
+      ]
+    },
+    {
+      "title": "第六組：熱平衡曲線判讀",
+      "short": "溫度－時間曲線判讀",
+      "questions": [
+        {
+          "tag": "曲線判讀末溫與 ΔT",
+          "text": "1. 如圖為甲（熱水）、乙（冷水）在絕熱容器中混合的溫度－時間曲線，兩曲線在第 40 秒會合並維持水平。請問兩者達熱平衡時的末溫為多少 °C？",
+          "type": "number", "answer": 50, "unit": "°C",
+          "solution": "由溫度－時間曲線可知，甲從 90°C 下降、乙從 30°C 上升，最終兩曲線會合於水平線 50°C，即平衡末溫為 50 °C（甲降 40°C、乙升 20°C）。",
+          "sim": { "m1":100, "S1":1, "T1":90, "m2":200, "S2":1, "T2":30, "adiabatic":true, "r":0 },
+          "chart": {
+            "T1": 90, "T2": 30, "Teq": 50, "tEq": 40, "tMax": 60,
+            "mA": 100, "mB": 200,
+            "labelA": "甲（熱水，初溫 90°C）",
+            "labelB": "乙（冷水，初溫 30°C）",
+            "showTeq": true,
+            "note": "絕熱系統｜第 40 秒達熱平衡"
+          },
+          "hint": "讀取兩曲線會合後的水平線數值。"
+        },
+        {
+          "tag": "由曲線反推質量",
+          "text": "2. 承上題曲線圖（甲初溫 90°C、乙初溫 30°C，絕熱平衡末溫 50°C）。若甲、乙皆為純水（比熱 S = 1 cal/(g·°C)），且甲水質量為 150 g，則乙水質量為多少 g？",
+          "type": "number", "answer": 300, "unit": "g",
+          "solution": "由圖讀出 ΔT甲 = 90 − 50 = 40°C，ΔT乙 = 50 − 30 = 20°C。絕熱下 H吸 = H放 → m乙 × 1 × 20 = 150 × 1 × 40 → 20 m乙 = 6000 → m乙 = 300 g。",
+          "sim": { "m1":150, "S1":1, "T1":90, "m2":300, "S2":1, "T2":30, "adiabatic":true, "r":0 },
+          "chart": {
+            "T1": 90, "T2": 30, "Teq": 50, "tEq": 40, "tMax": 60,
+            "mA": 150, "mB": 300,
+            "labelA": "甲水（m甲 = 150 g）",
+            "labelB": "乙水（m乙 = ? g）",
+            "showTeq": true,
+            "note": "絕熱系統｜S甲 = S乙 = 1"
+          },
+          "hint": "先讀 ΔT甲、ΔT乙，再列 H吸 = H放。"
+        },
+        {
+          "tag": "由曲線反推金屬比熱 S",
+          "text": "3. 如圖為 200 g、初溫 110°C 的金屬塊甲投入 200 g、初溫 20°C 水乙中的溫度－時間曲線（絕熱），最終水平線溫度為 35°C。此金屬塊甲的比熱 S 為多少 cal/(g·°C)？",
+          "type": "number", "answer": 0.2, "unit": "cal/(g·°C)",
+          "solution": "由圖讀出平衡末溫 35°C：金屬降溫 110 − 35 = 75°C，水升溫 35 − 20 = 15°C。200 × S × 75 = 200 × 1 × 15 → 75 S = 15 → S = 0.2 cal/(g·°C)。",
+          "sim": { "m1":200, "S1":0.2, "T1":110, "m2":200, "S2":1, "T2":20, "adiabatic":true, "r":0 },
+          "chart": {
+            "T1": 110, "T2": 20, "Teq": 35, "tEq": 35, "tMax": 60,
+            "mA": 40, "mB": 200,
+            "labelA": "甲（金屬 200 g，110°C）",
+            "labelB": "乙（純水 200 g，20°C）",
+            "showTeq": true,
+            "note": "絕熱系統｜S水 = 1"
+          },
+          "hint": "金屬降溫量與水升溫量可由圖讀出，代入 H放 = H吸。"
+        },
+        {
+          "tag": "非絕熱曲線判讀熱損",
+          "text": "4. 如圖為 250 g、80°C 熱水甲與 250 g、20°C 冷水乙在非絕熱環境混合的溫度－時間曲線，最終平衡溫度為 44°C（虛線 50°C 為理想絕熱末溫）。此過程散失至環境的熱量 H損 為多少 cal？",
+          "type": "number", "answer": 3000, "unit": "cal",
+          "solution": "由圖讀出實際平衡末溫為 44°C：H放 = 250 × 1 × (80 − 44) = 9000 cal；H吸 = 250 × 1 × (44 − 20) = 6000 cal；H損 = 9000 − 6000 = 3000 cal。",
+          "sim": { "m1":250, "S1":1, "T1":80, "m2":250, "S2":1, "T2":20, "adiabatic":false, "r":0.3333 },
+          "chart": {
+            "T1": 80, "T2": 20, "Teq": 44, "TeqIdeal": 50, "tEq": 40, "tMax": 60,
+            "mA": 250, "mB": 250,
+            "labelA": "甲（熱水 250 g，80°C）",
+            "labelB": "乙（冷水 250 g，20°C）",
+            "showTeq": true,
+            "note": "非絕熱系統｜實測末溫 44°C（r ≈ 33.3%）"
+          },
+          "hint": "先算實際 H放 與 H吸，兩者差即為 H損。"
+        },
+        {
+          "tag": "曲線斜率與 m·S 比較",
+          "text": "5. 觀察如圖的絕熱熱平衡曲線（甲初溫 85°C、乙初溫 25°C，平衡末溫 40°C），哪一個物體的「比熱乘積 m·S」較大？",
+          "type": "choice",
+          "choices": ["物體甲較大", "物體乙較大", "甲、乙一樣大"],
+          "answer": "物體乙較大",
+          "solution": "由圖可知甲下降了 85 − 40 = 45°C，乙僅上升了 40 − 25 = 15°C。絕熱下吸放熱相等，溫度變化越小的物體，其比熱乘積 m·S 越大（m乙S乙 : m甲S甲 = 45 : 15 = 3 : 1），故物體乙較大。",
+          "sim": { "m1":100, "S1":1, "T1":85, "m2":300, "S2":1, "T2":25, "adiabatic":true, "r":0 },
+          "chart": {
+            "T1": 85, "T2": 25, "Teq": 40, "tEq": 35, "tMax": 60,
+            "mA": 100, "mB": 300,
+            "labelA": "甲（初溫 85°C，降 45°C）",
+            "labelB": "乙（初溫 25°C，升 15°C）",
+            "showTeq": true,
+            "note": "絕熱系統｜平衡末溫 40°C"
+          },
+          "hint": "ΔT 越小，m·S 越大（H 相同時）。"
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'jim_heat_balance_solved_v1';
+  const WRONG_KEY = STORAGE_KEY + '_wrong';
+
+  const DEFAULT_STATE = {
+    m1: 200, S1: 1, T1: 80,
+    m2: 100, S2: 1, T2: 20,
+    adiabatic: true,
+    r: 0.1
+  };
+
+  const PRESETS = {
+    hotcold: { m1: 200, S1: 1, T1: 80, m2: 100, S2: 1, T2: 20, adiabatic: true, r: 0.1 },
+    equal:   { m1: 200, S1: 1, T1: 80, m2: 200, S2: 1, T2: 20, adiabatic: true, r: 0.1 },
+    metal:   { m1: 200, S1: 0.25, T1: 130, m2: 200, S2: 1, T2: 20, adiabatic: true, r: 0.1 },
+    loss:    { m1: 200, S1: 1, T1: 80, m2: 100, S2: 1, T2: 20, adiabatic: false, r: 0.2 }
+  };
+
+  const state = Object.assign({}, DEFAULT_STATE);
+  let lastResult = null;
+  let resetTimer = null;
+  let autoNextTimer = null;
+  let showDetailSteps = false;
+  let wrongOnly = false;
+
+  const DRILL_GROUPS = JSON.parse($('drillData').textContent).groups;
+  const TOTAL_Q = DRILL_GROUPS.reduce((s,g)=>s+g.questions.length,0);
+
+  function loadSolvedSet(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? new Set(arr) : new Set();
+    } catch (e) { return new Set(); }
+  }
+  function saveSolvedSet(set){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch(e){}
+  }
+
+  const wrongCount = (() => {
+    try {
+      const raw = localStorage.getItem(WRONG_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch(e){ return {}; }
+  })();
+  function saveWrongCount(){
+    try { localStorage.setItem(WRONG_KEY, JSON.stringify(wrongCount)); } catch(e){}
+  }
+
+  /* ---------- 工具函式 ---------- */
+  function fmt(v, digits){
+    if (digits === undefined) digits = 1;
+    if (!isFinite(v)) return '—';
+    if (Math.abs(v) < Math.pow(10, -digits) / 2) return '0';
+    return parseFloat(v.toFixed(digits)).toString();
+  }
+
+  function syncMaterialSelect(targetIdx, sVal){
+    const sel = document.querySelector(`.mat-select[data-target="${targetIdx}"]`);
+    if (!sel) return;
+    let matched = '';
+    Array.from(sel.options).forEach(opt => {
+      if (opt.value && Math.abs(parseFloat(opt.value) - sVal) < 1e-4){
+        matched = opt.value;
+      }
+    });
+    sel.value = matched;
+  }
+
+  function bindNumber(id, allowNegative){
+    $(id).addEventListener('input', e => {
+      let v = parseFloat(e.target.value);
+      if (isNaN(v)) v = 0;
+      if (!allowNegative && v < 0) v = 0;
+      state[id] = v;
+      e.target.classList.toggle('invalid', !allowNegative && v <= 0);
+      if (id === 'S1') syncMaterialSelect('1', v);
+      if (id === 'S2') syncMaterialSelect('2', v);
+      render();
+    });
+  }
+
+  function applyStateToUI(newState){
+    Object.assign(state, newState);
+    ['m1','S1','T1','m2','S2','T2'].forEach(k => {
+      $(k).value = state[k];
+      $(k).classList.remove('invalid');
+    });
+    syncMaterialSelect('1', state.S1);
+    syncMaterialSelect('2', state.S2);
+
+    const adiRadio = document.querySelector('input[name=mode][value=adiabatic]');
+    const nonAdiRadio = document.querySelector('input[name=mode][value=nonadiabatic]');
+    if (adiRadio) adiRadio.checked = state.adiabatic;
+    if (nonAdiRadio) nonAdiRadio.checked = !state.adiabatic;
+    syncModeLabels();
+
+    $('r').value = state.r;
+    $('rOut').textContent = Math.round(state.r * 100) + '%';
+    $('rAbsorbNote').textContent = `被吸收比例 = 1 − r = ${Math.round((1 - state.r) * 100)}%`;
+    $('r-wrap').classList.toggle('hidden', state.adiabatic);
+    render();
+  }
+
+  function syncModeLabels(){
+    document.querySelectorAll('.mode-label').forEach(lbl => {
+      const input = lbl.querySelector('input');
+      lbl.classList.toggle('checked', input && input.checked);
+    });
+  }
+
+  /* ---------- 計算 ---------- */
+  function compute(){
+    const C1 = state.m1 * state.S1;
+    const C2 = state.m2 * state.S2;
+    const total = C1 + C2;
+    if (total <= 0) return null;
+
+    let hot, cold, hotIsA;
+    if (state.T1 >= state.T2){
+      hot  = { name:'甲', m:state.m1, S:state.S1, T:state.T1, C:C1 };
+      cold = { name:'乙', m:state.m2, S:state.S2, T:state.T2, C:C2 };
+      hotIsA = true;
+    } else {
+      hot  = { name:'乙', m:state.m2, S:state.S2, T:state.T2, C:C2 };
+      cold = { name:'甲', m:state.m1, S:state.S1, T:state.T1, C:C1 };
+      hotIsA = false;
+    }
+
+    const r = state.adiabatic ? 0 : state.r;
+    const kHot = 1 - r;
+    const denom = hot.C * kHot + cold.C;
+    if (denom <= 0) return null;
+
+    const T = (hot.C * hot.T * kHot + cold.C * cold.T) / denom;
+    const Hhot  = hot.C  * (hot.T  - T);
+    const Hcold = cold.C * (T - cold.T);
+    const Hloss = r * Hhot;
+
+    return { T, hot, cold, hotIsA, Hhot, Hcold, Hloss, r, C1, C2 };
+  }
+
+  /* ---------- 列式 ---------- */
+  function buildEquationText(res){
+    const { hot, cold, T, Hhot, Hcold, Hloss, r } = res;
+    const hm = fmt(hot.m, 2), hS = fmt(hot.S, 3), ht = fmt(hot.T, 1);
+    const cm = fmt(cold.m, 2), cS = fmt(cold.S, 3), ct = fmt(cold.T, 1);
+
+    let txt = '';
+    txt += `H吸 = ${cm} × ${cS} × (T − ${ct})\n`;
+    txt += `H放 = ${hm} × ${hS} × (${ht} − T)\n`;
+    if (r > 0){
+      txt += `H損 = ${Math.round(r*100)}% × H放（r = ${fmt(r,2)}）\n`;
+      txt += `H放 = H吸 + H損\n`;
+    } else {
+      txt += `H吸 = H放\n`;
+    }
+    txt += `H吸 = ${fmt(Hcold,1)} cal ｜ H放 = ${fmt(Hhot,1)} cal\n`;
+    if (r > 0) txt += `H損 = ${fmt(Hloss,1)} cal\n`;
+    txt += `平衡末溫 T = ${fmt(T,1)} °C\n`;
+    return txt;
+  }
+
+  function renderEquation(res){
+    const { hot, cold, T, Hhot, Hcold, Hloss, r } = res;
+    const el = $('equation');
+    const hm = fmt(hot.m, 2), hS = fmt(hot.S, 3), ht = fmt(hot.T, 1);
+    const cm = fmt(cold.m, 2), cS = fmt(cold.S, 3), ct = fmt(cold.T, 1);
+    const cCoeff = cold.m * cold.S;
+    const hCoeff = hot.m * hot.S * (1 - r);
+    const cCoeffStr = fmt(cCoeff, 2);
+    const hCoeffStr = fmt(hCoeff, 2);
+
+    let html = '';
+    html += `<div class="eq-line"><span class="tag cold">吸熱</span>H<sub>吸</sub> = ${cm} × ${cS} × (T − ${ct})</div>`;
+    html += `<div class="eq-line"><span class="tag hot">放熱</span>H<sub>放</sub> = ${hm} × ${hS} × (${ht} − T)</div>`;
+
+    if (r > 0){
+      html += `<div class="eq-line"><span class="tag loss">熱損</span>H<sub>損</sub> = ${Math.round(r*100)}% × H<sub>放</sub>（r = ${fmt(r,2)}）</div>`;
+      html += `<div class="eq-line cond">H<sub>放</sub> = H<sub>吸</sub> + H<sub>損</sub></div>`;
+    } else {
+      html += `<div class="eq-line cond">H<sub>吸</sub> = H<sub>放</sub></div>`;
+    }
+
+    if (showDetailSteps){
+      const rhsConst = fmt(hCoeff * hot.T + cCoeff * cold.T, 1);
+      const lhsCoeff = fmt(cCoeff + hCoeff, 2);
+      html += `<div class="eq-line step-sub">
+        ① 乘開係數：${cCoeffStr}(T − ${ct}) = ${hCoeffStr}(${ht} − T)<br>
+        ② 移項整理：(${cCoeffStr} + ${hCoeffStr})T = ${fmt(hCoeff * hot.T, 1)} + ${fmt(cCoeff * cold.T, 1)}<br>
+        ③ 求解末溫：${lhsCoeff} T = ${rhsConst} → T = ${fmt(T, 2)} °C
+      </div>`;
+    }
+
+    html += `<div class="eq-line result">H<sub>吸</sub> = ${fmt(Hcold,1)} cal ｜ H<sub>放</sub> = ${fmt(Hhot,1)} cal`;
+    if (r > 0) html += `<br>H<sub>損</sub> = ${fmt(Hloss,1)} cal`;
+    html += `</div>`;
+    html += `<div class="eq-line result big">平衡末溫 T = ${fmt(T,1)} °C</div>`;
+
+    el.innerHTML = html;
+  }
+
+  function renderAnswer(res){
+    const { T } = res;
+    const d1 = T - state.T1;
+    const d2 = T - state.T2;
+
+    $('answer').innerHTML = `
+      <div class="big-num">${fmt(T,1)}<span>°C</span></div>
+      <div class="sub">熱平衡溫度</div>
+      <ul class="facts">
+        <li>物體 甲 末溫：${fmt(T,1)} °C（變化 ${d1>=0?'+':''}${fmt(d1,1)} °C）</li>
+        <li>物體 乙 末溫：${fmt(T,1)} °C（變化 ${d2>=0?'+':''}${fmt(d2,1)} °C）</li>
+        <li>比熱乘積 m×S：甲 = ${fmt(res.C1,1)}，乙 = ${fmt(res.C2,1)}</li>
+      </ul>`;
+  }
+
+  function renderTips(res){
+    const { r, C1, C2, T } = res;
+    const tips = [];
+
+    if (Math.abs(state.T1 - state.T2) < 0.01){
+      tips.push('兩物初溫相同，沒有熱量淨流動，末溫等於初溫。');
+    }
+    if (r === 0){
+      if (Math.abs(C1 - C2) < 1e-9){
+        tips.push('兩物比熱乘積 m×S 相同，末溫恰為兩初溫的算術平均。');
+      } else {
+        tips.push('兩物比熱乘積不同，末溫不是算術平均，而是以 m×S 加權平均。');
+      }
+    } else {
+      tips.push(`非絕熱系統：放熱的 ${Math.round(r*100)}%（r = ${fmt(r,2)}）散失到環境，末溫會比絕熱時低（更接近冷物體初溫）。`);
+    }
+    if (state.S1 !== state.S2){
+      tips.push('比熱不同：比熱 S 越大，溫度越難改變。');
+    }
+    if (state.m1 !== state.m2){
+      tips.push('質量不同：比熱相同時，質量越大溫度變化越小。');
+    }
+    const nearWater = (Math.abs(state.S1 - 1) < 0.05 || Math.abs(state.S2 - 1) < 0.05);
+    if (nearWater && (T < 0 || T > 100 || state.T1 < 0 || state.T1 > 100 || state.T2 < 0 || state.T2 > 100)){
+      tips.push('提醒：本計算假設過程中無相變化（未考慮熔化、凝固、沸騰或蒸發潛熱）。');
+    }
+
+    $('tips').innerHTML = tips.map(t => {
+      const cls = t.startsWith('提醒：') ? ' class="phase-note"' : '';
+      return `<p${cls}>• ${t}</p>`;
+    }).join('');
+  }
+
+  function renderLegend(){
+    $('legend').innerHTML = `
+      <span><i class="legend-line"></i>物體 甲（${fmt(state.T1,1)}°C）</span>
+      <span><i class="legend-line obj-b-line"></i>物體 乙（${fmt(state.T2,1)}°C）</span>`;
+  }
+
+  /* ---------- 能量流向 SVG ---------- */
+  function renderFlow(res){
+    const { hot, cold, r, Hhot, Hcold, Hloss, hotIsA } = res;
+    const hotName  = hotIsA ? '甲' : '乙';
+    const coldName = hotIsA ? '乙' : '甲';
+
+    const hotX  = hotIsA ? 82 : 318;
+    const coldX = hotIsA ? 318 : 82;
+    const arrow = hotIsA
+      ? `<line x1="154" y1="70" x2="246" y2="70" stroke="#dc2626" stroke-width="3" marker-end="url(#arrHot)"/>`
+      : `<line x1="246" y1="70" x2="154" y2="70" stroke="#dc2626" stroke-width="3" marker-end="url(#arrHot)"/>`;
+
+    let svg = `<svg viewBox="0 0 400 215" width="100%" style="display:block; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px;">
+      <defs>
+        <marker id="arrHot" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/>
+        </marker>
+        <marker id="arrLoss" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#d97706"/>
+        </marker>
+      </defs>
+
+      <rect x="14" y="28" width="136" height="84" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+      <text x="${hotX}" y="60" text-anchor="middle" font-size="15" fill="#b91c1c" font-weight="700">物體 ${hotName}（高溫）</text>
+      <text x="${hotX}" y="88" text-anchor="middle" font-size="16" fill="#0f172a" font-weight="800">${fmt(hot.T,1)} °C</text>
+
+      <rect x="250" y="28" width="136" height="84" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+      <text x="${coldX}" y="60" text-anchor="middle" font-size="15" fill="#1d4ed8" font-weight="700">物體 ${coldName}（低溫）</text>
+      <text x="${coldX}" y="88" text-anchor="middle" font-size="16" fill="#0f172a" font-weight="800">${fmt(cold.T,1)} °C</text>
+
+      ${arrow}
+      <text x="200" y="54" text-anchor="middle" font-size="14" fill="#b91c1c" font-weight="700">H放 = ${fmt(Hhot,1)}</text>
+      <text x="200" y="100" text-anchor="middle" font-size="14" fill="#1d4ed8" font-weight="700">H吸 = ${fmt(Hcold,1)}</text>`;
+
+    if (r > 0){
+      svg += `
+        <line x1="${hotX}" y1="116" x2="${hotX}" y2="168" stroke="#d97706" stroke-width="3" marker-end="url(#arrLoss)"/>
+        <text x="${hotX + (hotIsA ? 14 : -14)}" y="148" text-anchor="${hotIsA ? 'start' : 'end'}" font-size="14" fill="#b45309" font-weight="700">H損 = ${fmt(Hloss,1)} cal</text>
+        <text x="${hotX}" y="195" text-anchor="middle" font-size="15" fill="#b45309" font-weight="700">散失至環境</text>`;
+    }
+
+    svg += `</svg>`;
+    $('flow').innerHTML = svg;
+    $('flow').setAttribute('aria-label',
+      `能量流向圖：物體 ${hotName} 放熱 ${fmt(Hhot,1)} cal，物體 ${coldName} 吸熱 ${fmt(Hcold,1)} cal` +
+      (r>0 ? `，散失 ${fmt(Hloss,1)} cal` : '')
+    );
+  }
+
+  /* ---------- 溫度－時間圖 ---------- */
+  let dragState = { active: false, target: null };
+  let currentPlot = null;
+  let dragRaf = null;
+  function scheduleDragRender(){
+    if (dragRaf) return;
+    dragRaf = requestAnimationFrame(() => {
+      dragRaf = null;
+      render();
+    });
+  }
+
+  function drawChart(res){
+    const canvas = $('chart');
+    const wrap = canvas.parentElement;
+    const rect = wrap.getBoundingClientRect();
+    const W = Math.max(240, rect.width - 16);
+    const H = 265;
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + 'px';
+    canvas.style.width = '100%';
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 56, padR = 16, padT = 18, padB = 44;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const T = res.T;
+    const temps = [state.T1, state.T2, T];
+    let yMin = Math.min.apply(null, temps);
+    let yMax = Math.max.apply(null, temps);
+    const span = Math.max(yMax - yMin, 5);
+    yMin -= span * 0.15;
+    yMax += span * 0.15;
+
+    const Cmin = Math.max(Math.min(res.C1, res.C2), 0.0001);
+    const tauA = 15 * Math.sqrt(res.C1 / Cmin);
+    const tauB = 15 * Math.sqrt(res.C2 / Cmin);
+    const tMax = Math.max(60, 5 * Math.max(tauA, tauB));
+
+    const x = t => padL + (t / tMax) * pw;
+    const y = v => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    currentPlot = { padL, padT, pw, ph, yMin, yMax, x, y, T };
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++){
+      const yy = padT + (ph / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+    }
+    for (let i = 0; i <= 5; i++){
+      const xx = padL + (pw / 5) * i;
+      ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, padT + ph); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + ph);
+    ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 13px "Noto Sans TC", system-ui';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++){
+      const val = yMax - (yMax - yMin) * (i / 4);
+      const yy = padT + (ph / 4) * i;
+      ctx.fillText(fmt(val, 0) + '°', padL - 8, yy);
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = 0; i <= 5; i++){
+      const t = (tMax / 5) * i;
+      ctx.fillText(fmt(t, 0), padL + (pw / 5) * i, padT + ph + 7);
+    }
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 13px "Noto Sans TC", system-ui';
+    ctx.fillText('時間（示意）', padL + pw / 2, padT + ph + 25);
+
+    ctx.save();
+    ctx.translate(15, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('溫度（°C）', 0, 0);
+    ctx.restore();
+
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(padL, y(T));
+    ctx.lineTo(padL + pw, y(T));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 14px "Noto Sans TC", system-ui';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('平衡末溫 ' + fmt(T, 1) + '°C', padL + pw - 6, y(T) - 5);
+
+    function drawCurve(T0, color, tau, isDragging, dashed){
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash(dashed ? [8, 4] : []);
+      ctx.beginPath();
+      for (let t = 0; t <= tMax; t += tMax/300){
+        const v = T + (T0 - T) * Math.exp(-t / tau);
+        const xx = x(t), yy = y(v);
+        if (t === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const px = x(0), py = y(T0);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const radius = isDragging ? 8 : 5.5;
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      ctx.fill();
+      if (isDragging) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const tagText = fmt(T0, 1) + '°C';
+        ctx.font = 'bold 12px "Noto Sans TC", system-ui';
+        const tw = ctx.measureText(tagText).width + 10;
+        const bx = Math.min(padL + pw - tw, px + 10);
+        const by = Math.max(padT + 2, py - 22);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.fillRect(bx, by, tw, 20);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by, tw, 20);
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tagText, bx + 5, by + 10);
+      }
+    }
+
+    drawCurve(state.T1, '#4f46e5', tauA, dragState.active && dragState.target === 1, false);
+    drawCurve(state.T2, '#0891b2', tauB, dragState.active && dragState.target === 2, false);
+
+    const desc = `物體甲從 ${fmt(state.T1,1)}°C ${state.T1 > T ? '下降' : '上升'}至 ${fmt(T,1)}°C；` +
+      `物體乙從 ${fmt(state.T2,1)}°C ${state.T2 > T ? '下降' : '上升'}至 ${fmt(T,1)}°C。` +
+      `操作：上下鍵調整甲初溫，Alt+上下鍵調整乙初溫。`;
+    $('chartDesc').textContent = desc;
+    canvas.setAttribute('aria-label', desc);
+  }
+
+  /* ---------- 拖曳事件 ---------- */
+  const chartCanvas = $('chart');
+
+  function getCanvasPos(e) {
+    const rect = chartCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function handlePointerDown(e) {
+    if (!currentPlot) return;
+    const pos = getCanvasPos(e);
+    const px1 = currentPlot.x(0);
+    const py1 = currentPlot.y(state.T1);
+    const px2 = currentPlot.x(0);
+    const py2 = currentPlot.y(state.T2);
+    const hitRadius = 30;
+    const dist1 = Math.hypot(pos.x - px1, pos.y - py1);
+    const dist2 = Math.hypot(pos.x - px2, pos.y - py2);
+
+    if (dist1 < hitRadius && dist1 <= dist2) {
+      dragState = { active: true, target: 1 };
+      chartCanvas.setPointerCapture(e.pointerId);
+      chartCanvas.style.cursor = 'grabbing';
+      e.preventDefault();
+    } else if (dist2 < hitRadius) {
+      dragState = { active: true, target: 2 };
+      chartCanvas.setPointerCapture(e.pointerId);
+      chartCanvas.style.cursor = 'grabbing';
+      e.preventDefault();
+    }
+  }
+
+  function handlePointerMove(e) {
+    if (!currentPlot) return;
+    const pos = getCanvasPos(e);
+
+    if (!dragState.active) {
+      const px1 = currentPlot.x(0);
+      const py1 = currentPlot.y(state.T1);
+      const px2 = currentPlot.x(0);
+      const py2 = currentPlot.y(state.T2);
+      const hitRadius = 30;
+      const dist1 = Math.hypot(pos.x - px1, pos.y - py1);
+      const dist2 = Math.hypot(pos.x - px2, pos.y - py2);
+      chartCanvas.style.cursor = (dist1 < hitRadius || dist2 < hitRadius) ? 'grab' : 'default';
+      return;
+    }
+
+    if (e.cancelable) e.preventDefault();
+
+    const py = pos.y;
+    const clampedPy = Math.max(currentPlot.padT, Math.min(currentPlot.padT + currentPlot.ph, py));
+    let newTemp = currentPlot.yMin + (currentPlot.padT + currentPlot.ph - clampedPy) / currentPlot.ph * (currentPlot.yMax - currentPlot.yMin);
+    newTemp = Math.round(newTemp * 10) / 10;
+
+    if (dragState.target === 1) {
+      state.T1 = newTemp;
+      $('T1').value = newTemp;
+      $('T1').classList.remove('invalid');
+    } else if (dragState.target === 2) {
+      state.T2 = newTemp;
+      $('T2').value = newTemp;
+      $('T2').classList.remove('invalid');
+    }
+
+    scheduleDragRender();
+  }
+
+  function handlePointerUp(e) {
+    if (dragState.active) {
+      dragState.active = false;
+      chartCanvas.style.cursor = 'default';
+      if (chartCanvas.hasPointerCapture(e.pointerId)) {
+        chartCanvas.releasePointerCapture(e.pointerId);
+      }
+      render();
+    }
+  }
+
+  chartCanvas.addEventListener('pointerdown', handlePointerDown);
+  chartCanvas.addEventListener('pointermove', handlePointerMove);
+  chartCanvas.addEventListener('pointerup', handlePointerUp);
+  chartCanvas.addEventListener('pointercancel', handlePointerUp);
+
+  chartCanvas.addEventListener('keydown', e => {
+    if (!currentPlot) return;
+    const step = e.shiftKey ? 5 : 1;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+      const dir = e.key === 'ArrowUp' ? 1 : -1;
+      if (e.altKey){
+        state.T2 = Math.round((state.T2 + dir * step) * 10) / 10;
+        $('T2').value = state.T2;
+      } else {
+        state.T1 = Math.round((state.T1 + dir * step) * 10) / 10;
+        $('T1').value = state.T1;
+      }
+      render();
+      e.preventDefault();
+    }
+  });
+
+  /* ---------- 主渲染 ---------- */
+  function render(){
+    const res = compute();
+    lastResult = res;
+
+    if (!res){
+      $('equation').innerHTML = '<p class="warn">請輸入有效的質量與比熱（m×S 不可全為 0）。</p>';
+      $('answer').innerHTML = '';
+      $('tips').innerHTML = '';
+      $('flow').innerHTML = '<div class="empty-state">請輸入有效參數後顯示能量流向</div>';
+      const canvas = $('chart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(240, canvas.parentElement.getBoundingClientRect().width - 16);
+      canvas.width = W * dpr; canvas.height = 265 * dpr;
+      canvas.style.height = '265px';
+      canvas.style.width = '100%';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,W,265);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 15px "Noto Sans TC", system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('請輸入有效參數', W/2, 132);
+      return;
+    }
+
+    if (!state.adiabatic){
+      $('rAbsorbNote').textContent = `被吸收比例 = 1 − r = ${Math.round((1 - state.r) * 100)}%`;
+    }
+
+    renderEquation(res);
+    renderAnswer(res);
+    renderTips(res);
+    renderLegend();
+    renderFlow(res);
+    drawChart(res);
+  }
+
+  /* ---------- 列式工具列 ---------- */
+  $('toggleStepsBtn').addEventListener('click', () => {
+    showDetailSteps = !showDetailSteps;
+    $('toggleStepsBtn').textContent = showDetailSteps ? '收合化簡步驟' : '展開化簡步驟';
+    if (lastResult) renderEquation(lastResult);
+  });
+
+  $('copyEqBtn').addEventListener('click', async () => {
+    if (!lastResult) return;
+    const txt = buildEquationText(lastResult);
+    const btn = $('copyEqBtn');
+    const orig = btn.textContent;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(txt);
+        ok = true;
+      }
+    } catch(e){}
+    if (!ok){
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.cssText = 'position:fixed; top:-9999px; left:-9999px;';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+    }
+    btn.textContent = ok ? '✓ 已複製' : '✗ 複製失敗';
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+
+  /* ---------- 自我演練邏輯 ---------- */
+  let curGroup = 0;
+  let curQ = 0;
+  let selectedChoice = null;
+  const solvedSet = loadSolvedSet();
+
+  function switchTab(tabName){
+    clearTimeout(autoNextTimer);
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    $('view-sim').classList.toggle('hidden', tabName !== 'sim');
+    $('view-drill').classList.toggle('hidden', tabName !== 'drill');
+    if (tabName === 'sim' && lastResult){
+      requestAnimationFrame(() => drawChart(lastResult));
+    } else if (tabName === 'drill'){
+      const q = DRILL_GROUPS[curGroup].questions[curQ];
+      requestAnimationFrame(() => drawDrillChart(q.chart || null));
+    }
+  }
+
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function drawDrillChart(cfg){
+    const box = $('qChartBox');
+    if (!cfg){
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    $('qChartLegend').textContent = cfg.note || '';
+
+    const canvas = $('qChartCanvas');
+    const rect = box.getBoundingClientRect();
+    const W = Math.max(260, rect.width - 24);
+    const H = 230;
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + 'px';
+    canvas.style.width = '100%';
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 56, padR = 24, padT = 18, padB = 40;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const vals = [cfg.T1, cfg.T2, cfg.Teq];
+    if (cfg.TeqIdeal !== undefined) vals.push(cfg.TeqIdeal);
+    let yMin = Math.min.apply(null, vals);
+    let yMax = Math.max.apply(null, vals);
+    const span = Math.max(yMax - yMin, 10);
+    yMin = Math.floor((yMin - span * 0.22) / 5) * 5;
+    yMax = Math.ceil((yMax + span * 0.22) / 5) * 5;
+
+    const tMax = cfg.tMax || 60;
+    const tEq = cfg.tEq || 40;
+    const x = t => padL + (t / tMax) * pw;
+    const y = v => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++){
+      const yy = padT + (ph / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i++){
+      const xx = padL + (pw / 6) * i;
+      ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, padT + ph); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + ph);
+    ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 12px "Noto Sans TC", system-ui';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++){
+      const val = yMax - (yMax - yMin) * (i / 4);
+      const yy = padT + (ph / 4) * i;
+      ctx.fillText(Math.round(val) + '°C', padL - 8, yy);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = 0; i <= 6; i++){
+      const t = (tMax / 6) * i;
+      ctx.fillText(Math.round(t) + 's', padL + (pw / 6) * i, padT + ph + 6);
+    }
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x(tEq), padT);
+    ctx.lineTo(x(tEq), padT + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (cfg.TeqIdeal !== undefined){
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y(cfg.TeqIdeal));
+      ctx.lineTo(padL + pw, y(cfg.TeqIdeal));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 12px "Noto Sans TC", system-ui';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('理想絕熱 ' + cfg.TeqIdeal + '°C', padL + pw - 4, y(cfg.TeqIdeal) - 3);
+    }
+
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(padL, y(cfg.Teq));
+    ctx.lineTo(padL + pw, y(cfg.Teq));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (cfg.showTeq){
+      ctx.fillStyle = '#047857';
+      ctx.font = 'bold 13px "Noto Sans TC", system-ui';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('平衡線 ' + cfg.Teq + '°C', padL + pw - 4, y(cfg.Teq) - 4);
+    }
+
+    const mA = Math.max(cfg.mA || 1, 1), mB = Math.max(cfg.mB || 1, 1);
+    const expA = 1.6 + Math.log10(mA / mB) * 0.4;
+    const expB = 1.6 + Math.log10(mB / mA) * 0.4;
+
+    function plotCurve(T0, color, label, isTop, expo, dashed){
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.setLineDash(dashed ? [8, 4] : []);
+      ctx.beginPath();
+      for (let t = 0; t <= tMax; t += 0.5){
+        let v;
+        if (t >= tEq) v = cfg.Teq;
+        else {
+          const u = t / tEq;
+          v = cfg.Teq + (T0 - cfg.Teq) * Math.pow(1 - u, expo);
+        }
+        const xx = x(t), yy = y(v);
+        if (t === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x(0), y(T0), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 13px "Noto Sans TC", system-ui';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = isTop ? 'bottom' : 'top';
+      const labelY = isTop ? Math.max(padT + 14, y(T0) - 6) : Math.min(padT + ph - 16, y(T0) + 6);
+      ctx.fillText(label, x(0) + 10, labelY);
+    }
+
+    plotCurve(cfg.T1, '#4f46e5', cfg.labelA, true, expA, false);
+    plotCurve(cfg.T2, '#0891b2', cfg.labelB, false, expB, false);
+
+    canvas.setAttribute('aria-label',
+      `溫度時間曲線圖：${cfg.labelA} 從 ${cfg.T1}°C 變化，${cfg.labelB} 從 ${cfg.T2}°C 變化，最終於 ${cfg.Teq}°C 達熱平衡。`
+    );
+  }
+
+  function renderDrill(focusInput){
+    clearTimeout(autoNextTimer);
+    const grp = DRILL_GROUPS[curGroup];
+    const q = grp.questions[curQ];
+
+    $('drillGroupTitle').innerHTML = grp.title +
+      (wrongOnly ? '<span class="wrong-only-badge">只練錯題</span>' : '');
+    $('drillProgress').textContent = `已完成 ${solvedSet.size} / ${TOTAL_Q} 題`;
+
+    $('groupList').innerHTML = DRILL_GROUPS.map((g, idx) => {
+      let doneCnt = 0;
+      g.questions.forEach((_, qIdx) => {
+        if (solvedSet.has(`${idx}-${qIdx}`)) doneCnt++;
+      });
+      return `<button type="button" class="group-btn ${idx===curGroup?'active':''}" data-g="${idx}">
+        <span>${g.title}</span>
+        <span class="group-badge">${doneCnt}/${g.questions.length}</span>
+      </button>`;
+    }).join('');
+
+    $('qPills').innerHTML = grp.questions.map((_, idx) => {
+      const isDone = solvedSet.has(`${curGroup}-${idx}`);
+      const hasWrong = (wrongCount[`${curGroup}-${idx}`] || 0) > 0 && !isDone;
+      const dim = wrongOnly && !hasWrong;
+      return `<button type="button" class="q-pill ${idx===curQ?'active':''} ${isDone?'done':''} ${dim?'dim':''}"
+        data-q="${idx}" ${dim?'disabled':''}>
+        第 ${idx+1} 題${isDone?' ✓':''}
+      </button>`;
+    }).join('');
+
+    $('qTag').textContent = q.tag;
+    $('qText').textContent = q.text;
+    selectedChoice = null;
+    requestAnimationFrame(() => drawDrillChart(q.chart || null));
+
+    if (q.type === 'number'){
+      $('inputArea').innerHTML = `
+        <div class="ans-box">
+          <input type="number" step="any" id="userNumInput" class="ans-input" placeholder="請輸入數值" aria-label="答案數值">
+          <span class="ans-unit">${q.unit}</span>
+        </div>`;
+      const inp = $('userNumInput');
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+      if (focusInput) requestAnimationFrame(() => inp.focus());
+    } else {
+      $('inputArea').innerHTML = `<div class="choice-row">` +
+        q.choices.map(c => `<button type="button" class="choice-btn" data-val="${c}">${c}</button>`).join('') +
+        `</div>`;
+    }
+
+    const fb = $('feedback');
+    fb.className = 'feedback hidden';
+    fb.innerHTML = '';
+    delete fb.dataset.viewedSolution;
+
+    $('prevQBtn').disabled = (curGroup === 0 && curQ === 0);
+    $('nextQBtn').disabled = (curGroup === DRILL_GROUPS.length - 1 && curQ === grp.questions.length - 1);
+  }
+
+  $('groupList').addEventListener('click', e => {
+    const btn = e.target.closest('.group-btn');
+    if (!btn) return;
+    curGroup = parseInt(btn.dataset.g, 10);
+    curQ = 0;
+    if (wrongOnly){
+      const firstWrong = DRILL_GROUPS[curGroup].questions.findIndex((_, qi) => {
+        const k = `${curGroup}-${qi}`;
+        return (wrongCount[k] || 0) > 0 && !solvedSet.has(k);
+      });
+      if (firstWrong >= 0) curQ = firstWrong;
+    }
+    renderDrill(false);
+  });
+
+  $('qPills').addEventListener('click', e => {
+    const btn = e.target.closest('.q-pill');
+    if (!btn || btn.disabled) return;
+    curQ = parseInt(btn.dataset.q, 10);
+    renderDrill(true);
+  });
+
+  $('inputArea').addEventListener('click', e => {
+    const btn = e.target.closest('.choice-btn');
+    if (!btn) return;
+    $('inputArea').querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedChoice = btn.dataset.val;
+  });
+
+  function goNextQuestion(){
+    const grp = DRILL_GROUPS[curGroup];
+    if (wrongOnly){
+      for (let g = curGroup; g < DRILL_GROUPS.length; g++){
+        const startQ = (g === curGroup) ? curQ + 1 : 0;
+        for (let q = startQ; q < DRILL_GROUPS[g].questions.length; q++){
+          const k = `${g}-${q}`;
+          if ((wrongCount[k] || 0) > 0 && !solvedSet.has(k)){
+            curGroup = g;
+            curQ = q;
+            renderDrill(true);
+            return;
+          }
+        }
+      }
+      return;
+    }
+    if (curQ < grp.questions.length - 1){ curQ++; renderDrill(true); }
+    else if (curGroup < DRILL_GROUPS.length - 1){ curGroup++; curQ = 0; renderDrill(true); }
+  }
+
+  function checkAnswer(){
+    clearTimeout(autoNextTimer);
+    const grp = DRILL_GROUPS[curGroup];
+    const q = grp.questions[curQ];
+    const fb = $('feedback');
+
+    let isCorrect = false;
+    if (q.type === 'number'){
+      const val = parseFloat($('userNumInput').value);
+      if (isNaN(val)){
+        fb.className = 'feedback err';
+        fb.innerHTML = '請先輸入數字再送出作答。';
+        return;
+      }
+      // 國中理化題組精準容差 0.05（避免大數值 2% 誤差過寬）
+      isCorrect = Math.abs(val - q.answer) <= 0.05;
+    } else {
+      if (!selectedChoice){
+        fb.className = 'feedback err';
+        fb.innerHTML = '請先點選一個選項再送出作答。';
+        return;
+      }
+      isCorrect = (selectedChoice === q.answer);
+    }
+
+    if (isCorrect){
+      const viewed = fb.dataset.viewedSolution === '1';
+      if (!viewed){
+        solvedSet.add(`${curGroup}-${curQ}`);
+        saveSolvedSet(solvedSet);
+      }
+      $('drillProgress').textContent = `已完成 ${solvedSet.size} / ${TOTAL_Q} 題`;
+      fb.className = 'feedback ok';
+      fb.innerHTML = `✓ 答對了！正確答案：<strong>${q.answer}${q.unit ? ' ' + q.unit : ''}</strong>
+        <div class="sol-step">解析：${q.solution}</div>` +
+        (viewed ? `<span class="hint">ℹ 因已看過詳解，本題不計入完成進度。</span>` : '');
+      const pill = $('qPills').querySelector(`.q-pill[data-q="${curQ}"]`);
+      if (pill){ pill.classList.add('done'); pill.textContent = `第 ${curQ+1} 題 ✓`; }
+      const gBtn = $('groupList').querySelector(`.group-btn[data-g="${curGroup}"]`);
+      if (gBtn){
+        let doneCnt = 0;
+        grp.questions.forEach((_, idx) => { if (solvedSet.has(`${curGroup}-${idx}`)) doneCnt++; });
+        gBtn.querySelector('.group-badge').textContent = `${doneCnt}/${grp.questions.length}`;
+      }
+      // 給予充足時間閱讀解析再自動切換下一題
+      autoNextTimer = setTimeout(goNextQuestion, 2400);
+    } else {
+      const key = `${curGroup}-${curQ}`;
+      wrongCount[key] = (wrongCount[key] || 0) + 1;
+      saveWrongCount();
+      fb.className = 'feedback err';
+      fb.innerHTML = `✗ 再算算看！<span class="hint">提示：${q.hint || '先列出 H吸 與 H放 的關係式。'}</span>`;
+    }
+  }
+
+  $('checkBtn').addEventListener('click', checkAnswer);
+
+  $('showSolBtn').addEventListener('click', () => {
+    clearTimeout(autoNextTimer);
+    const q = DRILL_GROUPS[curGroup].questions[curQ];
+    const fb = $('feedback');
+    fb.className = 'feedback ok';
+    fb.innerHTML = `參考答案：<strong>${q.answer}${q.unit ? ' ' + q.unit : ''}</strong>
+      <div class="sol-step">詳解：${q.solution}</div>
+      <span class="hint">ℹ 此題尚未計入完成進度，請自行作答驗證。</span>`;
+    fb.dataset.viewedSolution = '1';
+  });
+
+  $('loadToSimBtn').addEventListener('click', () => {
+    const q = DRILL_GROUPS[curGroup].questions[curQ];
+    if (!q.sim) return;
+    const sim = Object.assign({}, q.sim);
+    applyStateToUI(sim);
+    switchTab('sim');
+    const tag = q.tag || '';
+    if (/求.*質量|逆推.*質量|求.*m\b/.test(tag) || /求.*比熱|逆推.*比熱/.test(tag)){
+      const note = document.createElement('p');
+      note.style.cssText = 'margin-top:10px; padding:8px 12px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; color:#92400e; font-size:0.9rem; font-weight:600;';
+      note.textContent = 'ℹ 題目所求為質量或比熱，模擬器數值僅為等效示意，請以列式驗證為準。';
+      $('answer').appendChild(note);
+    }
+  });
+
+  $('prevQBtn').addEventListener('click', () => {
+    if (curQ > 0) curQ--;
+    else if (curGroup > 0){ curGroup--; curQ = DRILL_GROUPS[curGroup].questions.length - 1; }
+    renderDrill(true);
+  });
+
+  $('nextQBtn').addEventListener('click', () => {
+    if (curQ < DRILL_GROUPS[curGroup].questions.length - 1) curQ++;
+    else if (curGroup < DRILL_GROUPS.length - 1){ curGroup++; curQ = 0; }
+    renderDrill(true);
+  });
+
+  $('resetProgressBtn').addEventListener('click', () => {
+    if (solvedSet.size === 0 && Object.keys(wrongCount).length === 0) return;
+    if (!confirm('確定要重置所有作答進度與錯題紀錄嗎？')) return;
+    solvedSet.clear();
+    saveSolvedSet(solvedSet);
+    Object.keys(wrongCount).forEach(k => delete wrongCount[k]);
+    saveWrongCount();
+    wrongOnly = false;
+    $('wrongOnlyBtn').textContent = '只練錯題';
+    $('wrongOnlyBtn').style.background = '';
+    $('wrongOnlyBtn').style.borderColor = '';
+    renderDrill(false);
+  });
+
+  $('exportProgressBtn').addEventListener('click', () => {
+    const data = { version: 1, solved: Array.from(solvedSet), wrongCount };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jim-heat-progress-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  $('importProgressBtn').addEventListener('click', () => $('importFile').click());
+
+  $('importFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (data.solved && Array.isArray(data.solved)){
+          data.solved.forEach(k => solvedSet.add(k));
+          saveSolvedSet(solvedSet);
+        }
+        if (data.wrongCount && typeof data.wrongCount === 'object'){
+          Object.assign(wrongCount, data.wrongCount);
+          saveWrongCount();
+        }
+        renderDrill(false);
+        alert('進度已匯入！');
+      } catch(err){
+        alert('檔案格式錯誤，無法匯入。');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  $('wrongOnlyBtn').addEventListener('click', () => {
+    if (!wrongOnly){
+      const unsolvedWrong = Object.keys(wrongCount).filter(k => (wrongCount[k] || 0) > 0 && !solvedSet.has(k));
+      if (unsolvedWrong.length === 0){
+        alert('目前沒有尚未訂正的錯題喔！');
+        return;
+      }
+      wrongOnly = true;
+      // 自動跳到第一題未訂正的錯題
+      outer: for (let g = 0; g < DRILL_GROUPS.length; g++){
+        for (let q = 0; q < DRILL_GROUPS[g].questions.length; q++){
+          const k = `${g}-${q}`;
+          if ((wrongCount[k] || 0) > 0 && !solvedSet.has(k)){
+            curGroup = g;
+            curQ = q;
+            break outer;
+          }
+        }
+      }
+    } else {
+      wrongOnly = false;
+    }
+    $('wrongOnlyBtn').textContent = wrongOnly ? '✓ 只練錯題（開）' : '只練錯題';
+    $('wrongOnlyBtn').style.background = wrongOnly ? '#fef3c7' : '';
+    $('wrongOnlyBtn').style.borderColor = wrongOnly ? '#fcd34d' : '';
+    renderDrill(false);
+  });
+
+  /* ---------- 預設情境與材質快選綁定 ---------- */
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (p) applyStateToUI(Object.assign({}, p));
+    });
+  });
+
+  document.querySelectorAll('.mat-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      if (!e.target.value) return;
+      const val = parseFloat(e.target.value);
+      const target = e.target.dataset.target;
+      const inputId = target === '1' ? 'S1' : 'S2';
+      state[inputId] = val;
+      $(inputId).value = val;
+      $(inputId).classList.remove('invalid');
+      render();
+    });
+  });
+
+  /* ---------- 事件綁定 ---------- */
+  bindNumber('m1', false);
+  bindNumber('S1', false);
+  bindNumber('T1', true);
+  bindNumber('m2', false);
+  bindNumber('S2', false);
+  bindNumber('T2', true);
+
+  document.querySelectorAll('input[name=mode]').forEach(r => {
+    r.addEventListener('change', e => {
+      state.adiabatic = (e.target.value === 'adiabatic');
+      $('r-wrap').classList.toggle('hidden', state.adiabatic);
+      syncModeLabels();
+      render();
+    });
+  });
+  syncModeLabels();
+
+  $('r').addEventListener('input', e => {
+    state.r = parseFloat(e.target.value);
+    $('rOut').textContent = Math.round(state.r * 100) + '%';
+    $('rAbsorbNote').textContent = `被吸收比例 = 1 − r = ${Math.round((1 - state.r) * 100)}%`;
+    render();
+  });
+
+  $('reset').addEventListener('click', () => {
+    applyStateToUI(Object.assign({}, DEFAULT_STATE));
+    const btn = $('reset');
+    btn.textContent = '✓ 已重設為冷熱水混合範例';
+    btn.classList.add('reset-done');
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      btn.textContent = '重設範例（冷熱水混合）';
+      btn.classList.remove('reset-done');
+    }, 1400);
+  });
+
+  let rafId = null;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      if (lastResult && !$('view-sim').classList.contains('hidden')){
+        drawChart(lastResult);
+      } else if (!$('view-drill').classList.contains('hidden')){
+        const q = DRILL_GROUPS[curGroup].questions[curQ];
+        const box = $('qChartBox');
+        if (q.chart && !box.classList.contains('hidden')) drawDrillChart(q.chart);
+      }
+    });
+  });
+  ro.observe(document.querySelector('.chart-wrap'));
+  ro.observe($('qChartBox'));
+
+  function loadFromURL(){
+    const p = new URLSearchParams(location.search);
+    const norm = {};
+    p.forEach((v, k) => { norm[k.toLowerCase()] = v; });
+
+    ['m1','S1','T1','m2','S2','T2'].forEach(k => {
+      const key = k.toLowerCase();
+      if (key in norm){
+        const v = parseFloat(norm[key]);
+        if (!isNaN(v)){
+          state[k] = v;
+          $(k).value = v;
+          if (k === 'S1') syncMaterialSelect('1', v);
+          if (k === 'S2') syncMaterialSelect('2', v);
+        }
+      }
+    });
+
+    const modeVal = (norm.mode || '').toLowerCase();
+    if (modeVal === 'nonadiabatic' || modeVal === 'adiabatic'){
+      state.adiabatic = (modeVal === 'adiabatic');
+      const radio = document.querySelector(`input[name=mode][value="${modeVal}"]`);
+      if (radio) radio.checked = true;
+      $('r-wrap').classList.toggle('hidden', state.adiabatic);
+      syncModeLabels();
+    }
+
+    const rKey = ('r' in norm) ? 'r' : (('eta' in norm) ? 'eta' : null);
+    if (rKey){
+      const v = parseFloat(norm[rKey]);
+      if (!isNaN(v)){
+        state.r = Math.min(0.9, Math.max(0, v));
+        $('r').value = state.r;
+        $('rOut').textContent = Math.round(state.r * 100) + '%';
+      }
+    }
+  }
+
+  /* ---------- 全螢幕與分享連結 ---------- */
+  $('fullscreenBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ 退出全螢幕' : '⛶ 全螢幕投影';
+  });
+
+  $('copyLinkBtn').addEventListener('click', async () => {
+    const url = new URL(location.href);
+    url.searchParams.set('m1', state.m1);
+    url.searchParams.set('S1', state.S1);
+    url.searchParams.set('T1', state.T1);
+    url.searchParams.set('m2', state.m2);
+    url.searchParams.set('S2', state.S2);
+    url.searchParams.set('T2', state.T2);
+    url.searchParams.set('mode', state.adiabatic ? 'adiabatic' : 'nonadiabatic');
+    if (!state.adiabatic) url.searchParams.set('r', state.r);
+    else url.searchParams.delete('r');
+
+    const btn = $('copyLinkBtn');
+    const orig = btn.textContent;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(url.toString());
+        ok = true;
+      }
+    } catch(e){}
+    if (!ok){
+      const ta = document.createElement('textarea');
+      ta.value = url.toString();
+      ta.style.cssText = 'position:fixed; top:-9999px; left:-9999px;';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+    }
+    btn.textContent = ok ? '✓ 已複製連結' : '✗ 複製失敗';
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+
+  /* ---------- 演練區鍵盤快捷支援（選擇題 1~3 選取 + Enter 送出） ---------- */
+  document.addEventListener('keydown', e => {
+    if ($('view-drill').classList.contains('hidden')) return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const q = DRILL_GROUPS[curGroup].questions[curQ];
+    if (q.type === 'choice' && ['1','2','3'].includes(e.key)){
+      const idx = parseInt(e.key, 10) - 1;
+      const btns = $('inputArea').querySelectorAll('.choice-btn');
+      if (btns[idx]){
+        btns.forEach(b => b.classList.remove('selected'));
+        btns[idx].classList.add('selected');
+        selectedChoice = btns[idx].dataset.val;
+      }
+    } else if (q.type === 'choice' && e.key === 'Enter'){
+      checkAnswer();
+    }
+  });
+
+  loadFromURL();
+  render();
+  renderDrill(false);
+})();
+</script>
+</body>
+</html>

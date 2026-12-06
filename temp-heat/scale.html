@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jim 理化｜溫標原理與自訂溫標線段比</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-size: 18px;
+    background:
+      radial-gradient(circle at 16% 0%, #dbeafe 0%, transparent 46%),
+      radial-gradient(circle at 92% 12%, #dcfce7 0%, transparent 42%),
+      #f8fafc;
+    color: #0f172a;
+    min-height: 100vh;
+    padding: 28px 18px 72px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    max-width: 1120px;
+    margin: 0 auto 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .title-area { text-align: left; }
+
+  .badge {
+    display: inline-block;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+
+  header .sub {
+    color: #475569;
+    font-size: 1.08rem;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .open-practice-btn {
+    font: inherit;
+    font-size: 1.12rem;
+    font-weight: 800;
+    padding: 15px 24px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    transition: transform 0.12s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .open-practice-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.36);
+  }
+
+  .open-practice-btn:active { transform: scale(0.98); }
+
+  .open-practice-btn:focus-visible,
+  .preset-btn:focus-visible,
+  .reset-scale-btn:focus-visible,
+  .tab-btn:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 22px;
+    max-width: 1120px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    header { flex-direction: column; text-align: center; }
+    .title-area { text-align: center; }
+    .grid { grid-template-columns: 1fr; }
+    .thermo-card { max-width: 360px; margin: 0 auto; width: 100%; }
+  }
+
+  .col { display: grid; gap: 22px; }
+
+  .card {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 24px;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .thermo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .thermo-card svg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+  }
+
+  .readout {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 1.12rem;
+    color: #0f172a;
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    padding: 11px 18px;
+    border-radius: 18px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .range-note {
+    font-size: 0.92rem;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  h2 {
+    font-size: 1.32rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.35;
+  }
+
+  .demo-bar {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .demo-bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .demo-label {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preset-btn {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-btn:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .slider {
+    width: 100%;
+    height: 8px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+
+  .custom-scale-panel {
+    background: #fefce8;
+    border: 1.5px solid #fde047;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+  }
+
+  .custom-scale-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .custom-scale-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #854d0e;
+  }
+
+  .reset-scale-btn {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #eab308;
+    background: #ffffff;
+    color: #854d0e;
+    cursor: pointer;
+  }
+
+  .reset-scale-btn:hover { background: #fef9c3; }
+
+  .custom-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .custom-inputs { grid-template-columns: 1fr; }
+  }
+
+  .mini-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #713f12;
+  }
+
+  .mini-field input {
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 9px 12px;
+    border: 1.5px solid #facc15;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+  }
+
+  .mini-field input:focus {
+    outline: none;
+    border-color: #ca8a04;
+  }
+
+  .mini-field input[aria-invalid="true"] {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+
+  .scale-status {
+    margin-top: 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #166534;
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 9px 14px;
+    line-height: 1.55;
+  }
+
+  .scale-status.error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .seg-layout {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 820px) {
+    .seg-layout { grid-template-columns: 1fr; }
+  }
+
+  .seg-svg {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .seg-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .formula-card {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 16px 18px;
+    color: #0f172a;
+  }
+
+  .formula-card-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin-bottom: 10px;
+  }
+
+  .formula-math-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.18;
+    margin: 0 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .frac.italic {
+    font-family: "Times New Roman", Georgia, serif;
+  }
+
+  .frac.italic .num i,
+  .frac.italic .den i {
+    font-style: italic;
+  }
+
+  .frac .num {
+    padding: 0 7px 3px;
+    border-bottom: 2px solid currentColor;
+    text-align: center;
+  }
+
+  .frac .den {
+    padding: 3px 7px 0;
+    text-align: center;
+  }
+
+  .frac.sm { font-size: 1.05rem; }
+  .frac.sm .num { padding: 0 5px 2px; }
+  .frac.sm .den { padding: 2px 5px 0; }
+
+  .eq-sign { font-weight: 800; margin: 0 4px; }
+
+  .derivation-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: #334155;
+  }
+
+  .derivation-box p + p { margin-top: 10px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    padding: 3px 10px;
+    border-radius: 8px;
+    vertical-align: middle;
+  }
+
+  .wrong-box {
+    margin-top: 14px;
+    border: 1.5px dashed #fecaca;
+    background: #fef2f2;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #7f1d1d;
+  }
+
+  .wrong-box strong { color: #b91c1c; }
+
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .step-list {
+    list-style: none;
+    counter-reset: calc-step;
+    margin-top: 4px;
+  }
+
+  .step-list li {
+    counter-increment: calc-step;
+    position: relative;
+    padding-left: 36px;
+    margin-bottom: 14px;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-list li:last-child { margin-bottom: 0; }
+
+  .step-list li::before {
+    content: counter(calc-step);
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 0.95rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .math-chip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #e2e8f0;
+    padding: 4px 11px;
+    border-radius: 9px;
+    vertical-align: middle;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-area">
+    <div class="badge">JIM 理化｜溫度與熱量</div>
+    <h1>攝氏 ↔ 華氏 ↔ 自訂溫標 原理</h1>
+    <p class="sub">同步溫度計對照・垂直線段比例推導・自訂溫標與分數帶入</p>
+  </div>
+  <button type="button" class="open-practice-btn" id="openPracticeBtn">
+    <span>即時換算與任務挑戰</span>
+    <span>↗</span>
+  </button>
+</header>
+
+<main class="grid">
+
+  <section class="card thermo-card">
+    <svg id="thermo" viewBox="0 0 340 520" aria-label="攝氏與華氏溫度計"></svg>
+    <div class="readout" id="readout" aria-live="polite"></div>
+    <p class="range-note">溫度計刻度：-40 °C ~ 100 °C（-40 °F ~ 212 °F）；-40 °C 與 -40 °F 為同一點</p>
+  </section>
+
+  <div class="col">
+
+    <section class="card">
+      <h2>一、溫標原理：垂直線段比與自訂溫標</h2>
+
+      <div class="demo-bar">
+        <div class="demo-bar-top">
+          <span class="demo-label">講解示範刻度調整：</span>
+          <div class="presets">
+            <button type="button" class="preset-btn" data-c="-40">-40 °C 重合點</button>
+            <button type="button" class="preset-btn" data-c="0">0 °C 冰點</button>
+            <button type="button" class="preset-btn" data-c="25">25 °C 室溫</button>
+            <button type="button" class="preset-btn" data-c="66">66 °C 範例</button>
+            <button type="button" class="preset-btn" data-c="100">100 °C 沸點</button>
+          </div>
+        </div>
+        <input type="range" id="slider" min="-40" max="100" step="1" value="66" class="slider" aria-label="示範溫度滑桿">
+      </div>
+
+      <div class="custom-scale-panel">
+        <div class="custom-scale-head">
+          <span class="custom-scale-title">★ 自訂溫標設定（以 1 大氣壓純水冰沸點定義）</span>
+          <button type="button" class="reset-scale-btn" id="resetScaleBtn">重設為 0 ~ 100 °J</button>
+        </div>
+        <div class="custom-inputs">
+          <label class="mini-field">
+            <span>溫標單位／符號</span>
+            <input type="text" id="scaleUnit" value="°J" maxlength="10" placeholder="例：°J、°X">
+          </label>
+          <label class="mini-field">
+            <span>冰點讀數（0 °C 時）</span>
+            <input type="number" id="scaleIce" value="0" step="1">
+          </label>
+          <label class="mini-field">
+            <span>沸點讀數（100 °C 時）</span>
+            <input type="number" id="scaleBoil" value="100" step="1">
+          </label>
+        </div>
+        <div class="scale-status" id="scaleStatus"></div>
+      </div>
+
+      <div class="seg-layout">
+        <svg id="segDiagram" class="seg-svg" viewBox="0 0 380 360" aria-label="垂直攝氏、華氏與自訂溫標線段比例圖"></svg>
+
+        <div class="seg-side">
+          <div class="formula-card">
+            <div class="formula-card-title">垂直線段比例式（局部長 ÷ 全長）</div>
+            <div class="formula-math-row" id="generalRatioBox"></div>
+          </div>
+
+          <div class="formula-card" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="formula-card-title" style="color:#15803d;">代入目前溫度數值</div>
+            <div class="formula-math-row" id="liveRatioBox" style="color:#166534;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="derivation-box" id="derivationText"></div>
+      <div class="wrong-box" id="wrongExample"></div>
+    </section>
+
+    <section class="card">
+      <h2>二、帶入公式計算過程示範</h2>
+      <div class="mode-tabs">
+        <button type="button" class="tab-btn active" id="tabC2F">°C → °F</button>
+        <button type="button" class="tab-btn" id="tabF2C">°F → °C</button>
+        <button type="button" class="tab-btn" id="tabC2X">°C → 自訂溫標</button>
+        <button type="button" class="tab-btn" id="tabX2C">自訂溫標 → °C</button>
+      </div>
+      <div class="derivation-box">
+        <ol class="step-list" id="calcSteps"></ol>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const TUBE_TOP = 44;
+  const TUBE_BOTTOM = 444;
+  const C_MIN = -40;
+  const C_MAX = 100;
+  const CX = 155;
+  const TUBE_X = 145;
+  const TUBE_W = 20;
+
+  const yOfC = c =>
+    TUBE_BOTTOM - ((c - C_MIN) / (C_MAX - C_MIN)) * (TUBE_BOTTOM - TUBE_TOP);
+
+  const fmt = v => {
+    const r = Math.round(v * 10) / 10;
+    return Object.is(r, -0) ? 0 : r;
+  };
+
+  function fracHTML(num, den, extraClass) {
+    const cls = extraClass ? `frac ${extraClass}` : "frac";
+    return `<span class="${cls}"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+  }
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  const svg = document.getElementById("thermo");
+  const segSvg = document.getElementById("segDiagram");
+  const generalRatioBox = document.getElementById("generalRatioBox");
+  const liveRatioBox = document.getElementById("liveRatioBox");
+  const derivationText = document.getElementById("derivationText");
+  const wrongExample = document.getElementById("wrongExample");
+  const slider = document.getElementById("slider");
+  const readout = document.getElementById("readout");
+  const calcSteps = document.getElementById("calcSteps");
+  const scaleStatus = document.getElementById("scaleStatus");
+
+  const scaleUnitInput = document.getElementById("scaleUnit");
+  const scaleIceInput = document.getElementById("scaleIce");
+  const scaleBoilInput = document.getElementById("scaleBoil");
+  const resetScaleBtn = document.getElementById("resetScaleBtn");
+
+  const tabBtns = {
+    C2F: document.getElementById("tabC2F"),
+    F2C: document.getElementById("tabF2C"),
+    C2X: document.getElementById("tabC2X"),
+    X2C: document.getElementById("tabX2C")
+  };
+
+  let curC = 66;
+  let stepMode = "C2F";
+
+  let customScale = { unit: "°J", ice: 0, boil: 100 };
+
+  function spanX() { return customScale.boil - customScale.ice; }
+  function cToX(c) { return customScale.ice + (c / 100) * spanX(); }
+  function xToC(x) {
+    const s = spanX();
+    if (s === 0) return 0;
+    return ((x - customScale.ice) / s) * 100;
+  }
+
+  /* ---------- 溫度計 ---------- */
+  function buildThermo() {
+    svg.innerHTML = "";
+    const gTicks = el("g", {});
+
+    for (let c = C_MIN; c <= C_MAX; c += 10) {
+      const y = yOfC(c);
+      const major = c % 20 === 0;
+      gTicks.appendChild(el("line", {
+        x1: TUBE_X - (major ? 15 : 9), y1: y,
+        x2: TUBE_X, y2: y,
+        stroke: major ? "#64748b" : "#cbd5e1",
+        "stroke-width": major ? 1.8 : 1.1
+      }));
+      gTicks.appendChild(el("text", {
+        x: TUBE_X - 19, y: y + 5,
+        "text-anchor": "end",
+        "font-size": major ? 15 : 12,
+        "font-weight": major ? 800 : 600,
+        fill: major ? "#0f172a" : "#64748b"
+      }, String(c)));
+    }
+
+    for (let f = -40; f <= 212; f += 20) {
+      const c = (f - 32) * 5 / 9;
+      if (c < C_MIN - 0.001 || c > C_MAX + 0.001) continue;
+      const y = yOfC(c);
+      const major = f % 40 === 0;
+      const isShared = f === -40;
+      gTicks.appendChild(el("line", {
+        x1: TUBE_X + TUBE_W, y1: y,
+        x2: TUBE_X + TUBE_W + (major ? 15 : 9), y2: y,
+        stroke: major ? "#64748b" : "#cbd5e1",
+        "stroke-width": major ? 1.8 : 1.1
+      }));
+      gTicks.appendChild(el("text", {
+        x: TUBE_X + TUBE_W + 19, y: y + (isShared ? 20 : 5),
+        "text-anchor": "start",
+        "font-size": major ? 15 : 12,
+        "font-weight": major ? 800 : 600,
+        fill: major ? "#0f172a" : "#64748b"
+      }, String(f)));
+    }
+
+    svg.appendChild(gTicks);
+
+    svg.appendChild(el("rect", {
+      x: TUBE_X, y: TUBE_TOP,
+      width: TUBE_W, height: TUBE_BOTTOM - TUBE_TOP,
+      rx: TUBE_W / 2,
+      fill: "#ffffff", stroke: "#94a3b8", "stroke-width": 2
+    }));
+    svg.appendChild(el("circle", {
+      cx: CX, cy: 464, r: 24,
+      fill: "#ffffff", stroke: "#94a3b8", "stroke-width": 2
+    }));
+    svg.appendChild(el("rect", {
+      id: "mercury",
+      x: TUBE_X + 4, width: TUBE_W - 8,
+      y: TUBE_BOTTOM, height: 0,
+      rx: (TUBE_W - 8) / 2,
+      fill: "#ef4444"
+    }));
+    svg.appendChild(el("circle", { cx: CX, cy: 464, r: 20, fill: "#ef4444" }));
+    svg.appendChild(el("text", {
+      x: TUBE_X - 19, y: 24, "text-anchor": "end",
+      "font-size": 17, "font-weight": 800, fill: "#dc2626"
+    }, "°C"));
+    svg.appendChild(el("text", {
+      x: TUBE_X + TUBE_W + 19, y: 24, "text-anchor": "start",
+      "font-size": 17, "font-weight": 800, fill: "#2563eb"
+    }, "°F"));
+  }
+
+  function updateMerc(c) {
+    const shown = Math.max(C_MIN, Math.min(C_MAX, c));
+    const y = yOfC(shown);
+    const m = document.getElementById("mercury");
+    if (!m) return;
+    m.setAttribute("y", y);
+    m.setAttribute("height", Math.max(0, TUBE_BOTTOM - y));
+  }
+
+  /* ---------- 三軸線段圖 ---------- */
+  function renderSegDiagram() {
+    segSvg.innerHTML = "";
+
+    const Y_TOP = 64, Y_BOT = 282, H = Y_BOT - Y_TOP;
+    const xC = 96, xF = 192, xX = 288;
+
+    const s = spanX();
+    const hasValidScale = s !== 0;
+    const cClamped = Math.max(0, Math.min(100, curC));
+    const ratio = cClamped / 100;
+    const yCur = Y_BOT - ratio * H;
+
+    const fVal = curC * 9 / 5 + 32;
+    const xVal = hasValidScale ? cToX(curC) : customScale.ice;
+    const unit = customScale.unit || "°J";
+
+    const labelTop = hasValidScale ? `${fmt(customScale.boil)}${unit}` : "?";
+    const labelBot = hasValidScale ? `${fmt(customScale.ice)}${unit}` : "?";
+    const labelCur = hasValidScale ? `${fmt(xVal)}${unit}` : "—";
+    const labelSpan = hasValidScale ? `全長 ${fmt(s)}` : "全長 ?";
+
+    segSvg.appendChild(el("text", {
+      x: xC, y: 26, "text-anchor": "middle",
+      "font-size": 16, "font-weight": 800, fill: "#dc2626"
+    }, "攝氏 °C"));
+    segSvg.appendChild(el("text", {
+      x: xF, y: 26, "text-anchor": "middle",
+      "font-size": 16, "font-weight": 800, fill: "#2563eb"
+    }, "華氏 °F"));
+    segSvg.appendChild(el("text", {
+      x: xX, y: 26, "text-anchor": "middle",
+      "font-size": 16, "font-weight": 800, fill: "#7c3aed"
+    }, `自訂 ${unit}`));
+
+    [Y_TOP, Y_BOT].forEach(yRef => {
+      segSvg.appendChild(el("line", {
+        x1: xC, y1: yRef, x2: xX, y2: yRef,
+        stroke: "#cbd5e1", "stroke-width": 1.3, "stroke-dasharray": "3 3"
+      }));
+    });
+    segSvg.appendChild(el("line", {
+      x1: xC, y1: yCur, x2: xX, y2: yCur,
+      stroke: "#64748b", "stroke-width": 1.8, "stroke-dasharray": "4 4"
+    }));
+
+    [xC, xF, xX].forEach(xAxis => {
+      segSvg.appendChild(el("line", {
+        x1: xAxis, y1: Y_TOP, x2: xAxis, y2: Y_BOT,
+        stroke: "#cbd5e1", "stroke-width": 8, "stroke-linecap": "round"
+      }));
+    });
+
+    segSvg.appendChild(el("line", {
+      x1: xC, y1: yCur, x2: xC, y2: Y_BOT,
+      stroke: "#ef4444", "stroke-width": 8, "stroke-linecap": "round"
+    }));
+    segSvg.appendChild(el("line", {
+      x1: xF, y1: yCur, x2: xF, y2: Y_BOT,
+      stroke: "#2563eb", "stroke-width": 8, "stroke-linecap": "round"
+    }));
+    if (hasValidScale) {
+      segSvg.appendChild(el("line", {
+        x1: xX, y1: yCur, x2: xX, y2: Y_BOT,
+        stroke: "#7c3aed", "stroke-width": 8, "stroke-linecap": "round"
+      }));
+    }
+
+    const drawAxisPoints = (xAxis, topLbl, botLbl, curLbl, curColor, fillHex, enabled) => {
+      const pts = [
+        { y: Y_TOP, label: topLbl, color: "#334155", isCur: false },
+        { y: Y_BOT, label: botLbl, color: "#334155", isCur: false }
+      ];
+      if (enabled) pts.push({ y: yCur, label: curLbl, color: curColor, isCur: true });
+      pts.forEach(pt => {
+        segSvg.appendChild(el("circle", {
+          cx: xAxis, cy: pt.y, r: pt.isCur ? 6.5 : 4.5,
+          fill: pt.isCur ? fillHex : "#ffffff",
+          stroke: pt.color, "stroke-width": 2.2
+        }));
+        segSvg.appendChild(el("text", {
+          x: xAxis,
+          y: pt.y + (pt.y === Y_TOP ? -13 : (pt.y === Y_BOT ? 20 : -11)),
+          "text-anchor": "middle",
+          "font-size": pt.isCur ? 14 : 13,
+          "font-weight": 800,
+          fill: pt.color
+        }, pt.label));
+      });
+    };
+
+    drawAxisPoints(xC, "100°C", "0°C", `${fmt(curC)}°C`, "#dc2626", "#ef4444", true);
+    drawAxisPoints(xF, "212°F", "32°F", `${fmt(fVal)}°F`, "#1d4ed8", "#2563eb", true);
+    drawAxisPoints(xX, labelTop, labelBot, labelCur, "#6d28d9", "#7c3aed", hasValidScale);
+
+    segSvg.appendChild(el("text", {
+      x: xC, y: Y_BOT + 40, "text-anchor": "middle",
+      "font-size": 13, "font-weight": 700, fill: "#475569"
+    }, "全長 100"));
+    segSvg.appendChild(el("text", {
+      x: xF, y: Y_BOT + 40, "text-anchor": "middle",
+      "font-size": 13, "font-weight": 700, fill: "#475569"
+    }, "全長 180"));
+    segSvg.appendChild(el("text", {
+      x: xX, y: Y_BOT + 40, "text-anchor": "middle",
+      "font-size": 13, "font-weight": 800, fill: "#6d28d9"
+    }, labelSpan));
+
+    segSvg.setAttribute("aria-label",
+      `垂直線段比例圖：目前 ${fmt(curC)} °C ＝ ${fmt(fVal)} °F` +
+      (hasValidScale ? ` ＝ ${fmt(xVal)} ${unit}` : "（自訂溫標無效）"));
+  }
+
+  function renderFormulaAndDerivation() {
+    const iceShow = fmt(customScale.ice);
+    const boilShow = fmt(customScale.boil);
+    const s = spanX();
+    const spanShow = s === 0 ? "?" : fmt(s);
+    const unit = customScale.unit || "°J";
+
+    const cDiff = fmt(curC);
+    const fDiff = fmt(curC * 9 / 5 + 32 - 32);
+    const xDiff = s === 0 ? "?" : fmt(cToX(curC) - customScale.ice);
+
+    generalRatioBox.innerHTML =
+      fracHTML("<i>C</i> − 0", "100", "sm italic") +
+      `<span class="eq-sign">=</span>` +
+      fracHTML("<i>F</i> − 32", "180", "sm italic") +
+      `<span class="eq-sign">=</span>` +
+      fracHTML(`<i>X</i> − ${iceShow}`, spanShow, "sm italic");
+
+    liveRatioBox.innerHTML =
+      fracHTML(cDiff, "100", "sm") +
+      `<span class="eq-sign">=</span>` +
+      fracHTML(fDiff, "180", "sm") +
+      `<span class="eq-sign">=</span>` +
+      fracHTML(xDiff, spanShow, "sm");
+
+    derivationText.innerHTML =
+      `<p><strong>三軸垂直線段比原理：</strong><br>` +
+      `在 1 大氣壓純水冰點（<span class="pill">0 °C</span>＝<span class="pill">32 °F</span>＝<span class="pill">${iceShow} ${unit}</span>）與沸點（<span class="pill">100 °C</span>＝<span class="pill">212 °F</span>＝<span class="pill">${boilShow} ${unit}</span>）之間，` +
+      `任一溫度在三條垂直軸上的「局部段長 ÷ 全長」比值皆相等：<br>` +
+      `<span class="pill">${fracHTML("<i>C</i> − 0", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML("<i>F</i> − 32", "180", "sm italic")}<span class="eq-sign">=</span>${fracHTML(`<i>X</i> − ${iceShow}`, spanShow, "sm italic")}</span></p>` +
+      `<p><strong>全長由來：</strong>攝氏全長 = 100 − 0 = 100；華氏全長 = 212 − 32 = 180；自訂全長 = 沸點 − 冰點 = ${boilShow} − ${iceShow} = ${spanShow} ${unit}。</p>`;
+  }
+
+  function renderWrongExample() {
+    const iceShow = fmt(customScale.ice);
+    const s = spanX();
+    const spanShow = s === 0 ? "?" : fmt(s);
+    wrongExample.innerHTML =
+      `<strong>⚠ 常見錯誤：</strong>把 <span class="pill">${fracHTML("<i>C</i>", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML("<i>F</i>", "180", "sm italic")}</span> 直接相等。` +
+      `這樣在冰點會得到 0 °C = 0 °F，但實際是 0 °C = 32 °F。` +
+      `正確式必須先扣掉冰點讀數：<span class="pill">${fracHTML("<i>C</i> − 0", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML("<i>F</i> − 32", "180", "sm italic")}<span class="eq-sign">=</span>${fracHTML(`<i>X</i> − ${iceShow}`, spanShow, "sm italic")}</span>。`;
+  }
+
+  function renderSteps() {
+    const cShow = fmt(curC);
+    const fVal = curC * 9 / 5 + 32;
+    const fShow = fmt(fVal);
+    const xVal = cToX(curC);
+    const xShow = fmt(xVal);
+    const iceShow = fmt(customScale.ice);
+    const s = spanX();
+    const spanShow = s === 0 ? "?" : fmt(s);
+    const unit = customScale.unit || "°J";
+    const invalid = s === 0;
+
+    if (stepMode === "C2F") {
+      const cDiff = fmt(curC);
+      const multPart = fmt(curC * 9 / 5);
+      calcSteps.innerHTML =
+        `<li>寫出線段比例式：<span class="math-chip">${fracHTML("<i>C</i> − 0", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML("<i>F</i> − 32", "180", "sm italic")}</span></li>` +
+        `<li>帶入 <b>C = ${cShow}</b>：<span class="math-chip">${fracHTML(`${cShow} − 0`, "100", "sm")}<span class="eq-sign">=</span>${fracHTML("<i>F</i> − 32", "180", "sm")}</span> ➔ <span class="math-chip">${fracHTML(cDiff, "100", "sm")}<span class="eq-sign">=</span>${fracHTML("<i>F</i> − 32", "180", "sm")}</span></li>` +
+        `<li>兩邊同乘 <b>180</b> 再加 <b>32</b>：<span class="math-chip">F = ${cDiff} × ${fracHTML("180", "100", "sm")} + 32 = ${multPart} + 32 = <b>${fShow} °F</b></span></li>`;
+    } else if (stepMode === "F2C") {
+      const fDiff = fmt(fVal - 32);
+      calcSteps.innerHTML =
+        `<li>寫出線段比例式：<span class="math-chip">${fracHTML("<i>C</i> − 0", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML("<i>F</i> − 32", "180", "sm italic")}</span></li>` +
+        `<li>帶入 <b>F = ${fShow}</b>：<span class="math-chip">${fracHTML("<i>C</i> − 0", "100", "sm")}<span class="eq-sign">=</span>${fracHTML(`${fShow} − 32`, "180", "sm")}</span> ➔ <span class="math-chip">${fracHTML("<i>C</i>", "100", "sm")}<span class="eq-sign">=</span>${fracHTML(fDiff, "180", "sm")}</span></li>` +
+        `<li>兩邊同乘 <b>100</b>：<span class="math-chip">C = ${fDiff} × ${fracHTML("100", "180", "sm")} = <b>${cShow} °C</b></span></li>`;
+    } else if (stepMode === "C2X") {
+      if (invalid) {
+        calcSteps.innerHTML = `<li style="color:#b91c1c;font-weight:700;">自訂溫標無效（沸點 = 冰點），無法計算。請調整自訂溫標設定。</li>`;
+        return;
+      }
+      const cDiff = fmt(curC);
+      const xPart = fmt((curC / 100) * s);
+      calcSteps.innerHTML =
+        `<li>寫出線段比例式：<span class="math-chip">${fracHTML("<i>C</i> − 0", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML(`<i>X</i> − ${iceShow}`, spanShow, "sm italic")}</span></li>` +
+        `<li>帶入 <b>C = ${cShow}</b>：<span class="math-chip">${fracHTML(cDiff, "100", "sm")}<span class="eq-sign">=</span>${fracHTML(`<i>X</i> − ${iceShow}`, spanShow, "sm")}</span></li>` +
+        `<li>兩邊同乘 <b>${spanShow}</b> 再加 <b>${iceShow}</b>：<span class="math-chip">X = ${cDiff} × ${fracHTML(spanShow, "100", "sm")} + ${iceShow} = ${xPart} + ${iceShow} = <b>${xShow} ${unit}</b></span></li>`;
+    } else {
+      if (invalid) {
+        calcSteps.innerHTML = `<li style="color:#b91c1c;font-weight:700;">自訂溫標無效（沸點 = 冰點），無法計算。請調整自訂溫標設定。</li>`;
+        return;
+      }
+      const xDiff = fmt(xVal - customScale.ice);
+      calcSteps.innerHTML =
+        `<li>寫出線段比例式：<span class="math-chip">${fracHTML("<i>C</i> − 0", "100", "sm italic")}<span class="eq-sign">=</span>${fracHTML(`<i>X</i> − ${iceShow}`, spanShow, "sm italic")}</span></li>` +
+        `<li>帶入 <b>X = ${xShow}</b>：<span class="math-chip">${fracHTML("<i>C</i>", "100", "sm")}<span class="eq-sign">=</span>${fracHTML(`${xShow} − ${iceShow}`, spanShow, "sm")}</span> ➔ <span class="math-chip">${fracHTML("<i>C</i>", "100", "sm")}<span class="eq-sign">=</span>${fracHTML(xDiff, spanShow, "sm")}</span></li>` +
+        `<li>兩邊同乘 <b>100</b>：<span class="math-chip">C = ${xDiff} × ${fracHTML("100", spanShow, "sm")} = <b>${cShow} °C</b></span></li>`;
+    }
+  }
+
+  function updateReadout() {
+    const fVal = curC * 9 / 5 + 32;
+    const unit = customScale.unit || "°J";
+    const s = spanX();
+    if (s === 0) {
+      readout.textContent = `${fmt(curC)} °C ＝ ${fmt(fVal)} °F ＝ 自訂溫標無效`;
+    } else {
+      readout.textContent = `${fmt(curC)} °C ＝ ${fmt(fVal)} °F ＝ ${fmt(cToX(curC))} ${unit}`;
+    }
+  }
+
+  function updateScaleStatus() {
+    const s = spanX();
+    const unit = customScale.unit || "°J";
+    if (s === 0) {
+      scaleStatus.textContent = "✗ 沸點不可等於冰點，自訂溫標無效。請調整數值。";
+      scaleStatus.className = "scale-status error";
+      scaleIceInput.setAttribute("aria-invalid", "true");
+      scaleBoilInput.setAttribute("aria-invalid", "true");
+      return;
+    }
+    scaleIceInput.setAttribute("aria-invalid", "false");
+    scaleBoilInput.setAttribute("aria-invalid", "false");
+    if (s < 0) {
+      scaleStatus.textContent = `目前溫標：${fmt(customScale.ice)} ${unit}（冰）～ ${fmt(customScale.boil)} ${unit}（沸），全長 ${fmt(s)} ${unit}（反向溫標）`;
+    } else {
+      scaleStatus.textContent = `目前溫標：${fmt(customScale.ice)} ${unit}（冰）～ ${fmt(customScale.boil)} ${unit}（沸），全長 ${fmt(s)} ${unit}`;
+    }
+    scaleStatus.className = "scale-status";
+  }
+
+  function refreshAll() {
+    updateMerc(curC);
+    updateReadout();
+    updateScaleStatus();
+    renderSegDiagram();
+    renderFormulaAndDerivation();
+    renderWrongExample();
+    renderSteps();
+    slider.setAttribute("aria-valuetext", `${fmt(curC)} 度 C`);
+    const f = fmt(curC * 9 / 5 + 32);
+    svg.setAttribute("aria-label", `溫度計，目前 ${fmt(curC)} 度 C，等於 ${f} 度 F`);
+    if (typeof syncPracticeWindow === "function") syncPracticeWindow();
+  }
+
+  function setC(c) {
+    if (Number.isNaN(c)) return;
+    curC = Math.max(C_MIN, Math.min(C_MAX, c));
+    slider.value = curC;
+    refreshAll();
+  }
+
+  slider.addEventListener("input", () => setC(parseFloat(slider.value)));
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => setC(parseFloat(btn.dataset.c)));
+  });
+
+  function syncScaleFromInputs() {
+    const u = scaleUnitInput.value.trim();
+    const ice = parseFloat(scaleIceInput.value);
+    const boil = parseFloat(scaleBoilInput.value);
+    customScale.unit = u || "°J";
+    if (!Number.isNaN(ice)) customScale.ice = ice;
+    if (!Number.isNaN(boil)) customScale.boil = boil;
+    refreshAll();
+  }
+
+  scaleUnitInput.addEventListener("input", syncScaleFromInputs);
+  scaleIceInput.addEventListener("input", syncScaleFromInputs);
+  scaleBoilInput.addEventListener("input", syncScaleFromInputs);
+
+  resetScaleBtn.addEventListener("click", () => {
+    customScale = { unit: "°J", ice: 0, boil: 100 };
+    scaleUnitInput.value = "°J";
+    scaleIceInput.value = "0";
+    scaleBoilInput.value = "100";
+    refreshAll();
+  });
+
+  Object.entries(tabBtns).forEach(([mode, btn]) => {
+    btn.addEventListener("click", () => {
+      stepMode = mode;
+      Object.values(tabBtns).forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSteps();
+    });
+  });
+
+  /* ---------- 練習頁：另開新分頁 + 即時同步 ---------- */
+  const openBtn = document.getElementById("openPracticeBtn");
+  let practiceWin = null;
+  let lastPracticeUrl = null;
+
+  const PRACTICE_HTML = `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jim 理化｜即時換算與任務挑戰</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-size: 18px;
+    background:
+      radial-gradient(circle at 16% 0%, #dbeafe 0%, transparent 46%),
+      radial-gradient(circle at 92% 12%, #dcfce7 0%, transparent 42%),
+      #f8fafc;
+    color: #0f172a;
+    min-height: 100vh;
+    padding: 20px 18px 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  header { max-width: 880px; margin: 0 auto 20px; text-align: center; }
+  .badge {
+    display: inline-block;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    font-weight: 800;
+    color: #0f172a;
+  }
+  header .sub { color: #475569; font-size: 1rem; margin-top: 6px; }
+  .wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 18px; }
+  .card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 22px;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  }
+  h2 { font-size: 1.22rem; font-weight: 800; margin-bottom: 16px; color: #0f172a; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .preset-btn {
+    font: inherit; font-size: 0.95rem; font-weight: 700;
+    padding: 7px 14px; border-radius: 999px;
+    border: 1.5px solid #cbd5e1; background: #f8fafc;
+    color: #1e293b; cursor: pointer; transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+  .preset-btn:focus-visible, .btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  .field-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px; margin-bottom: 16px;
+  }
+  @media (max-width: 640px) { .field-row { grid-template-columns: 1fr; } }
+  .field {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 0.98rem; font-weight: 700; color: #334155;
+  }
+  .field input {
+    font: inherit; font-size: 1.28rem; font-weight: 800;
+    padding: 10px 12px; border: 1.5px solid #cbd5e1;
+    border-radius: 12px; background: #f8fafc; color: #0f172a;
+  }
+  .field input:focus { outline: none; border-color: #2563eb; background: #ffffff; }
+  .slider { width: 100%; height: 8px; accent-color: #2563eb; cursor: pointer; }
+  .quiz-head {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px; margin-bottom: 12px;
+  }
+  .quiz-score {
+    font-size: 0.98rem; font-weight: 800; color: #1d4ed8;
+    background: #eff6ff; border: 1.5px solid #bfdbfe;
+    border-radius: 999px; padding: 5px 13px;
+  }
+  .quiz-q { font-size: 1.2rem; font-weight: 700; margin-bottom: 14px; line-height: 1.65; }
+  .quiz-q b { color: #dc2626; font-size: 1.34rem; }
+  .answer-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .answer-row input {
+    flex: 1; min-width: 0; font: inherit; font-size: 1.12rem;
+    padding: 10px 14px; border: 1.5px solid #cbd5e1;
+    border-radius: 12px; background: #f8fafc;
+  }
+  .answer-row input:focus { outline: none; border-color: #2563eb; background: #ffffff; }
+  .btn {
+    font: inherit; font-size: 1.02rem; font-weight: 700;
+    padding: 10px 18px; border-radius: 12px; border: none;
+    background: #2563eb; color: #ffffff; cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn:active { transform: scale(0.98); }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .quiz-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .quiz-actions .btn { flex: 1; min-width: 120px; }
+  .feedback { min-height: 1.6em; font-size: 1.02rem; line-height: 1.8; margin-top: 6px; }
+  .feedback.ok {
+    color: #047857; font-weight: 700; background: #ecfdf5;
+    padding: 12px 14px; border-radius: 12px; border: 1.5px solid #a7f3d0;
+  }
+  .feedback.bad {
+    color: #b91c1c; background: #fef2f2;
+    padding: 12px 14px; border-radius: 12px; border: 1.5px solid #fecaca;
+  }
+  .hint-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; line-height: 1.18; margin: 0 4px;
+    font-size: 1rem; font-variant-numeric: tabular-nums;
+  }
+  .frac .num { padding: 0 6px 2px; border-bottom: 1.8px solid currentColor; text-align: center; }
+  .frac .den { padding: 2px 6px 0; text-align: center; }
+  .eq-sign { font-weight: 800; margin: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">JIM 理化｜實戰練習</div>
+  <h1>即時換算與任務挑戰</h1>
+  <p class="sub" id="practiceSub"></p>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>一、即時換算與常見基準點</h2>
+    <div class="presets">
+      <button type="button" class="preset-btn" data-c="-40">-40 °C 重合點</button>
+      <button type="button" class="preset-btn" data-c="0">0 °C 冰水</button>
+      <button type="button" class="preset-btn" data-c="25">25 °C 室溫</button>
+      <button type="button" class="preset-btn" data-c="37">37 °C 體溫</button>
+      <button type="button" class="preset-btn" data-c="100">100 °C 沸水</button>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span>攝氏溫度 (°C)</span>
+        <input type="number" id="inC" step="0.1">
+      </label>
+      <label class="field">
+        <span>華氏溫度 (°F)</span>
+        <input type="number" id="inF" step="0.1">
+      </label>
+      <label class="field">
+        <span id="customLabel">自訂溫標</span>
+        <input type="number" id="inX" step="0.1">
+      </label>
+    </div>
+    <input type="range" id="slider" min="-40" max="100" step="1" class="slider" aria-label="溫度滑桿">
+  </section>
+
+  <section class="card">
+    <div class="quiz-head">
+      <h2 style="margin-bottom:0;">二、Jim 理化任務挑戰</h2>
+      <span class="quiz-score" id="quizScore">本輪答對 0 / 0</span>
+    </div>
+    <p class="quiz-q" id="quizQ"></p>
+    <div class="answer-row">
+      <input type="number" id="quizA" step="0.1" placeholder="輸入數值（四捨五入至小數第一位）" aria-describedby="quizFb">
+      <button type="button" class="btn" id="quizBtn">檢查答案</button>
+    </div>
+    <div class="feedback" id="quizFb" aria-live="polite"></div>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn-secondary" id="hintBtn">看帶入算式提示</button>
+      <button type="button" class="btn btn-secondary" id="newQuiz">換一題</button>
+      <button type="button" class="btn btn-secondary" id="resetScore">重新開始本輪</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  let cfg = Object.assign({ unit: "°J", ice: 0, boil: 100, initC: 66 }, window.__INIT_CFG__ || {});
+  let unit = (cfg.unit || "°J").toString();
+  let ice = Number.isFinite(Number(cfg.ice)) ? Number(cfg.ice) : 0;
+  let boil = Number.isFinite(Number(cfg.boil)) ? Number(cfg.boil) : 100;
+  if (boil === ice) boil = ice + 100;
+  let spanXVal = boil - ice;
+
+  function applyConfig(p) {
+    if (!p || typeof p !== "object") return;
+    unit = (p.unit || "°J").toString();
+    const iceN = Number(p.ice);
+    const boilN = Number(p.boil);
+    if (Number.isFinite(iceN)) ice = iceN;
+    if (Number.isFinite(boilN)) boil = boilN;
+    if (boil === ice) boil = ice + 100;
+    spanXVal = boil - ice;
+    initFromPayload(p.initC);
+  }
+
+  const fmt = v => {
+    const r = Math.round(v * 10) / 10;
+    return Object.is(r, -0) ? 0 : r;
+  };
+  const fracHTML = (num, den) =>
+    '<span class="frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>';
+
+  const cToX = c => ice + (c / 100) * spanXVal;
+  const xToC = x => spanXVal === 0 ? 0 : ((x - ice) / spanXVal) * 100;
+
+  const inC = document.getElementById("inC");
+  const inF = document.getElementById("inF");
+  const inX = document.getElementById("inX");
+  const slider = document.getElementById("slider");
+  const customLabel = document.getElementById("customLabel");
+  const practiceSub = document.getElementById("practiceSub");
+
+  function updateLabels() {
+    practiceSub.textContent =
+      "自訂溫標：" + unit + "（冰點 " + fmt(ice) + " " + unit + "、沸點 " + fmt(boil) + " " + unit + "）";
+    customLabel.textContent = "自訂溫標 (" + unit + ")";
+  }
+
+  function setC(c, src) {
+    if (Number.isNaN(c)) return;
+    const clamped = Math.max(-40, Math.min(100, c));
+    const f = clamped * 9 / 5 + 32;
+    const x = cToX(clamped);
+    if (src !== "inC") inC.value = fmt(clamped);
+    if (src !== "inF") inF.value = fmt(f);
+    if (src !== "inX") inX.value = fmt(x);
+    if (src !== "slider") slider.value = clamped;
+    slider.setAttribute("aria-valuetext", fmt(clamped) + " 度 C");
+  }
+
+  function syncFromInput(el, toC) {
+    const raw = el.value.trim();
+    if (raw === "" || raw === "-" || raw === "." || raw === "-.") return;
+    const v = parseFloat(raw);
+    if (!Number.isNaN(v)) setC(toC(v), el.id);
+  }
+
+  inC.addEventListener("input", () => syncFromInput(inC, v => v));
+  inF.addEventListener("input", () => syncFromInput(inF, v => (v - 32) * 5 / 9));
+  inX.addEventListener("input", () => syncFromInput(inX, v => xToC(v)));
+
+  inC.addEventListener("change", () => { const v = parseFloat(inC.value); if (!Number.isNaN(v)) setC(v, "none"); });
+  inF.addEventListener("change", () => { const v = parseFloat(inF.value); if (!Number.isNaN(v)) setC((v - 32) * 5 / 9, "none"); });
+  inX.addEventListener("change", () => { const v = parseFloat(inX.value); if (!Number.isNaN(v)) setC(xToC(v), "none"); });
+
+  slider.addEventListener("input", () => setC(parseFloat(slider.value), "slider"));
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => setC(parseFloat(btn.dataset.c), "none"));
+  });
+
+  const quizQ = document.getElementById("quizQ");
+  const quizA = document.getElementById("quizA");
+  const quizFb = document.getElementById("quizFb");
+  const quizScore = document.getElementById("quizScore");
+  let quiz = null;
+  let score = { correct: 0, total: 0 };
+
+  function updateScore() {
+    if (score.total === 0) {
+      quizScore.textContent = "本輪答對 0 / 0";
+    } else {
+      const rate = Math.round((score.correct / score.total) * 100);
+      quizScore.textContent = "本輪答對 " + score.correct + " / " + score.total + "（" + rate + "%）";
+    }
+  }
+
+  function buildHint(q) {
+    const cShow = fmt(q.c), fShow = fmt(q.f), xShow = fmt(q.x);
+    const iceShow = fmt(ice), spanShow = fmt(spanXVal);
+    if (q.type === "C2F") {
+      return '<div class="hint-line">由 ' + fracHTML(cShow + ' − 0', '100') + '<span class="eq-sign">=</span>' + fracHTML('F − 32', '180') +
+        ' ➔ <b>F = ' + fmt(q.c) + ' × ' + fracHTML('9', '5') + ' + 32 = ' + fShow + '</b></div>';
+    } else if (q.type === "F2C") {
+      return '<div class="hint-line">由 ' + fracHTML('C − 0', '100') + '<span class="eq-sign">=</span>' + fracHTML(fShow + ' − 32', '180') +
+        ' ➔ <b>C = ' + fmt(q.f - 32) + ' × ' + fracHTML('5', '9') + ' = ' + cShow + '</b></div>';
+    } else if (q.type === "C2X") {
+      return '<div class="hint-line">由 ' + fracHTML(cShow + ' − 0', '100') + '<span class="eq-sign">=</span>' + fracHTML('X − ' + iceShow, spanShow) +
+        ' ➔ <b>X = ' + fmt(q.c) + ' × ' + fracHTML(spanShow, '100') + ' + ' + iceShow + ' = ' + xShow + '</b></div>';
+    }
+    return '<div class="hint-line">由 ' + fracHTML('C − 0', '100') + '<span class="eq-sign">=</span>' + fracHTML(xShow + ' − ' + iceShow, spanShow) +
+      ' ➔ <b>C = ' + fmt(q.x - ice) + ' × ' + fracHTML('100', spanShow) + ' = ' + cShow + '</b></div>';
+  }
+
+  function newQuiz() {
+    const r = Math.random();
+    let type;
+    if (r < 0.3) type = "C2F";
+    else if (r < 0.6) type = "F2C";
+    else if (r < 0.8) type = "C2X";
+    else type = "X2C";
+
+    // 溫度取 5 的倍數，範圍 -20 ~ 95（避免邊界極端值）
+    const steps = Math.floor(Math.random() * 24); // 0..23
+    const c = 5 * steps - 20; // -20, -15, ..., 95
+    const f = c * 9 / 5 + 32;
+    const x = cToX(c);
+
+    let ans = f, promptHTML = "";
+    if (type === "C2F") {
+      ans = f; promptHTML = fmt(c) + " <b>°C</b> 等於多少 <b>°F</b>？";
+    } else if (type === "F2C") {
+      ans = c; promptHTML = fmt(f) + " <b>°F</b> 等於多少 <b>°C</b>？";
+    } else if (type === "C2X") {
+      ans = x; promptHTML = fmt(c) + " <b>°C</b> 等於多少 <b>" + unit + "</b>？";
+    } else {
+      ans = c; promptHTML = fmt(x) + " <b>" + unit + "</b> 等於多少 <b>°C</b>？";
+    }
+
+    quiz = { type, c, f, x, ans };
+    quizQ.innerHTML = promptHTML;
+    quizA.value = "";
+    quizFb.textContent = "";
+    quizFb.className = "feedback";
+    quizA.focus();
+  }
+
+  function checkQuiz() {
+    if (!quiz) return;
+    const v = parseFloat(quizA.value);
+    if (Number.isNaN(v)) {
+      quizFb.innerHTML = "請先輸入數值答案。";
+      quizFb.className = "feedback bad";
+      return;
+    }
+    score.total += 1;
+    if (Math.abs(v - quiz.ans) <= 0.15) {
+      score.correct += 1;
+      quizFb.innerHTML = "✓ 答對了！帶入過程：" + buildHint(quiz);
+      quizFb.className = "feedback ok";
+    } else {
+      quizFb.innerHTML = "✗ 尚未答對，再試一次！" + buildHint(quiz);
+      quizFb.className = "feedback bad";
+    }
+    updateScore();
+  }
+
+  document.getElementById("quizBtn").addEventListener("click", checkQuiz);
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    if (!quiz) return;
+    quizFb.innerHTML = "💡 帶入算式提示：" + buildHint(quiz);
+    quizFb.className = "feedback bad";
+  });
+  document.getElementById("newQuiz").addEventListener("click", newQuiz);
+  document.getElementById("resetScore").addEventListener("click", () => {
+    score = { correct: 0, total: 0 };
+    updateScore();
+    newQuiz();
+  });
+  quizA.addEventListener("keydown", e => { if (e.key === "Enter") checkQuiz(); });
+
+  function initFromPayload(initC) {
+    const c0 = Number.isFinite(Number(initC)) ? Number(initC) : 66;
+    setC(Math.max(-40, Math.min(100, c0)), "init");
+  }
+
+  window.addEventListener("message", e => {
+    if (e.data && e.data.type === "jim-thermo-config") {
+      applyConfig(e.data.payload);
+      updateLabels();
+      newQuiz();
+      updateScore();
+    }
+  });
+
+  updateLabels();
+  initFromPayload(cfg.initC);
+  newQuiz();
+  updateScore();
+
+  // 通知父頁已就緒
+  try {
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({ type: "jim-practice-ready" }, "*");
+    }
+  } catch (err) {}
+})();
+<\/script>
+</body>
+</html>`;
+
+  function getCurrentPayload() {
+    return {
+      unit: customScale.unit || "°J",
+      ice: customScale.ice,
+      boil: customScale.boil,
+      initC: curC
+    };
+  }
+
+  function syncPracticeWindow() {
+    if (practiceWin && !practiceWin.closed) {
+      try {
+        practiceWin.postMessage({
+          type: "jim-thermo-config",
+          payload: getCurrentPayload()
+        }, "*");
+      } catch (err) {}
+    }
+  }
+
+  window.addEventListener("message", e => {
+    if (e.data && e.data.type === "jim-practice-ready") {
+      syncPracticeWindow();
+    }
+  });
+
+  function openPracticeTab() {
+    // 若練習分頁已經開啟，直接切換過去並同步最新溫標設定
+    if (practiceWin && !practiceWin.closed) {
+      syncPracticeWindow();
+      practiceWin.focus();
+      return;
+    }
+
+    const initScript = `<script>window.__INIT_CFG__ = ${JSON.stringify(getCurrentPayload())};<\/script>`;
+    const fullHTML = PRACTICE_HTML.replace("</head>", initScript + "\n</head>");
+
+    if (lastPracticeUrl) {
+      URL.revokeObjectURL(lastPracticeUrl);
+    }
+    const blob = new Blob([fullHTML], { type: "text/html;charset=utf-8" });
+    lastPracticeUrl = URL.createObjectURL(blob);
+    practiceWin = window.open(lastPracticeUrl, "JimThermoPractice");
+  }
+
+  openBtn.addEventListener("click", openPracticeTab);
+
+  buildThermo();
+  refreshAll();
+})();
+</script>
+</body>
+</html>

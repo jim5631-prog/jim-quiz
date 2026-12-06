@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jim 理化｜物質的溫度曲線互動實驗室（同物質 ＆ 不同物質）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@700;800&display=swap');
+
+    :root {
+      --brand-navy: #0f172a;
+      --brand-blue: #2563eb;
+      --brand-amber: #f59e0b;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    canvas, button, select, input[type="range"] {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #d97706;
+    }
+
+    input[type="range"].indigo-slider::-webkit-slider-thumb {
+      background: #4f46e5;
+    }
+
+    .tab-active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .tab-inactive {
+      color: #cbd5e1;
+    }
+
+    .tab-inactive:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    #curveCanvas, #quizCanvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Jim 理化統一系列極簡品牌橫幅 -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 左側：品牌、單元切換與主題 -->
+      <div class="flex items-center gap-3.5 flex-wrap">
+        <div class="flex items-center gap-2.5 bg-slate-800/90 border border-slate-700 px-3.5 py-2 rounded-xl">
+          <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6" />
+            <path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3" />
+            <path d="M7.5 14.5h9" stroke="#38bdf8" />
+          </svg>
+          <div class="leading-none">
+            <span class="font-black text-lg tracking-wide text-white">Jim 理化</span>
+            <span class="block text-[11px] font-bold tracking-widest text-amber-400 mt-0.5">INTERACTIVE LAB</span>
+          </div>
+        </div>
+
+        <div class="h-8 w-px bg-slate-700 hidden sm:block"></div>
+
+        <!-- 單元切換器：同物質 vs 不同物質 -->
+        <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button id="unitSameBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black bg-amber-400 text-slate-950 shadow-xs transition-all cursor-pointer whitespace-nowrap">
+            🧪 同物質的溫度曲線
+          </button>
+          <button id="unitDiffBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-bold text-slate-300 hover:text-white transition-all cursor-pointer whitespace-nowrap">
+            ⚗️ 不同物質的溫度曲線
+          </button>
+        </div>
+
+        <span class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 whitespace-nowrap">
+          不涉及狀態變化
+        </span>
+      </div>
+
+      <!-- 右側：功能模式切換器 -->
+      <nav class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="tabSimBtn" type="button" class="tab-active px-4 py-2 rounded-lg text-base font-bold transition-all cursor-pointer whitespace-nowrap" aria-pressed="true">
+          📈 曲線模擬實驗
+        </button>
+        <button id="tabQuizBtn" type="button" class="tab-inactive px-4 py-2 rounded-lg text-base font-bold transition-all cursor-pointer whitespace-nowrap" aria-pressed="false">
+          🎯 考題自我驗證
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區：模擬實驗模式 -->
+  <main id="simSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <aside class="lg:col-span-4 space-y-4">
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2.5">1. 圖表觀察模式</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="modeSingleBtn" type="button" class="py-3 px-3 rounded-xl font-bold text-base border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all cursor-pointer whitespace-nowrap">
+            🔍 單一條件觀察
+          </button>
+          <button id="modeMultiBtn" type="button" class="py-3 px-3 rounded-xl font-bold text-base border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap">
+            📊 多條件疊圖比較
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2.5">2. 熱量傳遞方向</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="heatBtn" type="button" class="py-3 px-3 rounded-xl font-bold text-base border-2 border-rose-500 bg-rose-50 text-rose-700 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5">
+            <span>🔥</span>
+            <span>加溫（吸熱）</span>
+          </button>
+          <button id="coolBtn" type="button" class="py-3 px-3 rounded-xl font-bold text-base border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5">
+            <span>❄️</span>
+            <span>降溫（放熱）</span>
+          </button>
+        </div>
+        <p id="directionDescText" class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+          ※ 設定為同一液態物質（比熱固定，穩定熱源），溫度限制於 <span class="font-bold text-slate-800">0°C ~ 100°C</span> 之間，確保不發生狀態變化。
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div id="varPanelTitle" class="text-sm font-bold text-slate-500 uppercase tracking-wider">3. 操縱變因設定（滑桿或圖上拖曳）</div>
+
+        <!-- 不同物質專屬：物質種類（比熱 s） -->
+        <div id="substanceControlBox" class="hidden space-y-3">
+          <div>
+            <label for="substanceSelect" class="block font-bold text-slate-800 text-base mb-1.5">物質種類與比熱（s）</label>
+            <select id="substanceSelect" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base font-bold text-slate-800 focus:border-blue-500 focus:bg-white outline-none cursor-pointer">
+              <option value="water">水（比熱 s = 1.00）</option>
+              <option value="ethanol">酒精（比熱 s = 0.60）</option>
+              <option value="aluminum">鋁（比熱 s = 0.25）</option>
+              <option value="copper">銅（比熱 s = 0.10）</option>
+            </select>
+          </div>
+          <hr class="border-slate-100" />
+        </div>
+
+        <!-- 物質質量 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="massSlider" class="font-bold text-slate-800 text-base">物質質量（m）</label>
+            <div class="flex items-center gap-1.5">
+              <button id="massMinusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-lg text-slate-700 cursor-pointer">-</button>
+              <span id="massDisplay" class="mono font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-lg text-lg min-w-[86px] text-center">100 g</span>
+              <button id="massPlusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-lg text-slate-700 cursor-pointer">+</button>
+            </div>
+          </div>
+          <input id="massSlider" type="range" min="50" max="300" step="10" value="100" aria-label="物質質量" />
+          <div class="flex justify-between text-xs font-bold text-slate-500 mt-1 mono">
+            <span>50 g</span>
+            <span>150 g</span>
+            <span>300 g</span>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 物質初溫 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="initTempSlider" class="font-bold text-slate-800 text-base">物質初溫（T₀）</label>
+            <div class="flex items-center gap-1.5">
+              <button id="tempMinusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-lg text-slate-700 cursor-pointer">-</button>
+              <span id="initTempDisplay" class="mono font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg text-lg min-w-[86px] text-center">20 °C</span>
+              <button id="tempPlusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-lg text-slate-700 cursor-pointer">+</button>
+            </div>
+          </div>
+          <input id="initTempSlider" class="amber-slider" type="range" min="10" max="90" step="5" value="20" aria-label="物質初溫" />
+          <div class="flex justify-between text-xs font-bold text-slate-500 mt-1 mono">
+            <span>10 °C</span>
+            <span>50 °C</span>
+            <span>90 °C</span>
+          </div>
+        </div>
+
+        <div id="multiControlBox" class="hidden pt-3 border-t border-slate-200 space-y-3">
+          <div class="flex gap-2">
+            <button id="addCurveBtn" type="button" class="flex-1 py-3 px-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-base rounded-xl shadow-sm transition-all cursor-pointer whitespace-nowrap">
+              ＋ 加入目前條件至圖表
+            </button>
+            <button id="clearCurvesBtn" type="button" class="py-3 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base rounded-xl transition-all cursor-pointer whitespace-nowrap">
+              重設
+            </button>
+          </div>
+          <p id="multiNoticeText" class="text-xs font-bold text-amber-700 min-h-[18px]"></p>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="text-sm font-bold text-slate-700">📌 教學快速載入對照組：</div>
+            <button id="preset1Btn" type="button" class="w-full text-left text-sm font-bold px-3 py-2.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 transition-all cursor-pointer">
+              ① 同質量、不同初溫（觀察平行線特徵）
+            </button>
+            <button id="preset2Btn" type="button" class="w-full text-left text-sm font-bold px-3 py-2.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 transition-all cursor-pointer">
+              ② 不同質量、同初溫（觀察溫差與質量成反比）
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 觀念小卡 -->
+      <div class="bg-slate-800 text-white rounded-2xl p-4 shadow-sm space-y-2">
+        <div id="conceptCardTitle" class="text-sm font-bold text-amber-400 tracking-wider">💡 理化核心重點提示</div>
+        <ul id="conceptCardList" class="text-sm text-slate-200 space-y-2 leading-relaxed list-disc pl-5">
+        </ul>
+      </div>
+    </aside>
+
+    <section class="lg:col-span-8 space-y-4">
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-bold text-slate-600 whitespace-nowrap">縱軸座標：</span>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+              <button id="axisTempBtn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-sm cursor-pointer whitespace-nowrap">
+                溫度 T (°C) - 時間圖
+              </button>
+              <button id="axisDeltaBtn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
+                溫度變化 |ΔT| (°C) - 時間圖
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl">
+            <label for="refTimeSlider" class="text-sm font-bold text-indigo-900 whitespace-nowrap">
+              ⏱️ 觀察時刻 t₀ = <span id="refTimeDisplay" class="mono text-indigo-700 text-base">10</span> 分
+            </label>
+            <input id="refTimeSlider" class="indigo-slider w-24 sm:w-32" type="range" min="2" max="20" step="1" value="10" aria-label="觀察時刻" />
+          </div>
+        </div>
+
+        <div class="mb-2.5 h-10 overflow-hidden flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600 bg-slate-50 px-3.5 rounded-xl border border-slate-200/80 whitespace-nowrap">
+          <span class="truncate">🖱️ <strong>直接拖曳：</strong>左右拖曳 <span class="text-indigo-700">t₀ 基準線</span>、上下拖曳 <span class="text-amber-700">起點（調初溫）</span> 或 <span class="text-blue-700">曲線（調質量）</span></span>
+          <span id="dragStatusText" class="text-indigo-700 shrink-0"></span>
+        </div>
+
+        <div class="relative w-full bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <canvas id="curveCanvas" class="w-full block" style="height: 450px;" role="img" aria-label="溫度-時間曲線圖"></canvas>
+        </div>
+
+        <div id="legendContainer" class="mt-4 flex flex-wrap items-center gap-3"></div>
+      </div>
+
+      <div id="analysisPanel" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+          <h2 id="analysisTitle" class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <span>🔎 圖形特徵自動判讀（同物質下，溫差與質量成反比）</span>
+          </h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="toggleOverlayViewBtn" type="button" class="text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer whitespace-nowrap">
+              ⇄ 切至 |ΔT|-t 看重疊
+            </button>
+            <span class="text-sm font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg whitespace-nowrap">
+              基準時刻：t₀ = <span id="tableRefTime" class="mono">10</span> 分鐘
+            </span>
+          </div>
+        </div>
+
+        <div id="dynamicInsights" class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 text-base text-slate-800 space-y-2 leading-relaxed">
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-base text-left border-collapse">
+            <thead id="comparisonTableHead">
+            </thead>
+            <tbody id="comparisonTableBody" class="divide-y divide-slate-100 mono">
+            </tbody>
+          </table>
+        </div>
+        <p id="tableFootnote" class="text-sm text-slate-600">
+        </p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 主內容區：考題自我驗證模式（兩單元各有 5 組共 25 題） -->
+  <main id="quizSection" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span id="quizUnitBadge" class="text-sm font-bold uppercase tracking-wider text-blue-600">自我檢核測驗｜同物質單元（共 5 組 25 題）</span>
+            <h2 id="quizGroupTitle" class="text-2xl font-black text-slate-900">第 1 組：平行線判讀（同質量、不同初溫）</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-lg font-bold text-slate-600">
+              題號：<span id="quizProgress" class="mono text-slate-900">1 / 5</span>
+            </div>
+            <div class="text-lg font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-1.5 rounded-xl">
+              本組得分：<span id="quizScore" class="mono">0</span>
+            </div>
+            <button id="restartQuizBtn" type="button" class="text-base font-bold px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer whitespace-nowrap">
+              重測本組
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 組題庫切換列 -->
+        <div id="quizGroupBar" class="flex flex-wrap items-center gap-2 pt-1">
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-6 bg-white rounded-2xl border-2 border-slate-200 p-3 shadow-xs">
+          <canvas id="quizCanvas" class="w-full block" style="height: 440px;" role="img" aria-label="考題溫度曲線圖"></canvas>
+        </div>
+
+        <div class="lg:col-span-6 space-y-5">
+          <div id="quizQuestionText" class="text-xl sm:text-2xl font-black text-slate-900 leading-relaxed">
+          </div>
+
+          <div id="quizOptionsContainer" class="space-y-3.5">
+          </div>
+
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-5 text-lg leading-relaxed border-2">
+          </div>
+
+          <div class="pt-2 flex justify-end gap-3">
+            <button id="nextGroupBtn" type="button" class="hidden px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg rounded-xl shadow-sm cursor-pointer whitespace-nowrap">
+              挑戰下一組 ➔
+            </button>
+            <button id="nextQuestionBtn" type="button" class="hidden px-7 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-xl shadow-sm cursor-pointer whitespace-nowrap">
+              下一題 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SUBSTANCES = {
+        water:    { name: '水',   s: 1.00 },
+        ethanol:  { name: '酒精', s: 0.60 },
+        aluminum: { name: '鋁',   s: 0.25 },
+        copper:   { name: '銅',   s: 0.10 }
+      };
+
+      const CURVE_COLORS = [
+        { stroke: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', label: '曲線 A' },
+        { stroke: '#dc2626', bg: '#fef2f2', border: '#fecaca', label: '曲線 B' },
+        { stroke: '#059669', bg: '#ecfdf5', border: '#a7f3d0', label: '曲線 C' },
+        { stroke: '#d97706', bg: '#fffbeb', border: '#fde68a', label: '曲線 D' }
+      ];
+
+      const EPS = 1e-9;
+
+      // 兩單元各自保存獨立模擬狀態
+      const state = {
+        unit: 'same',           // 'same' | 'diff'
+        activeTab: 'sim',       // 'sim' | 'quiz'
+        mode: 'single',         // 'single' | 'multi'
+        direction: 'heat',      // 'heat' | 'cool'
+        yAxis: 'T',             // 'T' | 'deltaT'
+        substanceKey: 'water',
+        mass: 100,
+        initTemp: 20,
+        refTime: 10,
+        sameSavedCurves: [
+          { substanceKey: 'water', mass: 100, initTemp: 20 },
+          { substanceKey: 'water', mass: 200, initTemp: 20 }
+        ],
+        diffSavedCurves: [
+          { substanceKey: 'water', mass: 100, initTemp: 20 },
+          { substanceKey: 'aluminum', mass: 100, initTemp: 20 }
+        ],
+        noticeText: '',
+        dragTarget: null,
+        dragCurveIndex: -1,
+        hoverTarget: null,
+        hoverCurveIndex: -1
+      };
+
+      let chartMetrics = null;
+      let simCanvasSize = { width: 0, height: 0 };
+      let quizCanvasSize = { width: 0, height: 0 };
+      let simRenderScheduled = false;
+
+      // DOM 參照
+      const unitSameBtn = document.getElementById('unitSameBtn');
+      const unitDiffBtn = document.getElementById('unitDiffBtn');
+      const tabSimBtn = document.getElementById('tabSimBtn');
+      const tabQuizBtn = document.getElementById('tabQuizBtn');
+      const simSection = document.getElementById('simSection');
+      const quizSection = document.getElementById('quizSection');
+
+      const modeSingleBtn = document.getElementById('modeSingleBtn');
+      const modeMultiBtn = document.getElementById('modeMultiBtn');
+      const heatBtn = document.getElementById('heatBtn');
+      const coolBtn = document.getElementById('coolBtn');
+      const directionDescText = document.getElementById('directionDescText');
+
+      const varPanelTitle = document.getElementById('varPanelTitle');
+      const substanceControlBox = document.getElementById('substanceControlBox');
+      const substanceSelect = document.getElementById('substanceSelect');
+
+      const massSlider = document.getElementById('massSlider');
+      const massDisplay = document.getElementById('massDisplay');
+      const massMinusBtn = document.getElementById('massMinusBtn');
+      const massPlusBtn = document.getElementById('massPlusBtn');
+
+      const initTempSlider = document.getElementById('initTempSlider');
+      const initTempDisplay = document.getElementById('initTempDisplay');
+      const tempMinusBtn = document.getElementById('tempMinusBtn');
+      const tempPlusBtn = document.getElementById('tempPlusBtn');
+
+      const multiControlBox = document.getElementById('multiControlBox');
+      const addCurveBtn = document.getElementById('addCurveBtn');
+      const clearCurvesBtn = document.getElementById('clearCurvesBtn');
+      const multiNoticeText = document.getElementById('multiNoticeText');
+      const preset1Btn = document.getElementById('preset1Btn');
+      const preset2Btn = document.getElementById('preset2Btn');
+
+      const conceptCardTitle = document.getElementById('conceptCardTitle');
+      const conceptCardList = document.getElementById('conceptCardList');
+
+      const axisTempBtn = document.getElementById('axisTempBtn');
+      const axisDeltaBtn = document.getElementById('axisDeltaBtn');
+      const refTimeSlider = document.getElementById('refTimeSlider');
+      const refTimeDisplay = document.getElementById('refTimeDisplay');
+      const dragStatusText = document.getElementById('dragStatusText');
+
+      const curveCanvas = document.getElementById('curveCanvas');
+      const legendContainer = document.getElementById('legendContainer');
+      const analysisPanel = document.getElementById('analysisPanel');
+      const analysisTitle = document.getElementById('analysisTitle');
+      const toggleOverlayViewBtn = document.getElementById('toggleOverlayViewBtn');
+      const dynamicInsights = document.getElementById('dynamicInsights');
+      const comparisonTableHead = document.getElementById('comparisonTableHead');
+      const comparisonTableBody = document.getElementById('comparisonTableBody');
+      const tableRefTime = document.getElementById('tableRefTime');
+      const tableFootnote = document.getElementById('tableFootnote');
+
+      function getActiveSavedCurves() {
+        return state.unit === 'same' ? state.sameSavedCurves : state.diffSavedCurves;
+      }
+
+      function setActiveSavedCurves(arr) {
+        if (state.unit === 'same') {
+          state.sameSavedCurves = arr;
+        } else {
+          state.diffSavedCurves = arr;
+        }
+      }
+
+      function getPowerPerMin() {
+        return state.unit === 'same' ? 400 : 300;
+      }
+
+      function setNotice(msg) {
+        state.noticeText = msg || '';
+        multiNoticeText.textContent = state.noticeText;
+      }
+
+      function getSpecificHeat(key) {
+        return (SUBSTANCES[key] || SUBSTANCES.water).s;
+      }
+
+      function getSubstanceName(key) {
+        return (SUBSTANCES[key] || SUBSTANCES.water).name;
+      }
+
+      function getRate(mass, substanceKey, customS = null, powerOverride = null) {
+        const s = customS !== null ? customS : (state.unit === 'same' ? 1.0 : getSpecificHeat(substanceKey));
+        const power = powerOverride !== null ? powerOverride : getPowerPerMin();
+        return power / (mass * s);
+      }
+
+      function computeCurvePoints(mass, initTemp, direction, yAxis, substanceKey, maxTime = 25, customS = null, powerOverride = null) {
+        const rate = getRate(mass, substanceKey, customS, powerOverride);
+        const sign = direction === 'heat' ? 1 : -1;
+        const limitTemp = direction === 'heat' ? 100 : 0;
+
+        let endTime = maxTime;
+        const maxDelta = Math.abs(limitTemp - initTemp);
+        const timeToLimit = maxDelta / rate;
+        const reachedLimit = timeToLimit < maxTime;
+        if (reachedLimit) {
+          endTime = timeToLimit;
+        }
+
+        const endTemp = initTemp + sign * rate * endTime;
+        const startY = yAxis === 'T' ? initTemp : 0;
+        const endY = yAxis === 'T' ? endTemp : rate * endTime;
+
+        return {
+          startT: 0,
+          startY,
+          endT: endTime,
+          endY,
+          rate,
+          sign,
+          reachedLimit,
+          limitTemp
+        };
+      }
+
+      function getValueAtTime(mass, initTemp, direction, yAxis, t, substanceKey, customS = null) {
+        const rate = getRate(mass, substanceKey, customS);
+        const sign = direction === 'heat' ? 1 : -1;
+        const limitTemp = direction === 'heat' ? 100 : 0;
+        const maxDelta = Math.abs(limitTemp - initTemp);
+        const timeToLimit = maxDelta / rate;
+        const clamped = t >= timeToLimit - EPS;
+        const effectiveT = Math.min(t, timeToLimit);
+
+        const rawDelta = sign * rate * effectiveT;
+        const currentTemp = initTemp + rawDelta;
+        return {
+          temp: currentTemp,
+          deltaT: rawDelta,
+          absDeltaT: Math.abs(rawDelta),
+          yVal: yAxis === 'T' ? currentTemp : Math.abs(rawDelta),
+          clamped
+        };
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const projX = x1 + t * dx;
+        const projY = y1 + t * dy;
+        return Math.hypot(px - projX, py - projY);
+      }
+
+      function syncCanvasResolution(canvas, cachedSize) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.round(canvas.clientWidth);
+        const h = Math.round(canvas.clientHeight);
+        if (w <= 0 || h <= 0) return null;
+
+        if (cachedSize.width !== w || cachedSize.height !== h || canvas.width !== Math.round(w * dpr)) {
+          cachedSize.width = w;
+          cachedSize.height = h;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width: w, height: h };
+      }
+
+      function scheduleSimRender() {
+        if (simRenderScheduled) return;
+        simRenderScheduled = true;
+        requestAnimationFrame(() => {
+          simRenderScheduled = false;
+          renderSimChart();
+        });
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function resolveLabelOverlaps(labels, minGap, minY, maxY) {
+        labels.sort((a, b) => a.y - b.y);
+        for (let i = 1; i < labels.length; i++) {
+          if (labels[i].y - labels[i - 1].y < minGap) {
+            labels[i].y = labels[i - 1].y + minGap;
+          }
+        }
+        if (labels.length > 0 && labels[labels.length - 1].y > maxY) {
+          labels[labels.length - 1].y = maxY;
+          for (let i = labels.length - 2; i >= 0; i--) {
+            if (labels[i + 1].y - labels[i].y < minGap) {
+              labels[i].y = labels[i + 1].y - minGap;
+            }
+          }
+        }
+        labels.forEach(item => {
+          if (item.y < minY) item.y = minY;
+        });
+        for (let i = 1; i < labels.length; i++) {
+          if (labels[i].y - labels[i - 1].y < minGap) {
+            labels[i].y = labels[i - 1].y + minGap;
+          }
+        }
+      }
+
+      function getMaxTime() {
+        const sliderMax = Number(refTimeSlider.max) || 20;
+        return Math.max(25, sliderMax + 5);
+      }
+
+      function renderSimChart() {
+        const info = syncCanvasResolution(curveCanvas, simCanvasSize);
+        if (!info) return;
+        const { ctx, width, height } = info;
+        ctx.clearRect(0, 0, width, height);
+
+        const isCompact = width < 640;
+        const pad = {
+          top: 52,
+          right: isCompact ? 128 : 195,
+          bottom: 60,
+          left: isCompact ? 62 : 78
+        };
+        const plotW = Math.max(120, width - pad.left - pad.right);
+        const plotH = Math.max(140, height - pad.top - pad.bottom);
+
+        const maxTime = getMaxTime();
+        const yMin = 0;
+        const yMax = 100;
+        const yStep = 20;
+
+        const toX = (t) => pad.left + (t / maxTime) * plotW;
+        const toY = (val) => pad.top + ((yMax - val) / (yMax - yMin)) * plotH;
+        const fromX = (px) => ((px - pad.left) / plotW) * maxTime;
+        const fromY = (py) => yMax - ((py - pad.top) / plotH) * (yMax - yMin);
+
+        const tickFontSize = isCompact ? 14 : 16;
+        const labelFontSize = isCompact ? 13 : 16;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.2;
+        ctx.font = `bold ${tickFontSize}px "JetBrains Mono", sans-serif`;
+        ctx.fillStyle = '#334155';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let yVal = yMin; yVal <= yMax; yVal += yStep) {
+          const py = toY(yVal);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+
+          ctx.fillText(`${yVal}`, pad.left - 10, py);
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = 0; t <= maxTime; t += 5) {
+          const px = toX(t);
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillText(`${t}`, px, pad.top + plotH + 12);
+        }
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.stroke();
+
+        if (state.yAxis === 'T') {
+          const zeroY = toY(0);
+          ctx.save();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, zeroY);
+          ctx.lineTo(pad.left + plotW, zeroY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `bold ${isCompact ? 15 : 17}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('加熱 / 放熱時間 t（分鐘）', pad.left + plotW / 2, height - 20);
+
+        ctx.save();
+        ctx.translate(isCompact ? 18 : 22, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        const yTitle = state.yAxis === 'T' ? '物質溫度 T (°C)' : '溫度變化量 |ΔT| (°C)';
+        ctx.fillText(yTitle, 0, 0);
+        ctx.restore();
+
+        const refX = toX(state.refTime);
+        const isRefHighlighted = state.dragTarget === 'refTime' || state.hoverTarget === 'refTime';
+
+        if (isRefHighlighted) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(79, 70, 229, 0.22)';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.moveTo(refX, pad.top);
+          ctx.lineTo(refX, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(refX, pad.top);
+        ctx.lineTo(refX, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        const pillText = `↔ t₀ = ${state.refTime} min`;
+        ctx.font = 'bold 14px "JetBrains Mono", sans-serif';
+        const pillW = ctx.measureText(pillText).width + 22;
+        const pillX = Math.max(pad.left + pillW / 2, Math.min(width - pad.right - pillW / 2, refX));
+        const pillRect = { x: pillX - pillW / 2, y: 10, w: pillW, h: 30 };
+        drawRoundedRect(ctx, pillRect.x, pillRect.y, pillRect.w, pillRect.h, 15);
+        ctx.fillStyle = isRefHighlighted ? '#4338ca' : '#312e81';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillText, pillX, 25);
+
+        const curvesToDraw = [];
+        const saved = getActiveSavedCurves();
+        const isSameUnit = state.unit === 'same';
+
+        if (state.mode === 'single') {
+          const singleLabel = isSameUnit
+            ? (isCompact ? `${state.mass}g` : `目前條件 (${state.mass}g)`)
+            : `${getSubstanceName(state.substanceKey)} ${state.mass}g`;
+          const singleShort = isSameUnit ? `${state.mass}g` : getSubstanceName(state.substanceKey);
+
+          curvesToDraw.push({
+            curveIndex: -1,
+            substanceKey: state.substanceKey,
+            mass: state.mass,
+            initTemp: state.initTemp,
+            color: CURVE_COLORS[0].stroke,
+            name: singleLabel,
+            shortName: singleShort,
+            isPreview: false
+          });
+        } else {
+          saved.forEach((c, idx) => {
+            const meta = CURVE_COLORS[idx % CURVE_COLORS.length];
+            const sName = getSubstanceName(c.substanceKey);
+            const curveName = isSameUnit
+              ? (isCompact ? `${meta.label.replace('曲線 ', '')} ${c.mass}g` : `${meta.label} (${c.mass}g)`)
+              : (isCompact ? `${meta.label.replace('曲線 ', '')} ${sName} ${c.mass}g` : `${meta.label} ${sName} (${c.mass}g)`);
+            const curveShort = isSameUnit
+              ? meta.label.replace('曲線 ', '')
+              : `${meta.label.replace('曲線 ', '')}·${sName}`;
+
+            curvesToDraw.push({
+              curveIndex: idx,
+              substanceKey: c.substanceKey,
+              mass: c.mass,
+              initTemp: c.initTemp,
+              color: meta.stroke,
+              name: curveName,
+              shortName: curveShort,
+              isPreview: false
+            });
+          });
+
+          const previewName = isSameUnit
+            ? (isCompact ? `預覽 ${state.mass}g` : `預覽 (${state.mass}g)`)
+            : `預覽 ${getSubstanceName(state.substanceKey)} ${state.mass}g`;
+
+          curvesToDraw.push({
+            curveIndex: -1,
+            substanceKey: state.substanceKey,
+            mass: state.mass,
+            initTemp: state.initTemp,
+            color: '#64748b',
+            name: previewName,
+            shortName: '預覽',
+            isPreview: true
+          });
+        }
+
+        const endLabels = [];
+        const pointLabels = [];
+        const interactiveCurves = [];
+
+        curvesToDraw.forEach((curve) => {
+          const pts = computeCurvePoints(curve.mass, curve.initTemp, state.direction, state.yAxis, curve.substanceKey, maxTime);
+          const x1 = toX(pts.startT);
+          const y1 = toY(pts.startY);
+          const x2 = toX(pts.endT);
+          const y2 = toY(pts.endY);
+
+          if (!curve.isPreview) {
+            interactiveCurves.push({
+              curveIndex: curve.curveIndex,
+              substanceKey: curve.substanceKey,
+              mass: curve.mass,
+              initTemp: curve.initTemp,
+              x1, y1, x2, y2
+            });
+          }
+
+          const isCurveActive =
+            (state.dragCurveIndex === curve.curveIndex && (state.dragTarget === 'curveMass' || state.dragTarget === 'startPoint')) ||
+            (state.hoverCurveIndex === curve.curveIndex && (state.hoverTarget === 'curveMass' || state.hoverTarget === 'startPoint'));
+
+          if (isCurveActive) {
+            ctx.save();
+            ctx.strokeStyle = curve.color + '2e';
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = curve.color;
+          ctx.lineWidth = curve.isPreview ? 3 : 4.5;
+          if (curve.isPreview) ctx.setLineDash([8, 6]);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+
+          const isStartActive =
+            (state.dragCurveIndex === curve.curveIndex && state.dragTarget === 'startPoint') ||
+            (state.hoverCurveIndex === curve.curveIndex && state.hoverTarget === 'startPoint');
+
+          if (state.yAxis === 'T' && isStartActive) {
+            ctx.beginPath();
+            ctx.arc(x1, y1, 14, 0, Math.PI * 2);
+            ctx.fillStyle = curve.color + '33';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(x1, y1, state.yAxis === 'T' ? 7 : 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = curve.color;
+          ctx.fill();
+          if (state.yAxis === 'T') {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
+
+          const isMassActive =
+            (state.dragCurveIndex === curve.curveIndex && state.dragTarget === 'curveMass') ||
+            (state.hoverCurveIndex === curve.curveIndex && state.hoverTarget === 'curveMass');
+
+          if (isMassActive) {
+            ctx.beginPath();
+            ctx.arc(x2, y2, 14, 0, Math.PI * 2);
+            ctx.fillStyle = curve.color + '33';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(x2, y2, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = curve.color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          const endSuffix = pts.reachedLimit
+            ? (state.yAxis === 'T' ? `（達${pts.limitTemp}°C）` : `（達邊界）`)
+            : '';
+          endLabels.push({
+            x: x2 + 10,
+            y: y2,
+            text: `${curve.name}${endSuffix}`,
+            color: curve.color
+          });
+
+          const valObj = getValueAtTime(curve.mass, curve.initTemp, state.direction, state.yAxis, state.refTime, curve.substanceKey);
+          const ptY = toY(valObj.yVal);
+
+          if (valObj.clamped) {
+            ctx.beginPath();
+            ctx.arc(refX, ptY, curve.isPreview ? 5.5 : 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = curve.color;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(refX, ptY, curve.isPreview ? 5.5 : 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = curve.color;
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
+
+          if (!curve.isPreview) {
+            const valText = state.yAxis === 'T'
+              ? `${curve.shortName}: ${valObj.temp.toFixed(1)}°C${valObj.clamped ? '*' : ''}`
+              : `${curve.shortName}: |ΔT|=${valObj.absDeltaT.toFixed(1)}°C${valObj.clamped ? '*' : ''}`;
+
+            pointLabels.push({
+              x: refX,
+              y: ptY,
+              text: valText,
+              color: curve.color
+            });
+          }
+        });
+
+        resolveLabelOverlaps(endLabels, 26, pad.top + 12, pad.top + plotH - 12);
+        endLabels.forEach((lbl) => {
+          ctx.font = `bold ${labelFontSize}px "Noto Sans TC", sans-serif`;
+          const textW = ctx.measureText(lbl.text).width;
+          drawRoundedRect(ctx, lbl.x - 4, lbl.y - 12, textW + 8, 24, 6);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.fill();
+
+          ctx.fillStyle = lbl.color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl.text, lbl.x, lbl.y);
+        });
+
+        resolveLabelOverlaps(pointLabels, 32, pad.top + 16, pad.top + plotH - 16);
+        const placeLeft = state.refTime >= maxTime * 0.6;
+
+        pointLabels.forEach((lbl) => {
+          ctx.font = `bold ${labelFontSize}px "JetBrains Mono", sans-serif`;
+          const textW = ctx.measureText(lbl.text).width;
+          const boxW = textW + 14;
+          const boxH = 26;
+          const boxX = placeLeft ? (lbl.x - boxW - 10) : (lbl.x + 10);
+          const boxY = lbl.y - boxH / 2;
+
+          ctx.strokeStyle = lbl.color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lbl.x, lbl.y);
+          ctx.lineTo(placeLeft ? boxX + boxW : boxX, lbl.y);
+          ctx.stroke();
+
+          drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 7);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+          ctx.fill();
+          ctx.strokeStyle = lbl.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = lbl.color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl.text, boxX + 7, lbl.y);
+        });
+
+        chartMetrics = {
+          pad,
+          plotW,
+          plotH,
+          maxTime,
+          yMin,
+          yMax,
+          refX,
+          pillRect,
+          interactiveCurves,
+          toX,
+          toY,
+          fromX,
+          fromY
+        };
+      }
+
+      // Pointer Events 直接拖曳
+      function getPointerCanvasCoords(e) {
+        const rect = curveCanvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function hitTestChart(mx, my) {
+        if (!chartMetrics) return { target: null, curveIndex: -1 };
+        const { pad, plotH, refX, pillRect, interactiveCurves } = chartMetrics;
+
+        const inPill = mx >= pillRect.x - 10 && mx <= pillRect.x + pillRect.w + 10 &&
+                       my >= pillRect.y - 6 && my <= pillRect.y + pillRect.h + 6;
+        const nearRefLine = Math.abs(mx - refX) <= 16 && my >= pad.top && my <= pad.top + plotH;
+        if (inPill || nearRefLine) {
+          return { target: 'refTime', curveIndex: -1 };
+        }
+
+        if (state.yAxis === 'T') {
+          for (let i = interactiveCurves.length - 1; i >= 0; i--) {
+            const c = interactiveCurves[i];
+            if (Math.hypot(mx - c.x1, my - c.y1) <= 22) {
+              return { target: 'startPoint', curveIndex: c.curveIndex };
+            }
+          }
+        }
+
+        for (let i = interactiveCurves.length - 1; i >= 0; i--) {
+          const c = interactiveCurves[i];
+          const nearEnd = Math.hypot(mx - c.x2, my - c.y2) <= 22;
+          const nearSeg = distToSegment(mx, my, c.x1, c.y1, c.x2, c.y2) <= 16;
+          if (nearEnd || nearSeg) {
+            return { target: 'curveMass', curveIndex: c.curveIndex };
+          }
+        }
+
+        return { target: null, curveIndex: -1 };
+      }
+
+      function updateDragStatusHint(target, curveIndex) {
+        if (!target) {
+          dragStatusText.textContent = '';
+          return;
+        }
+        const saved = getActiveSavedCurves();
+        const obj = curveIndex === -1
+          ? { substanceKey: state.substanceKey, mass: state.mass, initTemp: state.initTemp }
+          : saved[curveIndex];
+        const prefix = curveIndex === -1
+          ? (state.mode === 'single' ? '目前' : '預覽')
+          : CURVE_COLORS[curveIndex % CURVE_COLORS.length].label;
+        const subTag = state.unit === 'diff' ? `（${getSubstanceName(obj.substanceKey)}）` : '';
+
+        if (target === 'refTime') {
+          dragStatusText.textContent = `t₀ = ${state.refTime} 分鐘`;
+        } else if (target === 'startPoint') {
+          dragStatusText.textContent = `${prefix}${subTag} 初溫 T₀ = ${obj.initTemp}°C`;
+        } else if (target === 'curveMass') {
+          dragStatusText.textContent = `${prefix}${subTag} 質量 m = ${obj.mass}g`;
+        }
+      }
+
+      curveCanvas.addEventListener('pointerdown', (e) => {
+        if (state.activeTab !== 'sim' || !chartMetrics) return;
+        const { x, y } = getPointerCanvasCoords(e);
+        const hit = hitTestChart(x, y);
+        if (hit.target) {
+          e.preventDefault();
+          curveCanvas.setPointerCapture(e.pointerId);
+          state.dragTarget = hit.target;
+          state.dragCurveIndex = hit.curveIndex;
+          curveCanvas.style.cursor = hit.target === 'refTime' ? 'ew-resize' : 'ns-resize';
+          updateDragStatusHint(hit.target, hit.curveIndex);
+          scheduleSimRender();
+        }
+      });
+
+      curveCanvas.addEventListener('pointermove', (e) => {
+        if (state.activeTab !== 'sim' || !chartMetrics) return;
+        const { x, y } = getPointerCanvasCoords(e);
+
+        if (!state.dragTarget) {
+          const hit = hitTestChart(x, y);
+          const changed = hit.target !== state.hoverTarget || hit.curveIndex !== state.hoverCurveIndex;
+          state.hoverTarget = hit.target;
+          state.hoverCurveIndex = hit.curveIndex;
+
+          if (hit.target === 'refTime') {
+            curveCanvas.style.cursor = 'ew-resize';
+          } else if (hit.target === 'startPoint' || hit.target === 'curveMass') {
+            curveCanvas.style.cursor = 'ns-resize';
+          } else {
+            curveCanvas.style.cursor = 'default';
+          }
+
+          if (changed) {
+            updateDragStatusHint(hit.target, hit.curveIndex);
+            scheduleSimRender();
+          }
+          return;
+        }
+
+        e.preventDefault();
+        const saved = getActiveSavedCurves();
+
+        if (state.dragTarget === 'refTime') {
+          const rawT = chartMetrics.fromX(x);
+          const snappedT = Math.max(2, Math.min(20, Math.round(rawT)));
+          if (snappedT !== state.refTime) {
+            state.refTime = snappedT;
+            updateDragStatusHint('refTime', -1);
+            refreshAll();
+          }
+          return;
+        }
+
+        if (state.dragTarget === 'startPoint' && state.yAxis === 'T') {
+          const rawTemp = chartMetrics.fromY(y);
+          const snappedTemp = Math.max(10, Math.min(90, Math.round(rawTemp / 5) * 5));
+          if (state.dragCurveIndex === -1) {
+            if (snappedTemp !== state.initTemp) {
+              state.initTemp = snappedTemp;
+              setNotice('');
+              updateDragStatusHint('startPoint', -1);
+              refreshAll();
+            }
+          } else if (saved[state.dragCurveIndex]) {
+            if (snappedTemp !== saved[state.dragCurveIndex].initTemp) {
+              saved[state.dragCurveIndex].initTemp = snappedTemp;
+              setNotice('');
+              updateDragStatusHint('startPoint', state.dragCurveIndex);
+              refreshAll();
+            }
+          }
+          return;
+        }
+
+        if (state.dragTarget === 'curveMass') {
+          const targetObj = state.dragCurveIndex === -1
+            ? { substanceKey: state.substanceKey, mass: state.mass, initTemp: state.initTemp }
+            : saved[state.dragCurveIndex];
+          if (!targetObj) return;
+
+          const tCursor = Math.max(2, Math.min(maxTimeSafe(), chartMetrics.fromX(x)));
+          let valCursor = chartMetrics.fromY(y);
+          valCursor = Math.max(0, Math.min(100, valCursor));
+
+          const sign = state.direction === 'heat' ? 1 : -1;
+          const deltaY = state.yAxis === 'T' ? (valCursor - targetObj.initTemp) * sign : valCursor;
+          const safeDelta = Math.max(2, tCursor * 0.5, deltaY);
+          const desiredRate = safeDelta / tCursor;
+          const s = state.unit === 'same' ? 1.0 : getSpecificHeat(targetObj.substanceKey);
+          const rawMass = getPowerPerMin() / (desiredRate * s);
+          const snappedMass = Math.max(50, Math.min(300, Math.round(rawMass / 10) * 10));
+
+          if (state.dragCurveIndex === -1) {
+            if (snappedMass !== state.mass) {
+              state.mass = snappedMass;
+              setNotice('');
+              updateDragStatusHint('curveMass', -1);
+              refreshAll();
+            }
+          } else {
+            if (snappedMass !== saved[state.dragCurveIndex].mass) {
+              saved[state.dragCurveIndex].mass = snappedMass;
+              setNotice('');
+              updateDragStatusHint('curveMass', state.dragCurveIndex);
+              refreshAll();
+            }
+          }
+        }
+      });
+
+      function maxTimeSafe() {
+        return chartMetrics ? chartMetrics.maxTime : 25;
+      }
+
+      function endPointerDrag(e) {
+        if (state.dragTarget) {
+          if (e && e.pointerId !== undefined && curveCanvas.hasPointerCapture(e.pointerId)) {
+            curveCanvas.releasePointerCapture(e.pointerId);
+          }
+          state.dragTarget = null;
+          state.dragCurveIndex = -1;
+          curveCanvas.style.cursor = 'default';
+          dragStatusText.textContent = '';
+          scheduleSimRender();
+        }
+      }
+
+      curveCanvas.addEventListener('pointerup', endPointerDrag);
+      curveCanvas.addEventListener('pointercancel', endPointerDrag);
+      window.addEventListener('pointerup', endPointerDrag);
+      curveCanvas.addEventListener('pointerleave', () => {
+        if (!state.dragTarget && state.hoverTarget !== null) {
+          state.hoverTarget = null;
+          state.hoverCurveIndex = -1;
+          dragStatusText.textContent = '';
+          scheduleSimRender();
+        }
+      });
+
+      // 圖例與分析表更新（依據同物質 / 不同物質自動切換）
+      function updateLegendAndAnalysis() {
+        legendContainer.innerHTML = '';
+        const isSameUnit = state.unit === 'same';
+        const saved = getActiveSavedCurves();
+
+        if (state.mode === 'single') {
+          const valObj = getValueAtTime(state.mass, state.initTemp, state.direction, state.yAxis, state.refTime, state.substanceKey);
+          const badge = document.createElement('div');
+          badge.className = 'flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-xl bg-blue-50 border-2 border-blue-200 text-base font-bold text-blue-900';
+
+          const condText = isSameUnit
+            ? `目前條件：質量 <span class="mono">${state.mass}g</span>，初溫 <span class="mono">${state.initTemp}°C</span>`
+            : `${getSubstanceName(state.substanceKey)}（s=${getSpecificHeat(state.substanceKey).toFixed(2)}，m=${state.mass}g，T₀=${state.initTemp}°C）`;
+
+          badge.innerHTML = `
+            <span class="inline-block w-3.5 h-3.5 rounded-full bg-blue-600"></span>
+            <span>${condText}</span>
+            <span class="text-blue-400">|</span>
+            <span>在 <span class="mono">t₀ = ${state.refTime}</span> 分鐘時：溫度 <span class="mono text-blue-700">${valObj.temp.toFixed(1)}°C</span>，溫差 <span class="mono text-blue-700">|ΔT| = ${valObj.absDeltaT.toFixed(1)}°C</span>${valObj.clamped ? '<span class="text-amber-600">（已達邊界）</span>' : ''}</span>
+          `;
+          legendContainer.appendChild(badge);
+          if (state.noticeText) {
+            const noticeEl = document.createElement('div');
+            noticeEl.className = 'w-full text-xs font-bold text-amber-700 mt-1';
+            noticeEl.textContent = state.noticeText;
+            legendContainer.appendChild(noticeEl);
+          }
+          analysisPanel.classList.add('hidden');
+          return;
+        }
+
+        analysisPanel.classList.remove('hidden');
+        tableRefTime.textContent = state.refTime;
+
+        if (isSameUnit) {
+          analysisTitle.innerHTML = '<span>🔎 圖形特徵自動判讀（同物質下，溫差與質量成反比）</span>';
+          toggleOverlayViewBtn.textContent = state.yAxis === 'T' ? '⇄ 切至 |ΔT|-t 看重疊' : '⇄ 切回 T-t 看平行／起點';
+        } else {
+          analysisTitle.innerHTML = '<span>🔎 不同物質圖形特徵判讀（質量相同 vs 質量不同）</span>';
+          toggleOverlayViewBtn.textContent = state.yAxis === 'T' ? '⇄ 切至 |ΔT|-t 比溫差' : '⇄ 切回 T-t 看起點';
+        }
+
+        const isFull = saved.length >= 4;
+        const isDuplicate = saved.some(c =>
+          (isSameUnit || c.substanceKey === state.substanceKey) &&
+          c.mass === state.mass &&
+          c.initTemp === state.initTemp
+        );
+        addCurveBtn.disabled = isFull || isDuplicate;
+
+        const canRemove = saved.length > 1;
+
+        saved.forEach((c, idx) => {
+          const meta = CURVE_COLORS[idx % CURVE_COLORS.length];
+          const item = document.createElement('div');
+          item.className = 'flex items-center gap-2.5 px-4 py-2 rounded-xl border-2 text-base font-bold shadow-xs';
+          item.style.backgroundColor = meta.bg;
+          item.style.borderColor = meta.border;
+          item.style.color = meta.stroke;
+
+          const removeBtnHtml = canRemove
+            ? `<button data-remove-idx="${idx}" type="button" class="ml-1.5 hover:opacity-70 font-black text-lg leading-none cursor-pointer" title="移除此曲線">✕</button>`
+            : '';
+
+          const titleStr = isSameUnit
+            ? `${meta.label} (m=${c.mass}g, T₀=${c.initTemp}°C)`
+            : `${meta.label} ${getSubstanceName(c.substanceKey)} (m=${c.mass}g, T₀=${c.initTemp}°C)`;
+
+          item.innerHTML = `
+            <span class="inline-block w-3.5 h-3.5 rounded-full" style="background:${meta.stroke}"></span>
+            <span>${titleStr}</span>
+            ${removeBtnHtml}
+          `;
+          legendContainer.appendChild(item);
+        });
+
+        const previewBadge = document.createElement('div');
+        previewBadge.className = 'flex items-center gap-2.5 px-4 py-2 rounded-xl border-2 border-dashed border-slate-400 bg-slate-50 text-base font-bold text-slate-700';
+        const previewText = isSameUnit
+          ? `虛線預覽 (m=${state.mass}g, T₀=${state.initTemp}°C)｜僅供預覽`
+          : `虛線預覽 ${getSubstanceName(state.substanceKey)} (m=${state.mass}g, T₀=${state.initTemp}°C)｜僅供預覽`;
+        previewBadge.innerHTML = `
+          <span class="inline-block w-3.5 h-3.5 rounded-full bg-slate-500"></span>
+          <span>${previewText}</span>
+        `;
+        legendContainer.appendChild(previewBadge);
+
+        legendContainer.querySelectorAll('[data-remove-idx]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.getAttribute('data-remove-idx'));
+            if (saved.length > 1) {
+              saved.splice(idx, 1);
+              setNotice('');
+              refreshAll();
+            }
+          });
+        });
+
+        // 表格渲染
+        if (isSameUnit) {
+          comparisonTableHead.innerHTML = `
+            <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+              <th class="py-3 px-3.5 font-bold rounded-tl-lg whitespace-nowrap">曲線代號</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">質量 m</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">初溫 T₀</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">t₀ 時刻溫度 T</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">溫差 |ΔT|</th>
+              <th class="py-3 px-3.5 font-bold rounded-tr-lg whitespace-nowrap">質量 × 溫差 (m × |ΔT|)</th>
+            </tr>
+          `;
+          tableFootnote.innerHTML = `
+            ※ 說明：在相同熱源與相同加熱時間 <span class="mono font-bold">t₀</span> 下（尚未達沸點或凝固點），各組吸收或放出的熱量 <span class="mono font-bold">H = m × s × |ΔT|</span> 相同，因此 <strong>質量（m）與溫差（|ΔT|）的乘積為定值</strong>，即兩者成反比。
+          `;
+
+          comparisonTableBody.innerHTML = '';
+          const rowData = saved.map((c, idx) => {
+            const meta = CURVE_COLORS[idx % CURVE_COLORS.length];
+            const valObj = getValueAtTime(c.mass, c.initTemp, state.direction, state.yAxis, state.refTime, c.substanceKey);
+            const product = valObj.clamped ? null : Math.round(c.mass * valObj.absDeltaT);
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50';
+            const productCell = product === null
+              ? '<span class="text-amber-600 font-sans text-sm">—（已達邊界）</span>'
+              : product;
+            tr.innerHTML = `
+              <td class="py-3 px-3.5 font-bold font-sans" style="color:${meta.stroke}">${meta.label}</td>
+              <td class="py-3 px-3.5 font-bold text-slate-800">${c.mass} g</td>
+              <td class="py-3 px-3.5 text-slate-600">${c.initTemp} °C</td>
+              <td class="py-3 px-3.5 font-bold text-slate-800">${valObj.temp.toFixed(1)} °C ${valObj.clamped ? '<span class="text-xs text-amber-600 font-sans">(達邊界)</span>' : ''}</td>
+              <td class="py-3 px-3.5 font-bold text-indigo-700">${valObj.absDeltaT.toFixed(1)} °C</td>
+              <td class="py-3 px-3.5 font-bold text-emerald-700">${productCell}</td>
+            `;
+            comparisonTableBody.appendChild(tr);
+            return { label: meta.label, mass: c.mass, initTemp: c.initTemp, clamped: valObj.clamped, ...valObj };
+          });
+
+          const insights = [];
+          const massGroups = {};
+          rowData.forEach(r => {
+            massGroups[r.mass] = massGroups[r.mass] || [];
+            massGroups[r.mass].push(r.label);
+          });
+          const parallelGroups = Object.entries(massGroups).filter(([_, names]) => names.length >= 2);
+          if (parallelGroups.length > 0) {
+            const desc = parallelGroups.map(([m, names]) => `<strong>${names.join(' 與 ')}</strong>（質量皆為 ${m}g）`).join('、');
+            insights.push(`✅ <strong>平行線判讀：</strong>${desc} 質量相同，因此溫度變化快慢完全相同；在 <span class="mono">T-t</span> 圖上呈現<strong>互相平行的直線</strong>，切換至 <span class="mono">|ΔT|-t</span> 圖時則會<strong>完全重疊</strong>。`);
+          }
+
+          const validRows = rowData.filter(r => !r.clamped);
+          const sortedByMass = [...validRows].sort((a, b) => a.mass - b.mass);
+          const smallest = sortedByMass[0];
+          const largest = sortedByMass[sortedByMass.length - 1];
+          if (smallest && largest && smallest.mass !== largest.mass) {
+            const ratioM = (largest.mass / smallest.mass).toFixed(1);
+            insights.push(`✅ <strong>溫差與質量成反比：</strong><strong>${smallest.label}</strong>（${smallest.mass}g）質量最小，溫度變化最快（|ΔT| = ${smallest.absDeltaT.toFixed(1)}°C）；<strong>${largest.label}</strong>（${largest.mass}g）質量最大（為前者的 ${ratioM} 倍），相同時間內的溫差只有前者的 1/${ratioM}（|ΔT| = ${largest.absDeltaT.toFixed(1)}°C）。`);
+          } else if (rowData.some(r => r.clamped)) {
+            insights.push(`⚠️ 部分曲線在 t₀ 前已達 100°C 或 0°C 邊界，該列乘積不再滿足反比定值；請把 t₀ 調小或降低初溫後再觀察。`);
+          }
+
+          insights.push(`✅ <strong>初溫判讀：</strong>在 <span class="mono">T-t</span> 圖中，直線與縱軸（時間 t = 0）的交點高度即代表物質的<strong>初溫 T₀</strong>。`);
+          dynamicInsights.innerHTML = insights.map(line => `<p>${line}</p>`).join('');
+        } else {
+          // 不同物質表格與判讀
+          comparisonTableHead.innerHTML = `
+            <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+              <th class="py-3 px-3.5 font-bold rounded-tl-lg whitespace-nowrap">曲線／物質</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">質量 m</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">比熱 s</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">m × s</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">t₀ 溫度 T</th>
+              <th class="py-3 px-3.5 font-bold whitespace-nowrap">溫差 |ΔT|</th>
+              <th class="py-3 px-3.5 font-bold rounded-tr-lg whitespace-nowrap">(m × s) × |ΔT|</th>
+            </tr>
+          `;
+          tableFootnote.innerHTML = `
+            ※ 說明：在相同熱源與相同時間 <span class="mono font-bold">t₀</span> 下（未達 0°C 或 100°C 邊界），各組吸／放熱量 <span class="mono font-bold">H = (m × s) × |ΔT|</span> 相同；<strong>質量相同時</strong>直接比比熱 <span class="mono font-bold">s</span>，<strong>質量不同時</strong>則以 <span class="mono font-bold">m × s</span> 決定溫差快慢。
+          `;
+
+          comparisonTableBody.innerHTML = '';
+          const rowData = saved.map((c, idx) => {
+            const meta = CURVE_COLORS[idx % CURVE_COLORS.length];
+            const sName = getSubstanceName(c.substanceKey);
+            const sVal = getSpecificHeat(c.substanceKey);
+            const ms = Number((c.mass * sVal).toFixed(2));
+            const valObj = getValueAtTime(c.mass, c.initTemp, state.direction, state.yAxis, state.refTime, c.substanceKey);
+            const product = valObj.clamped ? null : Math.round(ms * valObj.absDeltaT);
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50';
+            const productCell = product === null
+              ? '<span class="text-amber-600 font-sans text-sm">—（已達邊界）</span>'
+              : product;
+            tr.innerHTML = `
+              <td class="py-3 px-3.5 font-bold font-sans" style="color:${meta.stroke}">${meta.label}·${sName}</td>
+              <td class="py-3 px-3.5 font-bold text-slate-800">${c.mass} g</td>
+              <td class="py-3 px-3.5 text-slate-600">${sVal.toFixed(2)}</td>
+              <td class="py-3 px-3.5 font-bold text-indigo-800">${ms}</td>
+              <td class="py-3 px-3.5 font-bold text-slate-800">${valObj.temp.toFixed(1)} °C ${valObj.clamped ? '<span class="text-xs text-amber-600 font-sans">(達邊界)</span>' : ''}</td>
+              <td class="py-3 px-3.5 font-bold text-indigo-700">${valObj.absDeltaT.toFixed(1)} °C</td>
+              <td class="py-3 px-3.5 font-bold text-emerald-700">${productCell}</td>
+            `;
+            comparisonTableBody.appendChild(tr);
+
+            return {
+              label: `${meta.label}（${sName}）`,
+              substanceKey: c.substanceKey,
+              sName,
+              mass: c.mass,
+              sVal,
+              ms,
+              initTemp: c.initTemp,
+              clamped: valObj.clamped,
+              ...valObj
+            };
+          });
+
+          const insights = [];
+          const validRows = rowData.filter(r => !r.clamped);
+
+          const byMass = {};
+          validRows.forEach(r => {
+            byMass[r.mass] = byMass[r.mass] || [];
+            byMass[r.mass].push(r);
+          });
+          const sameMassEntries = Object.entries(byMass).filter(([_, list]) => list.length >= 2);
+
+          if (sameMassEntries.length > 0) {
+            sameMassEntries.forEach(([m, list]) => {
+              const sortedByS = [...list].sort((a, b) => a.sVal - b.sVal);
+              const minS = sortedByS[0];
+              const maxS = sortedByS[sortedByS.length - 1];
+              if (minS.substanceKey !== maxS.substanceKey) {
+                insights.push(`✅ <strong>質量相同（m = ${m}g）：</strong><strong>${minS.label}</strong> 比熱較小（s = ${minS.sVal.toFixed(2)}），相同時間內溫差較大（|ΔT| = ${minS.absDeltaT.toFixed(1)}°C）；<strong>${maxS.label}</strong> 比熱較大（s = ${maxS.sVal.toFixed(2)}），溫差較小（|ΔT| = ${maxS.absDeltaT.toFixed(1)}°C），<strong>溫差與比熱成反比</strong>。`);
+              }
+            });
+          }
+
+          const uniqueMasses = new Set(validRows.map(r => r.mass));
+          if (uniqueMasses.size >= 2 && validRows.length >= 2) {
+            const sortedByMS = [...validRows].sort((a, b) => a.ms - b.ms);
+            const smallestMS = sortedByMS[0];
+            const largestMS = sortedByMS[sortedByMS.length - 1];
+            if (smallestMS.ms !== largestMS.ms) {
+              insights.push(`✅ <strong>質量不同時（看 m × s）：</strong><strong>${smallestMS.label}</strong> 的 m × s = ${smallestMS.ms} 最小，溫度變化最快（|ΔT| = ${smallestMS.absDeltaT.toFixed(1)}°C）；<strong>${largestMS.label}</strong> 的 m × s = ${largestMS.ms} 最大，溫差較小（|ΔT| = ${largestMS.absDeltaT.toFixed(1)}°C）。不同物質且質量不同時，不能只看單一質量，必須看 <strong>m × s</strong> 的大小。`);
+            }
+          }
+
+          if (rowData.some(r => r.clamped)) {
+            insights.push(`⚠️ 部分曲線在 t₀ 前已達 100°C 或 0°C 邊界，該列乘積不再滿足定值；可將 t₀ 調小或調整初溫觀察。`);
+          }
+
+          if (insights.length === 0) {
+            insights.push(`✅ 觀察各曲線在 <span class="mono">t₀ = ${state.refTime}</span> 分鐘時的溫度與溫差 |ΔT|，並對照「質量 m」與「比熱 s」的變化。`);
+          }
+
+          dynamicInsights.innerHTML = insights.map(line => `<p>${line}</p>`).join('');
+        }
+      }
+
+      // 全畫面狀態同步更新
+      function refreshAll() {
+        const isSameUnit = state.unit === 'same';
+
+        // 單元按鈕樣式
+        if (isSameUnit) {
+          unitSameBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black bg-amber-400 text-slate-950 shadow-xs transition-all cursor-pointer whitespace-nowrap';
+          unitDiffBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-bold text-slate-300 hover:text-white transition-all cursor-pointer whitespace-nowrap';
+          substanceControlBox.classList.add('hidden');
+          varPanelTitle.textContent = '3. 操縱變因設定（滑桿或圖上拖曳）';
+          directionDescText.innerHTML = '※ 設定為同一液態物質（比熱固定，穩定熱源），溫度限制於 <span class="font-bold text-slate-800">0°C ~ 100°C</span> 之間，確保不發生狀態變化。';
+          preset1Btn.textContent = '① 同質量、不同初溫（觀察平行線特徵）';
+          preset2Btn.textContent = '② 不同質量、同初溫（觀察溫差與質量成反比）';
+          conceptCardTitle.textContent = '💡 同物質核心重點提示';
+          conceptCardList.innerHTML = `
+            <li><strong>同物質、質量相同：</strong>加熱或降溫快慢相同，在 <span class="mono text-amber-300">T-t</span> 圖上為<strong>互相平行的直線</strong>。</li>
+            <li><strong>同物質、加熱相同時間（吸熱相同）：</strong>溫度變化量 <span class="mono text-amber-300">|ΔT|</span> 與物質質量 <span class="mono text-amber-300">m</span> <strong>成反比</strong>（質量越小，溫度變化越快）。</li>
+            <li>切換至 <span class="mono text-amber-300">|ΔT|-t</span> 圖時，所有線皆從原點 <span class="mono">(0,0)</span> 出發，<strong>同質量的線會完全重疊</strong>。</li>
+          `;
+        } else {
+          unitDiffBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black bg-amber-400 text-slate-950 shadow-xs transition-all cursor-pointer whitespace-nowrap';
+          unitSameBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-bold text-slate-300 hover:text-white transition-all cursor-pointer whitespace-nowrap';
+          substanceControlBox.classList.remove('hidden');
+          varPanelTitle.textContent = '3. 物質與變因設定';
+          directionDescText.innerHTML = '※ 假設以相同穩定熱源加熱／放熱，且溫度限制於 <span class="font-bold text-slate-800">0°C ~ 100°C</span> 之間，不涉及狀態變化。';
+          preset1Btn.textContent = '① 質量相同（皆 100g）、不同物質（比熱越小溫差越大）';
+          preset2Btn.textContent = '② 質量不同、不同物質（看 m × s 與溫差反比）';
+          conceptCardTitle.textContent = '💡 不同物質判讀重點';
+          conceptCardList.innerHTML = `
+            <li><strong>質量相同（m 相同）：</strong>相同時間內吸／放熱相同，溫差 <span class="mono text-amber-300">|ΔT|</span> 與<strong>比熱 s 成反比</strong>（比熱越小，升溫／降溫越快）。</li>
+            <li><strong>質量不同（m 不同）：</strong>不同物質的升溫快慢由<strong>質量 × 比熱（m × s）</strong>決定，乘積越小，相同時間內的溫差越大。</li>
+            <li><strong>初溫不同時：</strong>在 <span class="mono text-amber-300">T-t</span> 圖看起點高度；切至 <span class="mono text-amber-300">|ΔT|-t</span> 圖直接比較溫差大小。</li>
+          `;
+        }
+
+        substanceSelect.value = state.substanceKey;
+        massDisplay.textContent = `${state.mass} g`;
+        massSlider.value = state.mass;
+
+        initTempDisplay.textContent = `${state.initTemp} °C`;
+        initTempSlider.value = state.initTemp;
+
+        refTimeDisplay.textContent = state.refTime;
+        refTimeSlider.value = state.refTime;
+
+        multiNoticeText.textContent = state.noticeText;
+
+        if (state.mode === 'single') {
+          modeSingleBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all cursor-pointer whitespace-nowrap';
+          modeMultiBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap';
+          multiControlBox.classList.add('hidden');
+        } else {
+          modeMultiBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all cursor-pointer whitespace-nowrap';
+          modeSingleBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap';
+          multiControlBox.classList.remove('hidden');
+        }
+
+        if (state.direction === 'heat') {
+          heatBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-rose-500 bg-rose-50 text-rose-700 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5';
+          coolBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5';
+        } else {
+          coolBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-sky-500 bg-sky-50 text-sky-700 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5';
+          heatBtn.className = 'py-3 px-3 rounded-xl font-bold text-base border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5';
+        }
+
+        if (state.yAxis === 'T') {
+          axisTempBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-sm cursor-pointer whitespace-nowrap';
+          axisDeltaBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap';
+        } else {
+          axisDeltaBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-sm cursor-pointer whitespace-nowrap';
+          axisTempBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap';
+        }
+
+        scheduleSimRender();
+        updateLegendAndAnalysis();
+      }
+
+      // 單元切換事件
+      function switchUnit(newUnit) {
+        if (state.unit === newUnit) return;
+        state.unit = newUnit;
+        setNotice('');
+        currentGroupIdx = 0;
+        currentQuizIdx = 0;
+        score = 0;
+        refreshAll();
+        if (state.activeTab === 'quiz') {
+          quizCanvasSize = { width: 0, height: 0 };
+          renderQuizGroupButtons();
+          renderQuizQuestion();
+        }
+      }
+
+      unitSameBtn.addEventListener('click', () => switchUnit('same'));
+      unitDiffBtn.addEventListener('click', () => switchUnit('diff'));
+
+      tabSimBtn.addEventListener('click', () => {
+        state.activeTab = 'sim';
+        tabSimBtn.className = 'tab-active px-4 py-2 rounded-lg text-base font-bold transition-all cursor-pointer whitespace-nowrap';
+        tabSimBtn.setAttribute('aria-pressed', 'true');
+        tabQuizBtn.className = 'tab-inactive px-4 py-2 rounded-lg text-base font-bold transition-all cursor-pointer whitespace-nowrap';
+        tabQuizBtn.setAttribute('aria-pressed', 'false');
+        simSection.classList.remove('hidden');
+        quizSection.classList.add('hidden');
+        simCanvasSize = { width: 0, height: 0 };
+        refreshAll();
+      });
+
+      tabQuizBtn.addEventListener('click', () => {
+        state.activeTab = 'quiz';
+        tabQuizBtn.className = 'tab-active px-4 py-2 rounded-lg text-base font-bold transition-all cursor-pointer whitespace-nowrap';
+        tabQuizBtn.setAttribute('aria-pressed', 'true');
+        tabSimBtn.className = 'tab-inactive px-4 py-2 rounded-lg text-base font-bold transition-all cursor-pointer whitespace-nowrap';
+        tabSimBtn.setAttribute('aria-pressed', 'false');
+        quizSection.classList.remove('hidden');
+        simSection.classList.add('hidden');
+        quizCanvasSize = { width: 0, height: 0 };
+        renderQuizGroupButtons();
+        renderQuizQuestion();
+      });
+
+      modeSingleBtn.addEventListener('click', () => {
+        state.mode = 'single';
+        setNotice('');
+        refreshAll();
+      });
+      modeMultiBtn.addEventListener('click', () => {
+        state.mode = 'multi';
+        setNotice('');
+        refreshAll();
+      });
+
+      heatBtn.addEventListener('click', () => {
+        state.direction = 'heat';
+        if (state.initTemp > 70) {
+          state.initTemp = 20;
+          setNotice('已自動將初溫調整為 20°C 以適應加溫模式。');
+        } else {
+          setNotice('');
+        }
+        refreshAll();
+      });
+
+      coolBtn.addEventListener('click', () => {
+        state.direction = 'cool';
+        if (state.initTemp < 20) {
+          state.initTemp = 80;
+          setNotice('已自動將初溫調整為 80°C 以適應降溫模式。');
+        } else if (state.initTemp < 40) {
+          setNotice('初溫偏低，降溫曲線會較短；可把初溫調高以觀察完整曲線。');
+        } else {
+          setNotice('');
+        }
+        refreshAll();
+      });
+
+      substanceSelect.addEventListener('change', (e) => {
+        state.substanceKey = e.target.value;
+        setNotice('');
+        refreshAll();
+      });
+
+      massSlider.addEventListener('input', (e) => {
+        state.mass = Number(e.target.value);
+        setNotice('');
+        refreshAll();
+      });
+      massMinusBtn.addEventListener('click', () => {
+        state.mass = Math.max(50, state.mass - 10);
+        setNotice('');
+        refreshAll();
+      });
+      massPlusBtn.addEventListener('click', () => {
+        state.mass = Math.min(300, state.mass + 10);
+        setNotice('');
+        refreshAll();
+      });
+
+      initTempSlider.addEventListener('input', (e) => {
+        state.initTemp = Number(e.target.value);
+        setNotice('');
+        refreshAll();
+      });
+      tempMinusBtn.addEventListener('click', () => {
+        state.initTemp = Math.max(10, state.initTemp - 5);
+        setNotice('');
+        refreshAll();
+      });
+      tempPlusBtn.addEventListener('click', () => {
+        state.initTemp = Math.min(90, state.initTemp + 5);
+        setNotice('');
+        refreshAll();
+      });
+
+      axisTempBtn.addEventListener('click', () => { state.yAxis = 'T'; refreshAll(); });
+      axisDeltaBtn.addEventListener('click', () => { state.yAxis = 'deltaT'; refreshAll(); });
+
+      toggleOverlayViewBtn.addEventListener('click', () => {
+        state.yAxis = state.yAxis === 'T' ? 'deltaT' : 'T';
+        refreshAll();
+      });
+
+      refTimeSlider.addEventListener('input', (e) => {
+        state.refTime = Number(e.target.value);
+        refreshAll();
+      });
+
+      addCurveBtn.addEventListener('click', () => {
+        const saved = getActiveSavedCurves();
+        const isSameUnit = state.unit === 'same';
+        if (saved.length >= 4) {
+          setNotice('最多同時比較 4 條曲線，請先移除其中一條。');
+          refreshAll();
+          return;
+        }
+        const exists = saved.some(c =>
+          (isSameUnit || c.substanceKey === state.substanceKey) &&
+          c.mass === state.mass &&
+          c.initTemp === state.initTemp
+        );
+        if (exists) {
+          setNotice('圖表上已有相同條件的曲線。');
+          refreshAll();
+          return;
+        }
+        saved.push({
+          substanceKey: state.substanceKey,
+          mass: state.mass,
+          initTemp: state.initTemp
+        });
+        setNotice('');
+        refreshAll();
+      });
+
+      clearCurvesBtn.addEventListener('click', () => {
+        setActiveSavedCurves([{
+          substanceKey: state.substanceKey,
+          mass: state.mass,
+          initTemp: state.initTemp
+        }]);
+        setNotice('已重設為目前條件單一曲線。');
+        refreshAll();
+      });
+
+      preset1Btn.addEventListener('click', () => {
+        state.direction = 'heat';
+        state.yAxis = 'T';
+        if (state.unit === 'same') {
+          setActiveSavedCurves([
+            { substanceKey: 'water', mass: 120, initTemp: 20 },
+            { substanceKey: 'water', mass: 120, initTemp: 40 },
+            { substanceKey: 'water', mass: 120, initTemp: 60 }
+          ]);
+          state.mass = 120;
+          state.initTemp = 20;
+          setNotice('');
+        } else {
+          state.refTime = 8;
+          setActiveSavedCurves([
+            { substanceKey: 'water', mass: 100, initTemp: 20 },
+            { substanceKey: 'ethanol', mass: 100, initTemp: 20 },
+            { substanceKey: 'aluminum', mass: 100, initTemp: 20 }
+          ]);
+          state.substanceKey = 'water';
+          state.mass = 100;
+          state.initTemp = 20;
+          setNotice('質量皆為 100g：比熱越小（鋁 s=0.25）升溫越快，水（s=1.00）最慢。');
+        }
+        refreshAll();
+      });
+
+      preset2Btn.addEventListener('click', () => {
+        state.direction = 'heat';
+        state.yAxis = 'T';
+        if (state.unit === 'same') {
+          setActiveSavedCurves([
+            { substanceKey: 'water', mass: 60, initTemp: 20 },
+            { substanceKey: 'water', mass: 120, initTemp: 20 },
+            { substanceKey: 'water', mass: 240, initTemp: 20 }
+          ]);
+          state.mass = 60;
+          state.initTemp = 20;
+          setNotice('60g 曲線約 12 分鐘達 100°C；若把 t₀ 拖到 12 分鐘後，該列乘積會顯示「—」。');
+        } else {
+          state.refTime = 10;
+          setActiveSavedCurves([
+            { substanceKey: 'water', mass: 100, initTemp: 20 },
+            { substanceKey: 'aluminum', mass: 200, initTemp: 20 },
+            { substanceKey: 'water', mass: 200, initTemp: 20 }
+          ]);
+          state.substanceKey = 'water';
+          state.mass = 100;
+          state.initTemp = 20;
+          setNotice('質量不同：鋁 200g（m×s=50）比水 200g（m×s=200）升溫快。');
+        }
+        refreshAll();
+      });
+
+      // ==========================================
+      // 考題題庫（同物質 5 組 25 題 ＋ 不同物質 5 組 25 題）
+      // ==========================================
+      const quizCanvas = document.getElementById('quizCanvas');
+      const quizUnitBadge = document.getElementById('quizUnitBadge');
+      const quizGroupTitle = document.getElementById('quizGroupTitle');
+      const quizGroupBar = document.getElementById('quizGroupBar');
+      const quizProgress = document.getElementById('quizProgress');
+      const quizScore = document.getElementById('quizScore');
+      const quizQuestionText = document.getElementById('quizQuestionText');
+      const quizOptionsContainer = document.getElementById('quizOptionsContainer');
+      const quizFeedbackBox = document.getElementById('quizFeedbackBox');
+      const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+      const nextGroupBtn = document.getElementById('nextGroupBtn');
+      const restartQuizBtn = document.getElementById('restartQuizBtn');
+
+      const ALL_QUIZ_DATA = {
+        same: [
+          {
+            title: '第 1 組：平行線判讀（同物質、同質量、不同初溫）',
+            shortLabel: '第 1 組｜平行線特徵',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 100, initTemp: 50, color: '#dc2626' }
+                ],
+                question: '左圖為「同一液態物質」受相同穩定熱源加熱的「溫度－時間」關係圖，已知甲、乙兩條直線互相平行，下列敘述何者正確？',
+                options: [
+                  '甲與乙的物質質量相同，但乙的初溫較高',
+                  '乙的物質質量較甲大，因為乙的溫度一直比較高',
+                  '甲的物質質量較乙大，因為甲從較低的溫度開始加熱',
+                  '甲與乙的初溫相同，但加熱時間不同'
+                ],
+                answer: 0,
+                explanation: '在同物質的 T-t 圖中，兩條直線「互相平行」代表每分鐘上升的溫度相同，即兩者質量相等；而 t = 0 時，乙的縱軸截距（50°C）高於甲（20°C），代表乙的初溫較高。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 120, initTemp: 15, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 120, initTemp: 40, color: '#dc2626' },
+                  { label: '丙', customS: 1.0, mass: 120, initTemp: 65, color: '#059669' }
+                ],
+                question: '將三杯同為純水的液體（甲、乙、丙）以相同穩定熱源加熱，得到三條互相平行的直線（如左圖）。請問三杯水的質量大小關係為何？',
+                options: [
+                  '丙 ＞ 乙 ＞ 甲',
+                  '甲 ＞ 乙 ＞ 丙',
+                  '甲 ＝ 乙 ＝ 丙',
+                  '無法比較'
+                ],
+                answer: 2,
+                explanation: '同物質受相同熱源加熱時，直線互相平行代表單位時間上升的溫度相同，因此三者質量完全相等（甲 ＝ 乙 ＝ 丙）。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 25, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 100, initTemp: 55, color: '#dc2626' }
+                ],
+                question: '承平行線實驗，甲初溫 25°C、乙初溫 55°C，兩者為同物質且質量相同。加熱 8 分鐘（皆未沸騰）後，甲、乙兩杯的溫度相差幾度？',
+                options: [
+                  '相差 30°C（與一開始的初溫差相同）',
+                  '相差 0°C（兩者溫度變得一樣）',
+                  '相差 60°C',
+                  '相差 15°C'
+                ],
+                answer: 0,
+                explanation: '因為兩直線互相平行，每分鐘上升的溫度完全相同，因此兩條平行線之間的鉛直距離（溫度差）永遠維持 55 − 25 = 30°C。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 85, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 100, initTemp: 60, color: '#dc2626' }
+                ],
+                question: '在同物質的降溫曲線（T－t 圖）中，若看到甲、乙兩條下降直線互相平行，這代表什麼意義？',
+                options: [
+                  '甲、乙兩者質量相同，且每分鐘下降的溫度相同',
+                  '甲的質量比乙大',
+                  '乙的比熱比甲大',
+                  '甲放出的熱量比乙多'
+                ],
+                answer: 0,
+                explanation: '同物質比熱相同，降溫直線互相平行代表每分鐘下降的溫度相同，即兩者質量相同。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (150g)', customS: 1.0, mass: 150, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (150g)', customS: 1.0, mass: 150, initTemp: 45, color: '#dc2626' }
+                ],
+                question: '在 T－t 圖上，如何一眼看出「同物質」曲線的初溫高低？',
+                options: [
+                  '看直線與縱軸（時間 t = 0）的交點高度',
+                  '看直線哪一條比較長',
+                  '看直線到達 100°C 的時間',
+                  '看曲線的顏色'
+                ],
+                answer: 0,
+                explanation: '時間 t = 0 代表尚未開始加熱或放熱的初始時刻，此時縱軸上的讀數即為物質的初溫 T₀。'
+              }
+            ]
+          },
+          {
+            title: '第 2 組：溫差與質量成反比（同物質、不同質量）',
+            shortLabel: '第 2 組｜溫差與質量反比',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 80, initTemp: 20, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 160, initTemp: 20, color: '#dc2626' },
+                  { label: '丙', customS: 1.0, mass: 240, initTemp: 20, color: '#059669' }
+                ],
+                question: '將三杯不同質量的「純水」（皆未沸騰）置於相同穩定熱源上加熱，得到左圖結果。請問三杯水的質量大小關係為何？',
+                options: [
+                  '甲 ＞ 乙 ＞ 丙',
+                  '丙 ＞ 乙 ＞ 甲',
+                  '甲 ＝ 乙 ＝ 丙',
+                  '乙 ＞ 甲 ＞ 丙'
+                ],
+                answer: 1,
+                explanation: '同物質受相同熱源加熱相同時間時，溫度變化量（|ΔT|）與質量（m）成反比。圖中丙的溫度上升最慢（溫差最小），代表丙的質量最大，故質量大小為「丙 ＞ 乙 ＞ 甲」。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (100g)', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (300g)', customS: 1.0, mass: 300, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '同物質甲（100g）與乙（300g）初溫皆為 20°C，以相同穩定熱源加熱 6 分鐘（皆未達沸點）。若甲上升了 24°C，則乙會上升幾度？',
+                options: [
+                  '8°C',
+                  '24°C',
+                  '72°C',
+                  '12°C'
+                ],
+                answer: 0,
+                explanation: '同物質加熱相同時間，溫差與質量成反比。乙的質量是甲的 3 倍，故乙的溫差為甲的 1/3，即 24 ÷ 3 = 8°C。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (50g)', customS: 1.0, mass: 50, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (200g)', customS: 1.0, mass: 200, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '甲（50g）與乙（200g）為同一液態物質，用相同穩定熱源加熱，若要使兩者上升「相同的溫度」（未達沸點），乙所需的加熱時間是甲的幾倍？',
+                options: [
+                  '4 倍',
+                  '1/4 倍',
+                  '2 倍',
+                  '1 倍'
+                ],
+                answer: 0,
+                explanation: '由 H = m × s × ΔT 可知，同物質（s 相同）上升相同溫度（ΔT 相同）時，所需熱量 H 與質量 m 成正比。乙質量為甲的 4 倍，故需加熱 4 倍時間。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 250, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '同物質在相同時間 t₀ 內（未達邊界），若計算「質量 m × 溫差 |ΔT|」的乘積，不同質量的兩條曲線會呈現什麼關係？',
+                options: [
+                  '兩者的「質量 × 溫差」乘積相等（為定值）',
+                  '質量越大，乘積越大',
+                  '質量越小，乘積越大',
+                  '乘積恆等於 0'
+                ],
+                answer: 0,
+                explanation: '因為相同時間吸熱 H = m × s × |ΔT| 相同，且同物質 s 固定，所以 m × |ΔT| 為定值，這正是質量與溫差成反比的數學表現。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (120g)', customS: 1.0, mass: 120, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (?)', customS: 1.0, mass: 180, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '同物質甲（120g）與乙（未知質量）以相同穩定熱源加熱 9 分鐘，甲溫差為 30°C、乙溫差為 20°C（皆未達邊界），則乙的質量為多少公克？',
+                options: [
+                  '80 公克',
+                  '180 公克',
+                  '240 公克',
+                  '150 公克'
+                ],
+                answer: 1,
+                explanation: '由 m甲 × |ΔT甲| = m乙 × |ΔT乙| 可得：120 × 30 = m乙 × 20 ⇒ m乙 = 3600 ÷ 20 = 180 公克。'
+              }
+            ]
+          },
+          {
+            title: '第 3 組：|ΔT|－t 圖判讀與重疊線特徵',
+            shortLabel: '第 3 組｜|ΔT|-t 圖與重疊線',
+            questions: [
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 15, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 200, initTemp: 40, color: '#dc2626' }
+                ],
+                question: '左圖為同物質加熱時的「溫度變化（|ΔT|）－時間（t）」關係圖。若已知甲的質量為 100 公克，則乙的質量應為多少公克？',
+                options: [
+                  '50 公克',
+                  '100 公克',
+                  '200 公克',
+                  '400 公克'
+                ],
+                answer: 2,
+                explanation: '觀察圖中 t = 10 分鐘虛線處：甲的 |ΔT| 為 40°C，乙的 |ΔT| 為 20°C（甲的溫差是乙的 2 倍）。因同物質在相同時間內「溫差與質量成反比」，故乙的質量為甲的 2 倍，即 200 公克。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (150g)', customS: 1.0, mass: 150, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (150g)', customS: 1.0, mass: 150, initTemp: 50, color: '#dc2626' }
+                ],
+                question: '甲（150g、初溫 20°C）與乙（150g、初溫 50°C）為同一液態物質，用相同穩定熱源加熱（皆未達沸點）。若繪製成「溫度變化 |ΔT|－時間 t」關係圖，兩條線會呈現什麼關係？',
+                options: [
+                  '兩條線完全重疊在一起',
+                  '兩條線互相平行，乙在甲的上方',
+                  '兩條線相交於 t = 10 分鐘處',
+                  '乙的線上升得比甲快'
+                ],
+                answer: 0,
+                explanation: '「溫度變化 |ΔT|」只看上升了幾度，與原本的初溫無關！因為甲、乙為同物質且質量皆為 150g，每分鐘上升的溫度完全相同，因此在 |ΔT|-t 圖上兩者皆從原點 (0,0) 出發且「完全重疊」。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 80, initTemp: 20, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 160, initTemp: 60, color: '#dc2626' }
+                ],
+                question: '在同物質的 |ΔT|－t 圖上，如果看到兩條直線「沒有重疊」，代表甲、乙兩者哪一個物理量一定不同？',
+                options: [
+                  '物質的質量 m',
+                  '物質的初溫 T₀',
+                  '物質的比熱 s',
+                  '熱源的穩定度'
+                ],
+                answer: 0,
+                explanation: '因為題目已限定為「同物質」（比熱 s 相同）且使用穩定熱源，|ΔT|-t 圖的直線快慢只取決於質量 m；不重疊即代表兩者質量不同。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 30, color: '#2563eb' }
+                ],
+                question: '在 |ΔT|－t 圖上，時間 t = 0 時，所有曲線的縱軸座標一定是多少？',
+                options: [
+                  '0°C（原點）',
+                  '20°C（室溫）',
+                  '物質的初溫 T₀',
+                  '100°C'
+                ],
+                answer: 0,
+                explanation: 't = 0 時尚未經過任何加熱或放熱，溫度變化量 |ΔT| = 0，因此一定從原點 (0,0) 出發。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (100g)', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (200g)', customS: 1.0, mass: 200, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '同物質甲（100g、初溫 20°C）在 |ΔT|－t 圖上 t = 10 分鐘時讀數為 40°C，請問此時甲的「實際溫度 T」是多少度？',
+                options: [
+                  '60°C',
+                  '40°C',
+                  '20°C',
+                  '80°C'
+                ],
+                answer: 0,
+                explanation: '|ΔT| = 40°C 代表溫度上升了 40°C，加上初溫 20°C，實際溫度 T = 20 + 40 = 60°C。'
+              }
+            ]
+          },
+          {
+            title: '第 4 組：降溫曲線判讀（同物質放熱冷卻）',
+            shortLabel: '第 4 組｜降溫曲線判讀',
+            questions: [
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 90, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 200, initTemp: 90, color: '#dc2626' }
+                ],
+                question: '將初溫皆為 90°C 的兩杯不同質量熱水（甲、乙）置於相同冷卻環境中放熱降溫（未結冰），得到左圖。下列推論何者正確？',
+                options: [
+                  '甲降溫較快，代表甲的質量較大',
+                  '乙降溫較慢，代表乙的質量較大',
+                  '因為兩杯初溫相同，所以質量一定相同',
+                  '10 分鐘後，乙的溫度比甲低'
+                ],
+                answer: 1,
+                explanation: '在相同放熱條件下，質量越大的物質越不容易降溫（溫度下降較慢）。圖中乙的溫度下降較平緩，因此乙的質量較大；且相同時間內乙下降的溫度較少，故溫度比甲高。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (100g)', customS: 1.0, mass: 100, initTemp: 80, color: '#2563eb' },
+                  { label: '乙 (200g)', customS: 1.0, mass: 200, initTemp: 80, color: '#dc2626' }
+                ],
+                question: '初溫皆為 80°C 的同物質甲（100g）與乙（200g）在相同條件下放熱降溫，10 分鐘後甲降溫 40°C，則乙降溫幾度？',
+                options: [
+                  '20°C',
+                  '40°C',
+                  '80°C',
+                  '10°C'
+                ],
+                answer: 0,
+                explanation: '同物質放熱相同時間時，降溫幅度 |ΔT| 與質量成反比。乙質量為甲的 2 倍，故降溫幅度為甲的一半，即 40 ÷ 2 = 20°C（末溫為 60°C）。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'cool', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (100g)', customS: 1.0, mass: 100, initTemp: 90, color: '#2563eb' },
+                  { label: '乙 (200g)', customS: 1.0, mass: 200, initTemp: 90, color: '#dc2626' }
+                ],
+                question: '在降溫模式下，若切換至「溫度變化 |ΔT|－時間圖」，質量越小的曲線會呈現什麼樣子？',
+                options: [
+                  '上升得越快（相同時間內 |ΔT| 越大）',
+                  '上升得越慢（相同時間內 |ΔT| 越小）',
+                  '維持水平線',
+                  '往下掉到負值'
+                ],
+                answer: 0,
+                explanation: '|ΔT| 代表溫度變化量的大小（絕對值），質量越小降溫越快，相同時間內溫度下降的度數 |ΔT| 越大，因此在 |ΔT|-t 圖上位置越高。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (初溫90°C)', customS: 1.0, mass: 100, initTemp: 90, color: '#2563eb' },
+                  { label: '乙 (初溫60°C)', customS: 1.0, mass: 200, initTemp: 60, color: '#dc2626' }
+                ],
+                question: '同物質甲（100g、初溫 90°C）與乙（200g、初溫 60°C）同時放熱降溫，甲每分鐘降 4°C、乙每分鐘降 2°C，經過幾分鐘後兩者溫度會相同？',
+                options: [
+                  '15 分鐘',
+                  '10 分鐘',
+                  '5 分鐘',
+                  '永不相同'
+                ],
+                answer: 0,
+                explanation: '一開始甲比乙高 90 − 60 = 30°C，甲每分鐘多降溫 4 − 2 = 2°C，經過 30 ÷ 2 = 15 分鐘後兩者溫度皆降為 30°C。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (初溫80°C)', customS: 1.0, mass: 100, initTemp: 80, color: '#2563eb' }
+                ],
+                question: '本工具設定「不涉及狀態變化」，當液態水在降溫模擬中抵達 0°C 時，為何不再繼續往下畫？',
+                options: [
+                  '因為 0°C 為水的凝固點邊界，再降溫將涉及液態轉固態的狀態變化',
+                  '因為 0°C 是宇宙最低溫',
+                  '因為水的質量在 0°C 會消失',
+                  '因為溫度計無法測量 0°C'
+                ],
+                answer: 0,
+                explanation: '本單元聚焦於「不涉及狀態變化」的單一相區線性溫度變化，0°C 為常見凝固點邊界，故在此截斷避免進入相變平台。'
+              }
+            ]
+          },
+          {
+            title: '第 5 組：同物質綜合應用與會考題型',
+            shortLabel: '第 5 組｜綜合應用',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (100g)', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (200g)', customS: 1.0, mass: 200, initTemp: 40, color: '#dc2626' }
+                ],
+                question: '左圖為同物質甲（100g、初溫 20°C）與乙（200g、初溫 40°C）的加熱曲線，兩線在 t = 10 分鐘時相交於 60°C。請問在 t = 15 分鐘（未沸騰）時，哪一杯溫度較高？',
+                options: [
+                  '甲的溫度較高，因為甲質量較小、升溫較快',
+                  '乙的溫度較高，因為乙初溫較高',
+                  '兩者溫度一樣高',
+                  '無法比較'
+                ],
+                answer: 0,
+                explanation: 't = 10 分鐘時兩者已追平至 60°C；10 分鐘後甲因質量較小、每分鐘升溫仍比乙快，所以 t = 15 分鐘時甲的溫度會超越乙（甲為 80°C、乙為 70°C）。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '純水 100g', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' }
+                ],
+                question: '已知純水的比熱為 1.0 cal/(g·°C)。若 100g 的純水在穩定熱源上加熱 5 分鐘，溫度從 20°C 上升至 40°C，則此熱源每分鐘提供水多少卡熱量？',
+                options: [
+                  '400 卡/分鐘',
+                  '2000 卡/分鐘',
+                  '100 卡/分鐘',
+                  '200 卡/分鐘'
+                ],
+                answer: 0,
+                explanation: '5 分鐘內水吸收的總熱量 H = m × s × ΔT = 100 × 1.0 × (40 − 20) = 2000 卡，平均每分鐘提供 2000 ÷ 5 = 400 卡。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 6, power: 400,
+                curves: [
+                  { label: '甲 (60g)', customS: 1.0, mass: 60, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (240g)', customS: 1.0, mass: 240, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '在多條件疊圖中，若甲（60g、初溫 20°C）在 t = 12 分鐘就已達 100°C 邊界，而乙（240g、初溫 20°C）尚未達邊界。若要驗證「溫差與質量成反比」，應該選哪個時刻 t₀？',
+                options: [
+                  't₀ = 6 分鐘（兩者都尚未達 100°C 邊界時）',
+                  't₀ = 15 分鐘',
+                  't₀ = 20 分鐘',
+                  '任何時間都可以'
+                ],
+                answer: 0,
+                explanation: '必須在所有比較曲線都尚未觸及 100°C 邊界的時刻（如 t₀ = 6 分鐘）讀取溫差，反比關係才成立。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙', customS: 1.0, mass: 150, initTemp: 20, color: '#dc2626' },
+                  { label: '丙', customS: 1.0, mass: 300, initTemp: 20, color: '#059669' }
+                ],
+                question: '左圖為三杯不同質量純水的 |ΔT|－t 圖，在 t = 10 分鐘時三者的溫差比 |ΔT甲|：|ΔT乙|：|ΔT丙| = 3：2：1，則三杯水的質量比 m甲：m乙：m丙 為何？',
+                options: [
+                  '3：2：1',
+                  '1：2：3',
+                  '2：3：6',
+                  '6：3：2'
+                ],
+                answer: 2,
+                explanation: '同物質在相同時間內質量與溫差成反比，故 m甲：m乙：m丙 = 1/3 : 1/2 : 1/1 = 2 : 3 : 6。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 400,
+                curves: [
+                  { label: '甲 (100g)', customS: 1.0, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (200g)', customS: 1.0, mass: 200, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '關於「同物質的溫度曲線（不涉及狀態變化）」，下列總結哪一項最正確？',
+                options: [
+                  '平行線代表質量相同；相同時間內溫差與質量成反比',
+                  '平行線代表初溫相同；相同時間內溫差與質量成正比',
+                  '質量越大，升溫越快',
+                  '在 ΔT－t 圖上，初溫越高線條位置越高'
+                ],
+                answer: 0,
+                explanation: '同物質比熱固定：質量相同則升降溫快慢相同（T-t 圖為平行線）；質量不同時，相同時間內吸／放熱相同，溫差與質量成反比。'
+              }
+            ]
+          }
+        ],
+
+        diff: [
+          {
+            title: '第 1 組：質量相同、不同物質（比熱與溫差反比判讀）',
+            shortLabel: '第 1 組｜同質量比熱反比',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (100g)', customS: 0.50, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (100g)', customS: 1.00, mass: 100, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '將質量皆為 100g 的甲、乙兩種液體置於相同穩定熱源加熱（皆未達沸點），得到左圖：甲線比乙線更靠近溫度軸（相同時間內甲上升溫度較多）。下列何者正確？',
+                options: [
+                  '甲的比熱較小',
+                  '乙的比熱較小',
+                  '甲、乙比熱相同',
+                  '甲的質量較小'
+                ],
+                answer: 0,
+                explanation: '質量相同且受相同熱源加熱相同時間時，吸收熱量相同，溫度變化量 |ΔT| 與比熱 s 成反比。甲升溫較快、溫差較大，代表甲的比熱較小。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 5, power: 300,
+                curves: [
+                  { label: '丙', customS: 0.375, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '丁', customS: 1.00, mass: 100, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '質量相同的丙、丁兩金屬塊，初溫皆為 20°C，以相同熱源加熱 5 分鐘後，丙升至 60°C、丁升至 35°C（皆未熔化）。兩者的比熱比 s丙：s丁 為何？',
+                options: [
+                  '1：2',
+                  '2：1',
+                  '3：8',
+                  '8：3'
+                ],
+                answer: 2,
+                explanation: '加熱時間相同代表吸熱 H 相同，且質量 m 相同，故 s 與 |ΔT| 成反比。|ΔT丙| = 60 − 20 = 40°C，|ΔT丁| = 35 − 20 = 15°C，所以 s丙：s丁 = 15：40 = 3：8。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 300,
+                curves: [
+                  { label: '甲', customS: 1.00, mass: 100, initTemp: 80, color: '#2563eb' },
+                  { label: '乙', customS: 2.00, mass: 100, initTemp: 80, color: '#dc2626' }
+                ],
+                question: '將質量相同的甲、乙兩種不同液體（初溫皆 80°C）置於相同環境中放熱降溫（未凝固），10 分鐘後甲降到 50°C、乙降到 65°C。哪一種液體的比熱較大？',
+                options: [
+                  '甲',
+                  '乙',
+                  '一樣大',
+                  '無法判斷'
+                ],
+                answer: 1,
+                explanation: '乙溫度下降較慢（只降 15°C，甲降 30°C），代表在相同放熱條件下較不易改變溫度，因此乙的比熱較大。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲', customS: 0.40, mass: 100, initTemp: 15, color: '#2563eb' },
+                  { label: '乙', customS: 1.00, mass: 100, initTemp: 45, color: '#dc2626' }
+                ],
+                question: '在「質量相同、不同物質」的加熱實驗中，若改用 |ΔT|－t 圖（縱軸為溫度變化量，橫軸為時間）呈現，下列哪一項特徵一定成立？',
+                options: [
+                  '兩條線互相平行',
+                  '兩條線完全重疊',
+                  '兩條線都從原點 (0,0) 出發',
+                  '初溫較高者線條位置一定較高'
+                ],
+                answer: 2,
+                explanation: '時間 t = 0 時尚未加熱，溫度變化量 |ΔT| = 0，因此所有 |ΔT|－t 曲線皆從原點 (0,0) 出發；因比熱不同，升溫快慢不同，故不會平行也不會重疊，且 |ΔT| 與初溫無關。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: 'A (比熱大)', customS: 1.20, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: 'B (比熱小)', customS: 0.40, mass: 100, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '質量相同的 A、B 兩物體以同一穩定熱源加熱，若要使兩者上升「相同的溫度」（未達相變），下列敘述何者正確？',
+                options: [
+                  '比熱較大者需加熱較久，吸收熱量較多',
+                  '比熱較小者需加熱較久，吸收熱量較多',
+                  '兩者需加熱一樣久',
+                  '比熱較大者吸收熱量較少'
+                ],
+                answer: 0,
+                explanation: '由 H = m × s × ΔT 可知，當 m 與 ΔT 相同時，比熱 s 越大，所需熱量 H 越多；在穩定熱源下，吸收熱量越多代表加熱時間越長。'
+              }
+            ]
+          },
+          {
+            title: '第 2 組：質量不同、不同物質（熱容量 m × s 比較）',
+            shortLabel: '第 2 組｜質量不同看 m×s',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (100g, s=1.0)', customS: 1.00, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (200g, s=0.25)', customS: 0.25, mass: 200, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '甲（100g、比熱 1.0）與乙（200g、比熱 0.25）以相同穩定熱源加熱（皆未達相變）。在相同時間內，哪一條曲線的溫度變化量較大？',
+                options: [
+                  '甲',
+                  '乙',
+                  '一樣大',
+                  '無法比較'
+                ],
+                answer: 1,
+                explanation: '不同物質且質量不同時，升溫快慢由 m × s 決定。m甲 × s甲 = 100 × 1.0 = 100，m乙 × s乙 = 200 × 0.25 = 50。乙的 m × s 較小，相同吸熱下溫差較大。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (m×s=100)', customS: 1.00, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (m×s=50)', customS: 0.25, mass: 200, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '承上題，在未達邊界的相同加熱時間 t₀ 內，甲（m×s=100）與乙（m×s=50）的溫度變化量比 |ΔT甲|：|ΔT乙| 為何？',
+                options: [
+                  '1：2',
+                  '2：1',
+                  '1：4',
+                  '4：1'
+                ],
+                answer: 0,
+                explanation: '相同時間吸熱 H 相同，|ΔT| = H ÷ (m × s) 與 m × s 成反比。因 (m×s)甲：(m×s)乙 = 100：50 = 2：1，故 |ΔT甲|：|ΔT乙| = 1：2。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (100g, s=1.0)', customS: 1.00, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (200g, s=0.5)', customS: 0.50, mass: 200, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '若甲物質（質量 m甲、比熱 s甲）與乙物質（質量 m乙、比熱 s乙）以相同穩定熱源加熱，結果在 T－t 圖上呈現「完全重疊的一條直線」，代表下列何者成立？',
+                options: [
+                  'm甲 = m乙 且 s甲 = s乙',
+                  'm甲 × s甲 = m乙 × s乙 且 T₀,甲 = T₀,乙',
+                  'm甲 = m乙 且 T₀,甲 = T₀,乙',
+                  's甲 = s乙 且 T₀,甲 ≠ T₀,乙'
+                ],
+                answer: 1,
+                explanation: '在 T－t 圖上完全重疊，必須同時滿足「起點相同（初溫 T₀ 相同）」與「每一刻溫度相同（升溫速率相同，即 m × s 相同）」，即使質量與比熱各自不同也可重疊。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 6, power: 300,
+                curves: [
+                  { label: '甲 (50g)', customS: 1.20, mass: 50, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (150g)', customS: 0.80, mass: 150, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '已知甲（50g）與乙（150g）為不同物質，以相同熱源加熱 6 分鐘，甲升溫 30°C、乙升溫 15°C（皆未相變）。兩物質的比熱比 s甲：s乙 為何？',
+                options: [
+                  '1：6',
+                  '6：1',
+                  '3：2',
+                  '2：3'
+                ],
+                answer: 2,
+                explanation: '相同時間吸熱 H 相同，由 m甲 × s甲 × ΔT甲 = m乙 × s乙 × ΔT乙 可得：50 × s甲 × 30 = 150 × s乙 × 15，化簡為 1500 s甲 = 2250 s乙，故 s甲：s乙 = 2250：1500 = 3：2。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: 'A (250g, s=0.2)', customS: 0.20, mass: 250, initTemp: 20, color: '#2563eb' },
+                  { label: 'B (100g, s=1.0)', customS: 1.00, mass: 100, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '某生在比較不同質量、不同物質的加熱曲線時，看到 A 曲線質量較大（250g）但溫度上升卻比 B 曲線（100g）快。下列哪一種解釋最合理？',
+                options: [
+                  'A 的比熱比 B 小很多，使 mA × sA < mB × sB',
+                  'A 的初溫一定比 B 高',
+                  'A 吸收的熱量一定比 B 少',
+                  '違反熱學定律，不可能發生'
+                ],
+                answer: 0,
+                explanation: '質量大不代表 m × s 一定大；若 A 的比熱 sA 遠小於 B（例如 250×0.2 = 50 < 100×1.0 = 100），仍會使 mA × sA < mB × sB，導致單位時間內溫度上升更快。'
+              }
+            ]
+          },
+          {
+            title: '第 3 組：初溫不同與曲線交叉判讀',
+            shortLabel: '第 3 組｜初溫與交叉',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (初溫10°C)', customS: 0.60, mass: 100, initTemp: 10, color: '#2563eb' },
+                  { label: '乙 (初溫40°C)', customS: 1.50, mass: 100, initTemp: 40, color: '#dc2626' }
+                ],
+                question: '甲（初溫 10°C，每分鐘升溫 5°C）與乙（初溫 40°C，每分鐘升溫 2°C）皆為未達沸點的液體，在 T－t 圖上兩線會發生什麼情形？',
+                options: [
+                  '永不相交，甲永遠在乙下方',
+                  '在某一時刻相交，之後甲的溫度會高於乙',
+                  '在某一時刻相交，之後乙的溫度會高於甲',
+                  '兩線互相平行'
+                ],
+                answer: 1,
+                explanation: '甲初溫較低（差 30°C），但每分鐘多升溫 5 − 2 = 3°C；經過 30 ÷ 3 = 10 分鐘兩者溫度皆為 60°C 而相交，之後甲升溫更快，溫度會超越乙。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲', customS: 0.50, mass: 100, initTemp: 15, color: '#2563eb' },
+                  { label: '乙', customS: 1.20, mass: 100, initTemp: 45, color: '#dc2626' }
+                ],
+                question: '在 T－t 圖上，兩條直線起點不同（初溫不同）且「不平行」，下列敘述何者一定錯誤？',
+                options: [
+                  '兩者的初溫不同',
+                  '兩者每分鐘的溫度變化量不同',
+                  '兩者的 m × s 乘積不同',
+                  '兩者的質量一定不同'
+                ],
+                answer: 3,
+                explanation: '若為不同物質，即使「質量相同」，因比熱 s 不同，每分鐘升溫快慢仍不同，曲線也不會平行，故「質量一定不同」錯誤。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (初溫20°C)', customS: 0.60, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (初溫50°C)', customS: 1.50, mass: 100, initTemp: 50, color: '#dc2626' }
+                ],
+                question: '甲、乙為質量相同的不同物質，初溫分別為 20°C 與 50°C，以相同熱源加熱 10 分鐘後，兩者溫度都達到 70°C（皆未沸騰）。下列推論何者正確？',
+                options: [
+                  '甲的比熱比乙大',
+                  '乙的比熱比甲大',
+                  '甲、乙比熱相等',
+                  '甲吸收的熱量比乙多'
+                ],
+                answer: 1,
+                explanation: '加熱 10 分鐘吸熱相同、質量相同，但甲升溫 70 − 20 = 50°C，乙只升溫 70 − 50 = 20°C。乙溫差較小，代表乙的比熱較大。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲', customS: 0.50, mass: 100, initTemp: 15, color: '#2563eb' },
+                  { label: '乙', customS: 1.00, mass: 100, initTemp: 55, color: '#dc2626' }
+                ],
+                question: '若將「初溫不同」的兩條不同物質加熱曲線，改畫成 |ΔT|－t 圖，觀察者最容易直接看出什麼？',
+                options: [
+                  '兩者各自的初溫是多少',
+                  '哪一條曲線在各時刻的「溫度變化量」較大',
+                  '兩者何時達到 100°C',
+                  '兩者的質量大小'
+                ],
+                answer: 1,
+                explanation: '|ΔT|－t 圖的縱軸直接呈現「溫度變化量 |ΔT|」，消除了初溫高低造成的視覺干擾，可直接比較各時刻溫差大小。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 8, power: 300,
+                curves: [
+                  { label: '甲', customS: 0.75, mass: 100, initTemp: 25, color: '#2563eb' },
+                  { label: '乙', customS: 1.50, mass: 100, initTemp: 25, color: '#dc2626' }
+                ],
+                question: '甲、乙兩液體初溫皆為 25°C，以相同穩定熱源加熱，在 t = 8 分鐘時甲溫度為 57°C、乙溫度為 41°C。若兩者質量相同，則 s甲：s乙 為何？',
+                options: [
+                  '1：2',
+                  '2：1',
+                  '4：1',
+                  '1：4'
+                ],
+                answer: 0,
+                explanation: '8 分鐘內甲溫差 |ΔT甲| = 57 − 25 = 32°C，乙溫差 |ΔT乙| = 41 − 25 = 16°C。質量與吸熱皆相同時，比熱與溫差成反比，故 s甲：s乙 = 16：32 = 1：2。'
+              }
+            ]
+          },
+          {
+            title: '第 4 組：邊界限制（0°C ~ 100°C、不涉及狀態變化）判讀',
+            shortLabel: '第 4 組｜邊界與條件限制',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 8, power: 300,
+                curves: [
+                  { label: '液體甲 (初溫80°C)', customS: 1.00, mass: 100, initTemp: 80, color: '#2563eb' }
+                ],
+                question: '本單元設定「不涉及狀態變化，溫度限制於 0°C ~ 100°C」。若某液體初溫 80°C 並持續加熱，在圖形上到達 100°C 後，下列哪種畫法最符合本單元的設定？',
+                options: [
+                  '繼續直線上升超過 100°C',
+                  '在 100°C 處截斷並標示已達 100°C 邊界',
+                  '立刻掉回 0°C',
+                  '變成負值'
+                ],
+                answer: 1,
+                explanation: '本單元限制溫度區間為 0°C ~ 100°C 且不討論相變平台／沸騰後續變化，因此到達 100°C 邊界時應停止延伸並標示已達邊界。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 6, power: 300,
+                curves: [
+                  { label: '甲 (8分達100°C)', customS: 0.30, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (未達邊界)', customS: 0.60, mass: 100, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '比較甲、乙兩不同物質加熱時，若甲在 t = 8 分鐘就已達 100°C 邊界，而乙在 t = 12 分鐘才達 80°C，若要比較兩者在「相同加熱時間內」的溫差反比關係，應該選哪一個觀察時刻 t₀ 最恰當？',
+                options: [
+                  't₀ = 2 分鐘或 6 分鐘（兩者皆未達邊界時）',
+                  't₀ = 10 分鐘',
+                  't₀ = 15 分鐘',
+                  '任意時刻皆可'
+                ],
+                answer: 0,
+                explanation: '當某條曲線已達 100°C 邊界時，溫度不再隨時間線性上升；必須在「所有比較曲線都尚未達邊界」的時間內（如 t₀ = 2 或 6 分鐘）比較溫差，才符合 (m × s) × |ΔT| = 定值。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (初溫90°C)', customS: 0.50, mass: 100, initTemp: 90, color: '#2563eb' },
+                  { label: '乙 (初溫90°C)', customS: 1.00, mass: 100, initTemp: 90, color: '#dc2626' }
+                ],
+                question: '在降溫曲線實驗中，初溫 90°C 的兩杯不同液體放熱冷卻，當某曲線先抵達 0°C 下限時，代表什麼意義？',
+                options: [
+                  '該曲線已抵達本模型設定的 0°C 下限（再降溫可能涉及凝固相變）',
+                  '該物質的比熱變成 0',
+                  '該物質停止放出熱量且質量歸零',
+                  '兩條曲線在 0°C 之後會往上反彈'
+                ],
+                answer: 0,
+                explanation: '0°C 是水等液態物質常見的凝固點邊界，為避免進入固液共存相變區，本模擬在 0°C 處截斷並標示達邊界。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'cool', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (降溫較快)', customS: 0.50, mass: 100, initTemp: 85, color: '#2563eb' },
+                  { label: '乙 (降溫較慢)', customS: 1.00, mass: 100, initTemp: 85, color: '#dc2626' }
+                ],
+                question: '切換至「溫度變化 |ΔT|－時間圖」觀察降溫過程時，縱軸數值為正值（例如 |ΔT| = 30°C），這代表什麼？',
+                options: [
+                  '溫度上升了 30°C',
+                  '溫度下降了 30°C（取溫度變化量的大小）',
+                  '末溫一定是 30°C',
+                  '初溫一定是 30°C'
+                ],
+                answer: 1,
+                explanation: '|ΔT| 為溫度變化量的絕對值，在降溫模式下表示溫度「下降了多少度」，方便與加溫模式一樣向上比較變化幅度。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (水 100g)', customS: 1.00, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (酒精 100g)', customS: 0.60, mass: 100, initTemp: 20, color: '#dc2626' },
+                  { label: '丙 (鋁 100g)', customS: 0.25, mass: 100, initTemp: 20, color: '#059669' }
+                ],
+                question: '為何在比較不同物質比熱的實驗中，課本與考題常強調「使用相同穩定熱源，且加熱相同時間」？',
+                options: [
+                  '確保各組吸收的熱量 H 相同，才能由溫差反推比熱或 m × s 大小',
+                  '確保各組的末溫一定相同',
+                  '確保各組的質量自動變成一樣大',
+                  '避免溫度計發生熱脹冷縮'
+                ],
+                answer: 0,
+                explanation: '利用「相同穩定熱源＋相同加熱時間」可控制變因，使各組吸收熱量 H 相等，進而直接比較溫差與 (m × s) 的反比關係。'
+              }
+            ]
+          },
+          {
+            title: '第 5 組：會考綜合判讀（多曲線混合與計算推理）',
+            shortLabel: '第 5 組｜綜合推理',
+            questions: [
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (水 100g)', customS: 1.00, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (酒精 100g)', customS: 0.60, mass: 100, initTemp: 20, color: '#dc2626' },
+                  { label: '丙 (鋁 100g)', customS: 0.25, mass: 100, initTemp: 20, color: '#059669' }
+                ],
+                question: '將質量皆為 100g 的水（s=1.0）、酒精（s=0.6）、鋁（s=0.25）以相同熱源加熱，得到左圖三條曲線（皆未達邊界）。請問上升最快的是哪一條？',
+                options: [
+                  '丙（鋁），因為比熱最小',
+                  '甲（水），因為比熱最大',
+                  '乙（酒精），因為比熱適中',
+                  '三者上升一樣快'
+                ],
+                answer: 0,
+                explanation: '質量皆為 100g 時，比熱越小升溫越快。鋁的比熱 0.25 最小，故丙曲線上升最快。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (200g)', customS: 0.30, mass: 200, initTemp: 20, color: '#2563eb' },
+                  { label: '乙 (100g)', customS: 1.20, mass: 100, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '左圖中甲質量 200g、乙質量 100g，以相同穩定熱源加熱 10 分鐘後，甲升溫 50°C、乙升溫 25°C（皆未達邊界）。則兩物質比熱比 s甲：s乙 為何？',
+                options: [
+                  '1：4',
+                  '4：1',
+                  '1：2',
+                  '2：1'
+                ],
+                answer: 0,
+                explanation: '吸熱 H 相同，m甲 s甲 ΔT甲 = m乙 s乙 ΔT乙 ⇒ 200 × s甲 × 50 = 100 × s乙 × 25 ⇒ 10000 s甲 = 2500 s乙 ⇒ s甲：s乙 = 2500：10000 = 1：4。'
+              },
+              {
+                yAxis: 'T', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '水 100g (s=1.0)', customS: 1.00, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '銅 400g (s=0.1)', customS: 0.10, mass: 400, initTemp: 20, color: '#dc2626' }
+                ],
+                question: '已知水的比熱為 1.0 cal/(g·°C)，銅的比熱為 0.1 cal/(g·°C)。若將 100g 的水與 400g 的銅（初溫皆 20°C）置於相同穩定熱源加熱，下列敘述何者正確？',
+                options: [
+                  '銅的溫度上升較快，因為銅的 m × s = 40 小於水的 100',
+                  '水的溫度上升較快，因為水的質量較小',
+                  '兩者升溫一樣快，因為銅的質量是水的 4 倍',
+                  '10 分鐘後水的溫度比銅高'
+                ],
+                answer: 0,
+                explanation: '水的 m × s = 100 × 1.0 = 100，銅的 m × s = 400 × 0.1 = 40。銅的 m × s 較小，因此相同時間內銅升溫較快、溫度較高。'
+              },
+              {
+                yAxis: 'T', direction: 'cool', refT: 10, power: 300,
+                curves: [
+                  { label: '甲 (初溫90°C)', customS: 0.50, mass: 100, initTemp: 90, color: '#2563eb' },
+                  { label: '乙 (初溫70°C)', customS: 1.50, mass: 100, initTemp: 70, color: '#dc2626' }
+                ],
+                question: '質量相同的甲、乙兩液體同時置於相同冷卻環境放熱降溫，甲初溫 90°C、乙初溫 70°C，結果在 t = 10 分鐘時兩者溫度剛好都降為 50°C。哪一者比熱較大？',
+                options: [
+                  '乙，因為 10 分鐘內乙只降溫 20°C，溫差較小',
+                  '甲，因為甲一開始溫度比較高',
+                  '兩者比熱相同，因為 10 分鐘後溫度相同',
+                  '無法比較'
+                ],
+                answer: 0,
+                explanation: '10 分鐘內放熱量相同且質量相同，甲降溫 90 − 50 = 40°C，乙只降溫 70 − 50 = 20°C。乙溫度變化量較小，代表乙的比熱較大。'
+              },
+              {
+                yAxis: 'deltaT', direction: 'heat', refT: 10, power: 300,
+                curves: [
+                  { label: '甲', customS: 0.40, mass: 100, initTemp: 20, color: '#2563eb' },
+                  { label: '乙', customS: 0.80, mass: 100, initTemp: 20, color: '#dc2626' },
+                  { label: '丙', customS: 1.60, mass: 100, initTemp: 20, color: '#059669' }
+                ],
+                question: '左圖為質量皆為 100g 的甲、乙、丙三種不同物質加熱之 |ΔT|－t 圖，在 t = 10 分鐘時三者溫差比為 |ΔT甲|：|ΔT乙|：|ΔT丙| = 4：2：1，則三者比熱比 s甲：s乙：s丙 為何？',
+                options: [
+                  '4：2：1',
+                  '1：2：4',
+                  '1：4：16',
+                  '2：1：4'
+                ],
+                answer: 1,
+                explanation: '質量與吸熱皆相同時，比熱 s 與溫差 |ΔT| 成反比。因溫差比為 4：2：1，故比熱比為 1/4 : 1/2 : 1/1 = 1 : 2 : 4。'
+              }
+            ]
+          }
+        ]
+      };
+
+      let currentGroupIdx = 0;
+      let currentQuizIdx = 0;
+      let score = 0;
+      let answeredCurrent = false;
+
+      function getCurrentUnitGroups() {
+        return ALL_QUIZ_DATA[state.unit];
+      }
+
+      function renderQuizGroupButtons() {
+        const groups = getCurrentUnitGroups();
+        const unitName = state.unit === 'same' ? '同物質單元' : '不同物質單元';
+        quizUnitBadge.textContent = `自我檢核測驗｜${unitName}（共 5 組 25 題）`;
+
+        quizGroupBar.innerHTML = '<span class="text-sm font-bold text-slate-500 mr-1">選擇題組：</span>';
+        groups.forEach((grp, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = idx === currentGroupIdx;
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-xs cursor-pointer whitespace-nowrap'
+            : 'px-3.5 py-1.5 rounded-xl text-sm font-bold bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 cursor-pointer whitespace-nowrap';
+          btn.textContent = grp.shortLabel;
+          btn.addEventListener('click', () => {
+            currentGroupIdx = idx;
+            currentQuizIdx = 0;
+            score = 0;
+            renderQuizGroupButtons();
+            renderQuizQuestion();
+          });
+          quizGroupBar.appendChild(btn);
+        });
+      }
+
+      function renderQuizChart(q) {
+        const info = syncCanvasResolution(quizCanvas, quizCanvasSize);
+        if (!info) return;
+        const { ctx, width, height } = info;
+        ctx.clearRect(0, 0, width, height);
+
+        const isCompact = width < 520;
+        const pad = {
+          top: 36,
+          right: isCompact ? 115 : 165,
+          bottom: 64,
+          left: isCompact ? 64 : 82
+        };
+        const plotW = Math.max(110, width - pad.left - pad.right);
+        const plotH = Math.max(130, height - pad.top - pad.bottom);
+
+        const maxTime = 20;
+        const yMin = 0;
+        const yMax = 100;
+        const yStep = 20;
+
+        const toX = (t) => pad.left + (t / maxTime) * plotW;
+        const toY = (val) => pad.top + ((yMax - val) / (yMax - yMin)) * plotH;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.4;
+        ctx.font = `bold ${isCompact ? 15 : 18}px "JetBrains Mono", sans-serif`;
+        ctx.fillStyle = '#334155';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let y = yMin; y <= yMax; y += yStep) {
+          const py = toY(y);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillText(`${y}`, pad.left - 12, py);
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = 0; t <= maxTime; t += 5) {
+          const px = toX(t);
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + plotH);
+          ctx.stroke();
+          ctx.fillText(`${t}`, px, pad.top + plotH + 12);
+        }
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        const refT = q.refT || 10;
+        const refX = toX(refT);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(refX, pad.top);
+        ctx.lineTo(refX, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#4338ca';
+        ctx.font = `bold ${isCompact ? 13 : 15}px "JetBrains Mono", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`t = ${refT}`, refX, pad.top - 4);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `bold ${isCompact ? 16 : 19}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('時間 t（分鐘）', pad.left + plotW / 2, height - 20);
+
+        ctx.save();
+        ctx.translate(isCompact ? 18 : 24, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(q.yAxis === 'T' ? '溫度 T (°C)' : '溫度變化 |ΔT| (°C)', 0, 0);
+        ctx.restore();
+
+        const labels = [];
+        const seenSignatures = new Set();
+
+        q.curves.forEach((c) => {
+          const customS = c.customS !== undefined ? c.customS : null;
+          const powerOverride = q.power !== undefined ? q.power : null;
+          const pts = computeCurvePoints(c.mass, c.initTemp, q.direction, q.yAxis, c.substanceKey || 'water', maxTime, customS, powerOverride);
+          const x1 = toX(pts.startT);
+          const y1 = toY(pts.startY);
+          const x2 = toX(pts.endT);
+          const y2 = toY(pts.endY);
+
+          const sig = `${pts.startY.toFixed(2)}_${pts.endY.toFixed(2)}_${pts.endT.toFixed(2)}`;
+          const isOverlapped = seenSignatures.has(sig);
+          seenSignatures.add(sig);
+
+          ctx.save();
+          if (isOverlapped) {
+            ctx.globalAlpha = 0.55;
+            ctx.strokeStyle = c.color;
+            ctx.lineWidth = 7;
+          } else {
+            ctx.strokeStyle = c.color;
+            ctx.lineWidth = 5;
+          }
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+
+          labels.push({
+            x: x2 + 10,
+            y: y2,
+            text: c.label,
+            color: c.color
+          });
+        });
+
+        resolveLabelOverlaps(labels, 30, pad.top + 14, pad.top + plotH - 14);
+        labels.forEach(lbl => {
+          ctx.font = `bold ${isCompact ? 15 : 18}px "Noto Sans TC", sans-serif`;
+          ctx.fillStyle = lbl.color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl.text, lbl.x, lbl.y);
+        });
+      }
+
+      function renderQuizQuestion() {
+        const groups = getCurrentUnitGroups();
+        const grp = groups[currentGroupIdx];
+        const q = grp.questions[currentQuizIdx];
+        answeredCurrent = false;
+
+        quizGroupTitle.textContent = grp.title;
+        quizProgress.textContent = `${currentQuizIdx + 1} / ${grp.questions.length}`;
+        quizScore.textContent = score;
+        quizQuestionText.textContent = `Q${currentGroupIdx + 1}-${currentQuizIdx + 1}. ${q.question}`;
+
+        quizFeedbackBox.classList.add('hidden');
+        nextQuestionBtn.classList.add('hidden');
+        nextGroupBtn.classList.add('hidden');
+        quizOptionsContainer.innerHTML = '';
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 font-bold text-lg sm:text-xl text-slate-800 transition-all cursor-pointer flex items-center gap-4';
+          const letter = ['A', 'B', 'C', 'D'][idx];
+          btn.innerHTML = `
+            <span class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-black text-xl shrink-0">${letter}</span>
+            <span class="leading-snug">${optText}</span>
+          `;
+
+          btn.addEventListener('click', () => handleQuizAnswer(idx));
+          quizOptionsContainer.appendChild(btn);
+        });
+
+        renderQuizChart(q);
+      }
+
+      function handleQuizAnswer(selectedIdx) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+
+        const groups = getCurrentUnitGroups();
+        const grp = groups[currentGroupIdx];
+        const q = grp.questions[currentQuizIdx];
+        const isCorrect = selectedIdx === q.answer;
+        if (isCorrect) {
+          score += Math.round(100 / grp.questions.length);
+          quizScore.textContent = score;
+        }
+
+        const buttons = quizOptionsContainer.querySelectorAll('button');
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('hover:border-blue-500', 'hover:bg-blue-50/50');
+          if (idx === q.answer) {
+            btn.className = 'w-full text-left px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-lg sm:text-xl text-emerald-900 flex items-center gap-4';
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.className = 'w-full text-left px-5 py-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-lg sm:text-xl text-rose-900 flex items-center gap-4';
+          } else {
+            btn.className = 'w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-100 bg-slate-50 font-bold text-lg sm:text-xl text-slate-500 flex items-center gap-4';
+          }
+        });
+
+        quizFeedbackBox.classList.remove('hidden');
+        if (isCorrect) {
+          quizFeedbackBox.className = 'rounded-2xl p-5 text-lg leading-relaxed border-2 border-emerald-200 bg-emerald-50 text-emerald-900';
+          quizFeedbackBox.innerHTML = `<div class="font-black text-xl text-emerald-700 mb-1.5">🎉 答對了！觀念非常清楚！</div><div>${q.explanation}</div>`;
+        } else {
+          quizFeedbackBox.className = 'rounded-2xl p-5 text-lg leading-relaxed border-2 border-rose-200 bg-rose-50 text-rose-900';
+          quizFeedbackBox.innerHTML = `<div class="font-black text-xl text-rose-700 mb-1.5">💡 再想一下喔！</div><div>${q.explanation}</div>`;
+        }
+
+        if (currentQuizIdx < grp.questions.length - 1) {
+          nextQuestionBtn.textContent = '下一題 ➔';
+        } else {
+          nextQuestionBtn.textContent = '查看本組總結';
+        }
+        nextQuestionBtn.classList.remove('hidden');
+      }
+
+      nextQuestionBtn.addEventListener('click', () => {
+        const groups = getCurrentUnitGroups();
+        const grp = groups[currentGroupIdx];
+        if (currentQuizIdx < grp.questions.length - 1) {
+          currentQuizIdx++;
+          renderQuizQuestion();
+        } else {
+          quizQuestionText.textContent = `🎊 ${grp.title} 完成！您的得分為 ${score} / 100 分`;
+          quizOptionsContainer.innerHTML = '';
+          quizFeedbackBox.className = 'rounded-2xl p-5 text-lg leading-relaxed border-2 border-blue-200 bg-blue-50 text-blue-900';
+          quizFeedbackBox.innerHTML = '您可以點擊上方切換其他題組繼續挑戰，或點擊「重測本組」再次練習。';
+          nextQuestionBtn.classList.add('hidden');
+          if (currentGroupIdx < groups.length - 1) {
+            nextGroupBtn.classList.remove('hidden');
+          }
+        }
+      });
+
+      nextGroupBtn.addEventListener('click', () => {
+        const groups = getCurrentUnitGroups();
+        if (currentGroupIdx < groups.length - 1) {
+          currentGroupIdx++;
+          currentQuizIdx = 0;
+          score = 0;
+          renderQuizGroupButtons();
+          renderQuizQuestion();
+        }
+      });
+
+      restartQuizBtn.addEventListener('click', () => {
+        currentQuizIdx = 0;
+        score = 0;
+        renderQuizQuestion();
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'sim') {
+          scheduleSimRender();
+        } else {
+          renderQuizChart(getCurrentUnitGroups()[currentGroupIdx].questions[currentQuizIdx]);
+        }
+      });
+
+      refreshAll();
+    });
+  </script>
+</body>
+</html>

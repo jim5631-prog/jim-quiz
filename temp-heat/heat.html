@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jim 理化｜物質的熱量計算互動實驗室</title>
+  <!-- 瀏覽器分頁 Favicon：內嵌 Jim 理化原子 SVG 向量圖示 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Cg transform='translate(50,50)'%3E%3Cellipse rx='15' ry='40' transform='rotate(-12)' fill='none' stroke='%230B2545' stroke-width='6'/%3E%3Cellipse rx='40' ry='15' transform='rotate(-28)' fill='none' stroke='%23F97316' stroke-width='6'/%3E%3Cellipse rx='40' ry='15' transform='rotate(34)' fill='none' stroke='%230B2545' stroke-width='6'/%3E%3Ccircle cx='0' cy='0' r='9.5' fill='%23F97316'/%3E%3Ccircle cx='9' cy='-36' r='4.5' fill='%230B2545'/%3E%3Ccircle cx='35' cy='-14' r='4.5' fill='%23F97316'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='%230B2545'/%3E%3C/g%3E%3C/svg%3E" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Noto Sans TC 繁體中文高清晰字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 火焰動畫與燒杯對流特效 */
+    @keyframes flicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+      50% { transform: scaleY(1.12) scaleX(0.93); opacity: 1; }
+    }
+    .flame-active {
+      transform-origin: bottom center;
+      animation: flicker 0.35s infinite ease-in-out;
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      30% { opacity: 0.75; }
+      100% { transform: translateY(-75px) scale(1.15); opacity: 0; }
+    }
+    .bubble {
+      animation: bubbleRise 1.4s infinite ease-in;
+    }
+    /* 原子軌道微幅呼吸光暈 */
+    @keyframes nucleusPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .atom-nucleus {
+      transform-origin: center;
+      animation: nucleusPulse 2.6s infinite ease-in-out;
+    }
+    /* 浮動視窗彈出動畫 */
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* 自訂滑桿樣式，適合投影與觸控操作 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0284c7;
+      cursor: pointer;
+      border: 4px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col selection:bg-sky-200">
+
+  <!-- 頂部導覽列：嵌入「Jim 理化」專屬原子 SVG 品牌徽章 -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- 品牌商標與標題區 -->
+      <div class="flex items-center gap-3.5">
+        <!-- Jim 理化 白底圓角 SVG 品牌商標徽章 -->
+        <div class="bg-white px-3.5 py-2 rounded-2xl shadow-md border border-slate-200 flex items-center gap-2 shrink-0 select-none">
+          <svg class="w-10 h-10 sm:w-11 sm:h-11 shrink-0" viewBox="0 0 100 100" aria-label="Jim 理化原子標誌">
+            <defs>
+              <radialGradient id="jimNucleusGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FDBA74" />
+                <stop offset="50%" stop-color="#F97316" />
+                <stop offset="100%" stop-color="#EA580C" />
+              </radialGradient>
+            </defs>
+            <g transform="translate(50,50)">
+              <!-- 軌道 1：深藍近垂直傾斜軌道 -->
+              <ellipse rx="15.5" ry="41" transform="rotate(-12)" fill="none" stroke="#0B2545" stroke-width="5.2" />
+              <!-- 軌道 2：亮橘左下至右上傾斜軌道 -->
+              <ellipse rx="41" ry="15.5" transform="rotate(-28)" fill="none" stroke="#F97316" stroke-width="5.2" />
+              <!-- 軌道 3：深藍左上至右下傾斜軌道 -->
+              <ellipse rx="41" ry="15.5" transform="rotate(34)" fill="none" stroke="#0B2545" stroke-width="5.2" />
+              <!-- 軌道上的電子小圓點（白邊增加交錯立體層次） -->
+              <circle cx="9.5" cy="-36.5" r="4.6" fill="#0B2545" stroke="#ffffff" stroke-width="1.5" />
+              <circle cx="-18" cy="-16" r="4.2" fill="#F97316" stroke="#ffffff" stroke-width="1.5" />
+              <circle cx="35.5" cy="-14" r="4.6" fill="#F97316" stroke="#ffffff" stroke-width="1.5" />
+              <circle cx="22.5" cy="21" r="4.6" fill="#0B2545" stroke="#ffffff" stroke-width="1.5" />
+              <!-- 中央亮橘漸層原子核 -->
+              <circle class="atom-nucleus" cx="0" cy="0" r="9.5" fill="url(#jimNucleusGrad)" />
+            </g>
+          </svg>
+          <div class="flex items-baseline tracking-tight leading-none pr-0.5">
+            <span class="font-sans font-black text-2xl sm:text-[26px] text-[#0B2545]">Jim</span>
+            <span class="font-sans font-black text-2xl sm:text-[26px] text-[#F97316] ml-0.5">理化</span>
+          </div>
+        </div>
+
+        <!-- 主標題與副標題 -->
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-2xl font-black tracking-wide text-white truncate">
+            物質的熱量計算互動實驗室
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 font-medium">
+            國中理化互動教學工具｜雙公式視覺化與實戰演練
+          </p>
+        </div>
+      </div>
+
+      <!-- 三大分頁切換按鈕 -->
+      <nav class="grid grid-cols-3 gap-2 bg-slate-800 p-1.5 rounded-2xl shrink-0" role="tablist">
+        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn px-3 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-sky-500 text-white shadow">
+          1. 公式與觀念
+        </button>
+        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn px-3 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+          2. 互動模擬器
+        </button>
+        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn px-3 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+          3. 雙公式闖關
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- 分頁一：公式與觀念實驗室（精簡緊湊版＋點擊變數浮動解析視窗）      -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-1" class="space-y-5">
+      <!-- 兩大核心公式卡片（精簡緊湊，無佔版面多格卡片） -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 公式一卡片：H = m × s × ΔT -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-md p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-sm sm:text-base">
+              公式一：溫度變化（無相變）
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              👆 點擊符號看限用單位與公式
+            </span>
+          </div>
+          <p class="text-slate-600 text-sm sm:text-base mb-4 font-medium">
+            物質吸熱或放熱且<strong>狀態未改變</strong>時，已知任意 3 個變數即可求出第 4 個：
+          </p>
+
+          <!-- 可點擊變數公式列 -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl py-5 px-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-3xl sm:text-4xl font-black">
+            <button onclick="openVarModal('H')" id="var-btn-H" class="var-chip px-4 py-2.5 rounded-2xl bg-rose-100 text-rose-700 border-2 border-rose-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              H
+            </button>
+            <span class="text-slate-400">=</span>
+            <button onclick="openVarModal('m')" id="var-btn-m" class="var-chip px-4 py-2.5 rounded-2xl bg-emerald-100 text-emerald-700 border-2 border-emerald-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              m
+            </button>
+            <span class="text-slate-400">×</span>
+            <button onclick="openVarModal('s')" id="var-btn-s" class="var-chip px-4 py-2.5 rounded-2xl bg-amber-100 text-amber-800 border-2 border-amber-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              s
+            </button>
+            <span class="text-slate-400">×</span>
+            <button onclick="openVarModal('dT')" id="var-btn-dT" class="var-chip px-4 py-2.5 rounded-2xl bg-sky-100 text-sky-700 border-2 border-sky-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              ΔT
+            </button>
+          </div>
+        </div>
+
+        <!-- 公式二卡片：H = h × t -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-md p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-sm sm:text-base">
+              公式二：均勻熱源（穩定供熱）
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full">
+              👆 點擊符號看限用單位與公式
+            </span>
+          </div>
+          <p class="text-slate-600 text-sm sm:text-base mb-4 font-medium">
+            同一穩定熱源<strong>每分鐘提供固定熱量</strong>，總熱量等於供熱速率乘以時間：
+          </p>
+
+          <!-- 可點擊變數公式列 -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl py-5 px-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-3xl sm:text-4xl font-black">
+            <button onclick="openVarModal('H')" id="var-btn-H2" class="var-chip px-4 py-2.5 rounded-2xl bg-rose-100 text-rose-700 border-2 border-rose-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              H
+            </button>
+            <span class="text-slate-400">=</span>
+            <button onclick="openVarModal('h')" id="var-btn-h" class="var-chip px-4 py-2.5 rounded-2xl bg-orange-100 text-orange-700 border-2 border-orange-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              h
+            </button>
+            <span class="text-slate-400">×</span>
+            <button onclick="openVarModal('t')" id="var-btn-t" class="var-chip px-4 py-2.5 rounded-2xl bg-purple-100 text-purple-700 border-2 border-purple-300 hover:scale-105 hover:shadow-md transition cursor-pointer">
+              t
+            </button>
+            <span class="text-slate-400 text-xl sm:text-2xl">= m × s × ΔT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 雙公式串聯與比熱參考表（緊接於公式卡片下方，第一屏完整呈現） -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-slate-900 text-white rounded-3xl p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <h3 class="text-xl font-extrabold text-amber-400 mb-3">🔗 兩大公式合體祕訣（實驗題必考）</h3>
+            <div class="bg-slate-800 rounded-2xl p-4 text-center text-2xl sm:text-3xl font-black tracking-wide text-sky-300 mb-4">
+              h × t = m × s × ΔT
+            </div>
+            <ul class="space-y-3 text-slate-200 text-base sm:text-lg">
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-black">1.</span>
+                <span><strong>同一均勻熱源（h 相同）：</strong>加熱時間 <code class="bg-slate-700 px-2 py-0.5 rounded text-amber-300">t</code> 直接代表熱源放出的熱量 <code class="bg-slate-700 px-2 py-0.5 rounded text-rose-300">H</code>！加熱 2 倍時間，放出 2 倍熱量。</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-black">2.</span>
+                <span><strong>同質量、同加熱時間（m、t 相同）：</strong>比熱 <code class="bg-slate-700 px-2 py-0.5 rounded text-amber-300">s</code> 越小，溫度上升 <code class="bg-slate-700 px-2 py-0.5 rounded text-sky-300">ΔT</code> 越快（反比關係）。</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-black">3.</span>
+                <span><strong>求熱源每分鐘供熱量：</strong>先用已知物質算出 <code class="bg-slate-700 px-2 py-0.5 rounded text-rose-300">H = m × s × ΔT</code>，再除以加熱分鐘數 <code class="bg-slate-700 px-2 py-0.5 rounded text-purple-300">t</code> 即得 <code class="bg-slate-700 px-2 py-0.5 rounded text-orange-300">h = H ÷ t</code>。</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 常見物質比熱速查表 -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-md">
+          <h3 class="text-xl font-extrabold text-slate-800 mb-2">📊 常見物質比熱 s</h3>
+          <p class="text-sm text-slate-500 mb-3 font-bold">限用單位：cal / (g · °C)</p>
+          <div class="divide-y divide-slate-200 text-base sm:text-lg font-bold">
+            <div class="py-2 flex justify-between items-center">
+              <span class="text-sky-700">💧 水（液態）</span>
+              <span class="font-mono bg-sky-100 text-sky-900 px-3 py-0.5 rounded-lg">1.00</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="text-cyan-700">🧊 冰 / 水蒸氣</span>
+              <span class="font-mono bg-cyan-50 text-cyan-900 px-3 py-0.5 rounded-lg">0.50 / 0.48</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="text-amber-700">🛢️ 沙拉油 / 酒精</span>
+              <span class="font-mono bg-amber-50 text-amber-900 px-3 py-0.5 rounded-lg">0.50 / 0.58</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="text-slate-700">⚙️ 鋁 / 鐵</span>
+              <span class="font-mono bg-slate-100 text-slate-800 px-3 py-0.5 rounded-lg">0.22 / 0.11</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="text-orange-700">🥉 銅 / 銀</span>
+              <span class="font-mono bg-orange-50 text-orange-900 px-3 py-0.5 rounded-lg">0.09 / 0.056</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁二：四變數與均勻熱源互動模擬器                           -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-2" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側控制面板（5 欄） -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-xl font-black text-slate-800">🎛️ 實驗室參數設定</h2>
+            <button onclick="resetSim()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              重設預設值
+            </button>
+          </div>
+
+          <!-- 物質預設快選 -->
+          <div>
+            <label class="block text-sm font-extrabold text-slate-600 mb-2">快速選擇常見物質（自動帶入比熱 s）</label>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="setMaterial('水', 1.0, '#38bdf8')" class="mat-btn py-2 px-2 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-extrabold text-sm">
+                水<br><span class="font-mono text-xs">s=1.0</span>
+              </button>
+              <button onclick="setMaterial('沙拉油', 0.5, '#fbbf24')" class="mat-btn py-2 px-2 rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-white text-slate-800 font-extrabold text-sm">
+                沙拉油<br><span class="font-mono text-xs">s=0.5</span>
+              </button>
+              <button onclick="setMaterial('鐵塊', 0.11, '#94a3b8')" class="mat-btn py-2 px-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-white text-slate-800 font-extrabold text-sm">
+                鐵<br><span class="font-mono text-xs">s=0.11</span>
+              </button>
+              <button onclick="setMaterial('銅塊', 0.09, '#fb923c')" class="mat-btn py-2 px-2 rounded-xl border-2 border-slate-200 hover:border-orange-400 bg-white text-slate-800 font-extrabold text-sm">
+                銅<br><span class="font-mono text-xs">s=0.09</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 質量 m -->
+          <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="sim-m" class="font-extrabold text-emerald-900 text-base">質量 m (g)</label>
+              <span id="sim-m-val" class="font-mono font-black text-xl text-emerald-700 bg-white px-3 py-0.5 rounded-lg border border-emerald-200">100 g</span>
+            </div>
+            <input id="sim-m" type="range" min="50" max="500" step="50" value="100" oninput="onSimParamChange()" class="w-full" />
+          </div>
+
+          <!-- 比熱 s -->
+          <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="sim-s" class="font-extrabold text-amber-900 text-base">比熱 s (cal/g·°C)</label>
+              <span id="sim-s-val" class="font-mono font-black text-xl text-amber-700 bg-white px-3 py-0.5 rounded-lg border border-amber-200">1.00</span>
+            </div>
+            <input id="sim-s" type="range" min="0.05" max="1.0" step="0.01" value="1.0" oninput="onSimParamChange()" class="w-full" />
+          </div>
+
+          <!-- 初溫 T1 -->
+          <div class="bg-sky-50/70 p-3.5 rounded-2xl border border-sky-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="sim-t1" class="font-extrabold text-sky-900 text-base">初溫 T₁ (°C)</label>
+              <span id="sim-t1-val" class="font-mono font-black text-xl text-sky-700 bg-white px-3 py-0.5 rounded-lg border border-sky-200">20 °C</span>
+            </div>
+            <input id="sim-t1" type="range" min="10" max="40" step="5" value="20" oninput="onSimParamChange()" class="w-full" />
+          </div>
+
+          <!-- 熱源供熱速率 h -->
+          <div class="bg-orange-50/70 p-3.5 rounded-2xl border border-orange-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="sim-h" class="font-extrabold text-orange-900 text-base">熱源供熱速率 h (cal/min)</label>
+              <span id="sim-h-val" class="font-mono font-black text-xl text-orange-700 bg-white px-3 py-0.5 rounded-lg border border-orange-200">500 cal/min</span>
+            </div>
+            <input id="sim-h" type="range" min="100" max="1000" step="100" value="500" oninput="onSimParamChange()" class="w-full" />
+          </div>
+
+          <!-- 目標加熱時間 t -->
+          <div class="bg-purple-50/70 p-3.5 rounded-2xl border border-purple-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="sim-t" class="font-extrabold text-purple-900 text-base">加熱時間 t (min)</label>
+              <span id="sim-t-val" class="font-mono font-black text-xl text-purple-700 bg-white px-3 py-0.5 rounded-lg border border-purple-200">6 min</span>
+            </div>
+            <input id="sim-t" type="range" min="1" max="12" step="1" value="6" oninput="onSimParamChange()" class="w-full" />
+          </div>
+
+          <!-- 播放控制按鈕 -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button id="btn-start-heat" onclick="toggleHeating()" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-black text-lg shadow-lg transition flex items-center justify-center gap-2">
+              <span>🔥</span> <span id="btn-heat-text">開始加熱</span>
+            </button>
+            <button onclick="instantComplete()" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow transition">
+              ⚡ 直接看結果
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側實驗視覺化與即時公式代入（7 欄） -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- 燒杯實驗動畫 + 溫度-時間折線圖 -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <h3 class="text-xl font-black text-slate-800">🔬 實驗觀察與溫度－時間關係圖</h3>
+                <!-- Jim 理化 迷你原子徽章 -->
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 shadow-sm select-none">
+                  <svg class="w-5 h-5" viewBox="0 0 100 100" aria-hidden="true">
+                    <g transform="translate(50,50)">
+                      <ellipse rx="15.5" ry="41" transform="rotate(-12)" fill="none" stroke="#0B2545" stroke-width="6.5" />
+                      <ellipse rx="41" ry="15.5" transform="rotate(-28)" fill="none" stroke="#F97316" stroke-width="6.5" />
+                      <ellipse rx="41" ry="15.5" transform="rotate(34)" fill="none" stroke="#0B2545" stroke-width="6.5" />
+                      <circle cx="0" cy="0" r="10" fill="#F97316" />
+                    </g>
+                  </svg>
+                  <span class="font-black text-xs tracking-tight text-[#0B2545]">Jim<span class="text-[#F97316]">理化</span></span>
+                </div>
+              </div>
+              <span id="sim-status-badge" class="px-3.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-sm">
+                準備就緒（尚未點火）
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <!-- 左邊：燒杯與溫度計 SVG 動畫（5 欄） -->
+              <div class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center">
+                <svg viewBox="0 0 220 260" class="w-full max-w-[210px] h-auto">
+                  <!-- 酒精燈底座 -->
+                  <rect x="75" y="218" width="70" height="28" rx="8" fill="#475569" />
+                  <rect x="98" y="208" width="24" height="12" rx="3" fill="#94a3b8" />
+                  <!-- 火焰（加熱時顯示） -->
+                  <g id="sim-flame" class="hidden">
+                    <path d="M110 172 C96 190, 96 206, 110 208 C124 206, 124 190, 110 172 Z" fill="#f97316" class="flame-active" />
+                    <path d="M110 183 C103 194, 103 205, 110 207 C117 205, 117 194, 110 183 Z" fill="#fde047" class="flame-active" />
+                  </g>
+                  <!-- 鐵絲網與三腳架 -->
+                  <line x1="52" y1="168" x2="168" y2="168" stroke="#334155" stroke-width="5" stroke-linecap="round" />
+                  <line x1="65" y1="168" x2="55" y2="246" stroke="#64748b" stroke-width="5" stroke-linecap="round" />
+                  <line x1="155" y1="168" x2="165" y2="246" stroke="#64748b" stroke-width="5" stroke-linecap="round" />
+
+                  <!-- 燒杯內部物質/液體 -->
+                  <rect id="sim-liquid" x="66" y="92" width="88" height="72" rx="4" fill="#38bdf8" fill-opacity="0.75" />
+                  <!-- 氣泡動畫群組 -->
+                  <g id="sim-bubbles" class="hidden">
+                    <circle cx="88" cy="152" r="4" fill="#ffffff" class="bubble" />
+                    <circle cx="115" cy="156" r="3.5" fill="#ffffff" class="bubble" style="animation-delay: 0.45s;" />
+                    <circle cx="135" cy="150" r="4.5" fill="#ffffff" class="bubble" style="animation-delay: 0.9s;" />
+                  </g>
+                  <!-- 燒杯玻璃外框 -->
+                  <path d="M60 66 L64 162 Q64 166 68 166 L152 166 Q156 166 156 162 L160 66" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+                  <!-- 刻度線 -->
+                  <line x1="65" y1="105" x2="77" y2="105" stroke="#1e293b" stroke-width="2" />
+                  <line x1="65" y1="135" x2="77" y2="135" stroke="#1e293b" stroke-width="2" />
+
+                  <!-- 溫度計 -->
+                  <rect x="128" y="24" width="12" height="122" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
+                  <circle cx="134" cy="148" r="10" fill="#ef4444" stroke="#334155" stroke-width="2.5" />
+                  <!-- 溫度計水銀柱（動態高度） -->
+                  <rect id="sim-mercury" x="131.5" y="105" width="5" height="40" rx="2.5" fill="#ef4444" />
+
+                  <!-- 物質名稱標籤 -->
+                  <text id="sim-mat-label" x="102" y="133" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">水 100g</text>
+                </svg>
+
+                <!-- 即時讀數膠囊 -->
+                <div class="w-full grid grid-cols-2 gap-2 mt-2 text-center">
+                  <div class="bg-white rounded-xl p-2 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-500">目前時間 t</div>
+                    <div id="readout-time" class="font-mono font-black text-lg text-purple-700">0.0 min</div>
+                  </div>
+                  <div class="bg-white rounded-xl p-2 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-500">目前溫度 T</div>
+                    <div id="readout-temp" class="font-mono font-black text-lg text-rose-600">20.0 °C</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右邊：溫度-時間折線圖 Canvas（7 欄） -->
+              <div class="md:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-3">
+                <div class="w-full h-[250px] relative">
+                  <canvas id="heating-chart"></canvas>
+                </div>
+                <p class="text-xs text-slate-500 text-center mt-2 font-medium">
+                  觀察重點：斜率越大代表升溫越快（比熱 s 越小或質量 m 越小）
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 即時公式雙向代入面板 -->
+          <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-lg space-y-4">
+            <h3 class="text-lg sm:text-xl font-extrabold text-amber-400">🧮 即時雙公式連動計算板</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 均勻熱源公式計算 -->
+              <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700">
+                <div class="text-sm font-bold text-orange-300 mb-1">① 均勻熱源提供熱量：H = h × t</div>
+                <div id="calc-formula-ht" class="font-mono text-lg sm:text-xl font-black text-white">
+                  H = 500 × 0.0 = 0 cal
+                </div>
+              </div>
+              <!-- 四變數公式驗算 -->
+              <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700">
+                <div class="text-sm font-bold text-sky-300 mb-1">② 物質吸收熱量：H = m × s × ΔT</div>
+                <div id="calc-formula-msdt" class="font-mono text-lg sm:text-xl font-black text-white">
+                  H = 100 × 1.00 × 0.0 = 0 cal
+                </div>
+              </div>
+            </div>
+            <div id="sim-boil-note" class="hidden bg-amber-500/20 border border-amber-400/50 text-amber-200 rounded-xl px-4 py-2.5 text-sm font-bold">
+              ⚠️ 注意：若為水且溫度達到 100°C 沸點時，繼續加熱會進入沸騰相變（溫度維持 100°C 不變），本模擬器為演示純升溫公式，請觀察理想升溫數值。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁三：12 組 60 題雙公式實戰闖關系統                        -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-3" class="hidden space-y-6">
+      <!-- 頂部三大主題分類與統計儀表板 -->
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-md p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">🏆 Jim 理化｜雙公式分類題組闖關（共 12 組 60 題）</h2>
+            <p class="text-sm sm:text-base text-slate-600 font-medium mt-0.5">每組 5 題循序挑戰，涵蓋公克／公斤、卡／仟卡、攝氏／華氏換算與雙公式綜合應用</p>
+          </div>
+
+          <!-- 計分統計 -->
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-center">
+              <span class="text-xs font-bold text-emerald-700 block">累計答對</span>
+              <span id="score-correct" class="font-mono font-black text-xl text-emerald-800">0</span>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl text-center">
+              <span class="text-xs font-bold text-amber-700 block">目前連勝</span>
+              <span id="score-streak" class="font-mono font-black text-xl text-amber-800">0 🔥</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 三大主題分類選擇按鈕 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <button onclick="selectCategory('A')" id="cat-btn-A" class="cat-btn p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-600 text-white text-left shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20">共 5 組 · 25 題</span>
+              <span class="font-mono font-black text-sm">H = m × s × ΔT</span>
+            </div>
+            <div class="text-lg sm:text-xl font-black mt-1.5">一、物質的吸熱及放熱</div>
+            <div class="text-xs sm:text-sm opacity-90 mt-0.5">含 kg/g、kcal/cal 與華氏 °F 換算</div>
+          </button>
+
+          <button onclick="selectCategory('B')" id="cat-btn-B" class="cat-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-orange-400 text-slate-800 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">共 2 組 · 10 題</span>
+              <span class="font-mono font-black text-sm text-orange-700">H = h × t</span>
+            </div>
+            <div class="text-lg sm:text-xl font-black mt-1.5">二、熱源的放熱</div>
+            <div class="text-xs sm:text-sm text-slate-500 mt-0.5">供熱速率 h、時間換算與放熱計算</div>
+          </button>
+
+          <button onclick="selectCategory('C')" id="cat-btn-C" class="cat-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-sky-400 text-slate-800 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">共 5 組 · 25 題</span>
+              <span class="font-mono font-black text-sm text-sky-700">h × t = m × s × ΔT</span>
+            </div>
+            <div class="text-lg sm:text-xl font-black mt-1.5">三、熱源放熱＝物質吸熱</div>
+            <div class="text-xs sm:text-sm text-slate-500 mt-0.5">雙公式聯立求末溫、h、t、m、s</div>
+          </button>
+        </div>
+
+        <!-- 題組（Set）選擇列 -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="font-extrabold text-slate-700 text-sm sm:text-base mr-1">選擇題組：</span>
+          <div id="set-selector-buttons" class="flex flex-wrap gap-2">
+            <!-- 由 JS 動態生成該分類的第 1 組 ~ 第 N 組按鈕 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 題組進度條與單題進度點（1/5 ~ 5/5） -->
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-lg p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="quiz-set-title" class="px-4 py-1.5 rounded-full bg-slate-900 text-amber-300 font-black text-sm sm:text-base">
+              一、物質的吸熱及放熱｜第 1 組
+            </span>
+            <span id="quiz-tag" class="px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-sm">
+              第 1 / 5 題
+            </span>
+          </div>
+
+          <!-- 5 題小圓點進度切換器 -->
+          <div class="flex items-center gap-2" id="question-dots">
+            <!-- 由 JS 動態生成 1~5 題號按鈕 -->
+          </div>
+        </div>
+
+        <!-- 題目敘述（大字體適合課堂投影） -->
+        <div id="quiz-question-text" class="text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-900 leading-relaxed bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200">
+          題目載入中...
+        </div>
+
+        <!-- 學生作答輸入區 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="flex-1 flex items-center bg-white border-2 border-slate-300 focus-within:border-sky-500 rounded-2xl px-4 py-2.5 shadow-inner">
+            <label for="quiz-answer-input" class="font-extrabold text-slate-600 mr-3 shrink-0 text-base sm:text-lg">你的答案：</label>
+            <input id="quiz-answer-input" type="number" step="any" placeholder="請輸入數字" onkeydown="if(event.key==='Enter') checkAnswer()" class="w-full text-xl sm:text-2xl font-mono font-black text-slate-900 outline-none bg-transparent" />
+            <span id="quiz-unit-label" class="font-extrabold text-sky-700 bg-sky-50 px-3 py-1 rounded-xl ml-2 shrink-0 text-base sm:text-lg">
+              cal
+            </span>
+          </div>
+
+          <button onclick="checkAnswer()" class="px-7 py-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-lg sm:text-xl shadow-md transition shrink-0">
+            ✔ 送出批改
+          </button>
+          <button onclick="toggleSolution()" class="px-5 py-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-base sm:text-lg transition shrink-0">
+            💡 看解題步驟
+          </button>
+        </div>
+
+        <!-- 批改回饋橫幅 -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-4 sm:p-5 font-extrabold text-lg sm:text-xl"></div>
+
+        <!-- 逐步解題詳解區 -->
+        <div id="quiz-solution-box" class="hidden bg-slate-900 text-white rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+            <h4 class="text-lg sm:text-xl font-black text-amber-400">📝 四步驟解題詳解</h4>
+            <button id="btn-next-in-sol" onclick="nextQuestion()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-base transition">
+              下一題 ➔
+            </button>
+          </div>
+          <div id="quiz-steps-content" class="space-y-3 text-base sm:text-lg leading-relaxed"></div>
+        </div>
+
+        <!-- 題組本組結算總結卡（答完第 5 題顯示） -->
+        <div id="set-summary-banner" class="hidden bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-2xl p-6 border-2 border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="text-amber-400 font-black text-lg sm:text-xl" id="set-summary-title">🎉 本組 5 題練習完成！</div>
+            <p class="text-slate-200 text-base mt-1" id="set-summary-desc">本組答對 5 / 5 題！</p>
+          </div>
+          <div class="flex gap-3 shrink-0">
+            <button onclick="restartCurrentSet()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm sm:text-base transition">
+              🔁 重練本組
+            </button>
+            <button onclick="goNextSet()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm sm:text-base transition">
+              挑戰下一組 ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- 底部上一題 / 下一題導覽按鈕 -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-bold text-sm sm:text-base transition">
+            ⬅ 上一題
+          </button>
+          <span id="quiz-progress-text" class="text-sm sm:text-base font-extrabold text-slate-500">
+            本組進度：第 1 題 / 共 5 題
+          </span>
+          <button id="btn-next-q" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm sm:text-base transition">
+            下一題 ➡
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 浮動彈出視窗（Modal）：點擊公式符號後顯示限用單位與反推公式       -->
+  <!-- ========================================================= -->
+  <div id="var-modal-backdrop" onclick="handleBackdropClick(event)" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div id="var-modal-box" class="modal-pop bg-white w-full max-w-2xl rounded-3xl border-2 border-slate-200 shadow-2xl overflow-hidden">
+      <!-- 浮動視窗動態內容區（由 JS 渲染） -->
+      <div id="var-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- 頁尾署名：嵌入迷你原子 SVG 標誌與 Jim 理化版權宣告 -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-sm text-slate-600 font-medium">
+    <div class="inline-flex flex-wrap items-center justify-center gap-2">
+      <svg class="w-5 h-5 shrink-0" viewBox="0 0 100 100" aria-hidden="true">
+        <g transform="translate(50,50)">
+          <ellipse rx="15.5" ry="41" transform="rotate(-12)" fill="none" stroke="#0B2545" stroke-width="6.5" />
+          <ellipse rx="41" ry="15.5" transform="rotate(-28)" fill="none" stroke="#F97316" stroke-width="6.5" />
+          <ellipse rx="41" ry="15.5" transform="rotate(34)" fill="none" stroke="#0B2545" stroke-width="6.5" />
+          <circle cx="0" cy="0" r="10" fill="#F97316" />
+        </g>
+      </svg>
+      <span class="font-black text-[#0B2545]">© Jim <span class="text-[#F97316]">理化</span>｜國中理化互動教學工具</span>
+      <span class="text-slate-400 hidden sm:inline">•</span>
+      <span>核心公式：<span class="font-mono font-bold text-slate-700">H = m × s × ΔT</span> 與 <span class="font-mono font-bold text-slate-700">H = h × t</span></span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 分頁切換邏輯（確保點擊 1、2、3 分頁流暢切換並重繪模擬器圖表）
+    // =========================================================================
+    function switchTab(tabIndex) {
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (!panel || !btn) continue;
+
+        if (i === tabIndex) {
+          panel.classList.remove('hidden');
+          btn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700');
+          btn.classList.add('bg-sky-500', 'text-white', 'shadow');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-sky-500', 'text-white', 'shadow');
+          btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-700');
+        }
+      }
+      if (tabIndex === 2) {
+        requestAnimationFrame(() => drawHeatingChart());
+      }
+    }
+
+    // =========================================================================
+    // 2. 分頁一：變數浮動彈出視窗資料與互動控制（點擊符號彈出，不佔主版面）
+    // =========================================================================
+    const VAR_ORDER = ['H', 'm', 's', 'dT', 'h', 't'];
+    let currentModalVarKey = 'H';
+
+    const VAR_DATA = {
+      H: {
+        symbol: 'H',
+        name: '熱量（吸收或放出的熱能）',
+        badgeColor: 'bg-rose-100 text-rose-800 border-rose-300',
+        pillBg: 'bg-rose-600',
+        strictUnit: 'cal（卡）',
+        formula: 'H = m × s × ΔT  或  H = h × t',
+        meaning: '代表物質在升溫過程中「吸收」的熱能，或在降溫過程中「放出」的熱能。1 cal 定義為使 1 g 的純水升高 1°C 所需的熱量。',
+        trap: '單位換算陷阱：若題目給「仟卡（kcal）」，代入公式前必須先乘以 1000 換算成「cal（卡）」！'
+      },
+      m: {
+        symbol: 'm',
+        name: '質量（物質的多寡）',
+        badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        pillBg: 'bg-emerald-700',
+        strictUnit: 'g（公克）',
+        formula: 'm = H ÷ (s × ΔT)',
+        meaning: '物質所含質量的大小。相同物質、相同溫升時，質量越大的物體需要吸收越多的熱量（正比關係）。',
+        trap: '單位換算陷阱：若題目給「公斤（kg）」，代入公式前必須先乘以 1000 換算成「g（公克）」，才能與比熱單位 cal/(g·°C) 對齊！'
+      },
+      s: {
+        symbol: 's',
+        name: '比熱（物質的固有熱性質）',
+        badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
+        pillBg: 'bg-amber-700',
+        strictUnit: 'cal / (g · °C)',
+        formula: 's = H ÷ (m × ΔT)',
+        meaning: '使「1 公克」的物質溫度升高（或降低）「1°C」所需要吸收（或放出）的熱量卡數。只與物質種類及狀態有關，與質量大小無關！',
+        trap: '觀念陷阱：把 200 g 的水倒掉一半剩 100 g，水的「比熱」依然是 1 cal/(g·°C)，不會減半！但冰與水狀態不同，比熱就不同（冰為 0.5）。'
+      },
+      dT: {
+        symbol: 'ΔT',
+        name: '溫度變化量（|末溫 − 初溫|）',
+        badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
+        pillBg: 'bg-sky-700',
+        strictUnit: '°C（攝氏）',
+        formula: 'ΔT = H ÷ (m × s)  ；  末溫 = 初溫 ± ΔT',
+        meaning: '代表溫度上升或下降了「幾度」，永遠取正值（|T末 − T初|）。算出 ΔT 後，若為吸熱則「初溫 + ΔT = 末溫」，若為放熱則「初溫 − ΔT = 末溫」。',
+        trap: '最大計算陷阱：題目說「由 25°C 加熱到 65°C」，ΔT 是 65 − 25 = 40°C（不是直接代 65）；若給華氏溫標（°F），須先乘以 5/9 換算成攝氏溫差 ΔT(°C)！'
+      },
+      h: {
+        symbol: 'h',
+        name: '熱源供熱速率（每分鐘熱源放熱量）',
+        badgeColor: 'bg-orange-100 text-orange-800 border-orange-300',
+        pillBg: 'bg-orange-600',
+        strictUnit: 'cal / min（卡/分鐘）',
+        formula: 'h = H ÷ t = (m × s × ΔT) ÷ t',
+        meaning: '代表「均勻熱源」每 1 分鐘穩定傳出的熱量。題目常說「使用同一穩定熱源加熱」，意思就是熱源供熱速率 h 固定不變。',
+        trap: '單位換算陷阱：若題目給「kcal/min（仟卡/分鐘）」，記得先乘以 1000 換成「cal/min」；若給「cal/s（卡/秒）」，則乘以 60 換成「cal/min」。'
+      },
+      t: {
+        symbol: 't',
+        name: '加熱時間',
+        badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+        pillBg: 'bg-purple-700',
+        strictUnit: 'min（分鐘）',
+        formula: 't = H ÷ h = (m × s × ΔT) ÷ h',
+        meaning: '熱源持續加熱的時間長度。在均勻熱源條件下，加熱時間 t 與熱源放出的總熱量 H 成正比（t₁ : t₂ = H₁ : H₂）。',
+        trap: '單位換算陷阱：題目若給「秒（s）」，必須除以 60 換算成「min（分鐘）」；若給「小時」，則乘以 60 換算成「min（分鐘）」。'
+      }
+    };
+
+    function openVarModal(key) {
+      const data = VAR_DATA[key];
+      if (!data) return;
+      currentModalVarKey = key;
+
+      // 高亮對應的公式符號方塊
+      document.querySelectorAll('.var-chip').forEach(el => {
+        el.classList.remove('ring-4', 'ring-sky-400', 'scale-105');
+      });
+      const activeBtn = document.getElementById(`var-btn-${key}`);
+      if (activeBtn) {
+        activeBtn.classList.add('ring-4', 'ring-sky-400', 'scale-105');
+      }
+      if (key === 'H') {
+        const h2 = document.getElementById('var-btn-H2');
+        if (h2) h2.classList.add('ring-4', 'ring-sky-400', 'scale-105');
+      }
+
+      const contentEl = document.getElementById('var-modal-content');
+      contentEl.innerHTML = `
+        <!-- 浮動視窗頂部標題列 -->
+        <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 rounded-2xl font-black text-2xl sm:text-3xl border-2 ${data.badgeColor}">
+              ${data.symbol}
+            </span>
+            <div>
+              <div class="text-xs font-bold text-amber-300 tracking-wider">Jim 理化｜公式變數與限用規格</div>
+              <h3 class="text-xl sm:text-2xl font-black text-white">${data.name}</h3>
+            </div>
+          </div>
+          <button onclick="closeVarModal()" aria-label="關閉浮動視窗" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-rose-600 text-white font-black text-xl flex items-center justify-center transition shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- 浮動視窗核心內容：限用單位 + 限用公式 -->
+        <div class="p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 限用單位大字體高對比卡 -->
+            <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 flex flex-col justify-center">
+              <span class="text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">代入公式限用單位</span>
+              <div>
+                <span class="inline-block px-3.5 py-1.5 rounded-xl ${data.pillBg} text-white font-black text-lg sm:text-xl shadow-sm">
+                  限用單位：${data.strictUnit}
+                </span>
+              </div>
+            </div>
+
+            <!-- 限用反推公式大字體卡 -->
+            <div class="rounded-2xl border-2 border-slate-800 bg-slate-900 p-4 flex flex-col justify-center">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-400 mb-1.5">反推限用公式</span>
+              <div class="font-mono font-black text-lg sm:text-2xl text-sky-300 tracking-wide">
+                ${data.formula}
+              </div>
+            </div>
+          </div>
+
+          <!-- 物理意義與段考陷阱 -->
+          <div class="space-y-3 text-base sm:text-lg">
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <div class="font-extrabold text-slate-800 mb-1">📖 物理意義</div>
+              <p class="text-slate-700 leading-relaxed text-base">${data.meaning}</p>
+            </div>
+            <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200">
+              <div class="font-extrabold text-rose-800 mb-1">⚠️ 段考常見陷阱</div>
+              <p class="text-rose-900 leading-relaxed font-medium text-base">${data.trap}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 浮動視窗底部快速切換與關閉列 -->
+        <div class="bg-slate-100 px-6 py-3.5 border-t border-slate-200 flex items-center justify-between gap-2">
+          <button onclick="stepVarModal(-1)" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-sm sm:text-base transition">
+            ⬅ 上一個符號
+          </button>
+          <button onclick="closeVarModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm sm:text-base transition">
+            關閉視窗
+          </button>
+          <button onclick="stepVarModal(1)" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-sm sm:text-base transition">
+            下一個符號 ➡
+          </button>
+        </div>
+      `;
+
+      const backdrop = document.getElementById('var-modal-backdrop');
+      backdrop.classList.remove('hidden');
+    }
+
+    function stepVarModal(delta) {
+      const idx = VAR_ORDER.indexOf(currentModalVarKey);
+      const nextIdx = (idx + delta + VAR_ORDER.length) % VAR_ORDER.length;
+      openVarModal(VAR_ORDER[nextIdx]);
+    }
+
+    function closeVarModal() {
+      const backdrop = document.getElementById('var-modal-backdrop');
+      backdrop.classList.add('hidden');
+      document.querySelectorAll('.var-chip').forEach(el => {
+        el.classList.remove('ring-4', 'ring-sky-400', 'scale-105');
+      });
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'var-modal-backdrop') {
+        closeVarModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const backdrop = document.getElementById('var-modal-backdrop');
+        if (backdrop && !backdrop.classList.contains('hidden')) {
+          closeVarModal();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 3. 分頁二：互動加熱模擬器與 Canvas 溫度-時間圖（k 已改為 h）
+    // =========================================================================
+    let simState = {
+      matName: '水',
+      color: '#38bdf8',
+      m: 100,
+      s: 1.0,
+      t1: 20,
+      h: 500,
+      targetT: 6,
+      currentTime: 0,
+      isRunning: false,
+      timerId: null
+    };
+
+    function setMaterial(name, sVal, colorHex) {
+      simState.matName = name;
+      simState.s = sVal;
+      simState.color = colorHex;
+      document.getElementById('sim-s').value = sVal;
+      document.getElementById('sim-liquid').setAttribute('fill', colorHex);
+
+      document.querySelectorAll('.mat-btn').forEach(btn => {
+        btn.classList.remove('border-sky-500', 'bg-sky-50', 'text-sky-900');
+        btn.classList.add('border-slate-200', 'bg-white', 'text-slate-800');
+      });
+      event.currentTarget.classList.remove('border-slate-200', 'bg-white', 'text-slate-800');
+      event.currentTarget.classList.add('border-sky-500', 'bg-sky-50', 'text-sky-900');
+
+      onSimParamChange();
+    }
+
+    function onSimParamChange() {
+      stopHeating();
+      simState.m = parseFloat(document.getElementById('sim-m').value);
+      simState.s = parseFloat(document.getElementById('sim-s').value);
+      simState.t1 = parseFloat(document.getElementById('sim-t1').value);
+      simState.h = parseFloat(document.getElementById('sim-h').value);
+      simState.targetT = parseFloat(document.getElementById('sim-t').value);
+      simState.currentTime = 0;
+
+      document.getElementById('sim-m-val').textContent = `${simState.m} g`;
+      document.getElementById('sim-s-val').textContent = simState.s.toFixed(2);
+      document.getElementById('sim-t1-val').textContent = `${simState.t1} °C`;
+      document.getElementById('sim-h-val').textContent = `${simState.h} cal/min`;
+      document.getElementById('sim-t-val').textContent = `${simState.targetT} min`;
+      document.getElementById('sim-mat-label').textContent = `${simState.matName} ${simState.m}g`;
+
+      document.getElementById('sim-status-badge').textContent = '準備就緒（尚未點火）';
+      document.getElementById('sim-status-badge').className = 'px-3.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-sm';
+
+      updateSimVisuals();
+    }
+
+    function resetSim() {
+      simState.matName = '水';
+      simState.color = '#38bdf8';
+      document.getElementById('sim-m').value = 100;
+      document.getElementById('sim-s').value = 1.0;
+      document.getElementById('sim-t1').value = 20;
+      document.getElementById('sim-h').value = 500;
+      document.getElementById('sim-t').value = 6;
+      document.getElementById('sim-liquid').setAttribute('fill', '#38bdf8');
+      onSimParamChange();
+    }
+
+    function toggleHeating() {
+      if (simState.isRunning) {
+        stopHeating();
+        document.getElementById('sim-status-badge').textContent = '已暫停加熱';
+        document.getElementById('sim-status-badge').className = 'px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-sm';
+      } else {
+        if (simState.currentTime >= simState.targetT) {
+          simState.currentTime = 0;
+        }
+        startHeating();
+      }
+    }
+
+    function startHeating() {
+      simState.isRunning = true;
+      document.getElementById('btn-heat-text').textContent = '暫停加熱';
+      document.getElementById('sim-flame').classList.remove('hidden');
+      document.getElementById('sim-bubbles').classList.remove('hidden');
+      document.getElementById('sim-status-badge').textContent = '🔥 均勻熱源加熱中...';
+      document.getElementById('sim-status-badge').className = 'px-3.5 py-1 rounded-full bg-rose-100 text-rose-700 font-extrabold text-sm';
+
+      simState.timerId = setInterval(() => {
+        simState.currentTime = Math.min(simState.targetT, +(simState.currentTime + 0.1).toFixed(1));
+        updateSimVisuals();
+        if (simState.currentTime >= simState.targetT) {
+          stopHeating();
+          document.getElementById('sim-status-badge').textContent = '✅ 加熱完成！';
+          document.getElementById('sim-status-badge').className = 'px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-sm';
+        }
+      }, 60);
+    }
+
+    function stopHeating() {
+      simState.isRunning = false;
+      if (simState.timerId) {
+        clearInterval(simState.timerId);
+        simState.timerId = null;
+      }
+      document.getElementById('btn-heat-text').textContent = '開始加熱';
+      document.getElementById('sim-flame').classList.add('hidden');
+      document.getElementById('sim-bubbles').classList.add('hidden');
+    }
+
+    function instantComplete() {
+      stopHeating();
+      simState.currentTime = simState.targetT;
+      updateSimVisuals();
+      document.getElementById('sim-status-badge').textContent = '⚡ 已直接顯示最終結果';
+      document.getElementById('sim-status-badge').className = 'px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-sm';
+    }
+
+    function updateSimVisuals() {
+      const H = +(simState.h * simState.currentTime).toFixed(1);
+      const dT = +(H / (simState.m * simState.s)).toFixed(1);
+      const currentTemp = +(simState.t1 + dT).toFixed(1);
+
+      document.getElementById('readout-time').textContent = `${simState.currentTime.toFixed(1)} min`;
+      document.getElementById('readout-temp').textContent = `${currentTemp.toFixed(1)} °C`;
+
+      document.getElementById('calc-formula-ht').textContent =
+        `H = ${simState.h} × ${simState.currentTime.toFixed(1)} = ${H.toLocaleString()} cal`;
+      document.getElementById('calc-formula-msdt').textContent =
+        `H = ${simState.m} × ${simState.s.toFixed(2)} × ${dT.toFixed(1)} = ${H.toLocaleString()} cal`;
+
+      const boilNote = document.getElementById('sim-boil-note');
+      if (simState.matName === '水' && currentTemp >= 100) {
+        boilNote.classList.remove('hidden');
+      } else {
+        boilNote.classList.add('hidden');
+      }
+
+      const clampedTemp = Math.max(0, Math.min(120, currentTemp));
+      const mercuryHeight = 20 + (clampedTemp / 120) * 95;
+      const mercuryY = 145 - mercuryHeight;
+      const mercuryRect = document.getElementById('sim-mercury');
+      mercuryRect.setAttribute('y', mercuryY.toFixed(1));
+      mercuryRect.setAttribute('height', mercuryHeight.toFixed(1));
+
+      drawHeatingChart();
+    }
+
+    function drawHeatingChart() {
+      const canvas = document.getElementById('heating-chart');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 52, padR = 24, padT = 22, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const maxTime = Math.max(12, simState.targetT);
+      const finalH = simState.h * simState.targetT;
+      const finalTemp = simState.t1 + finalH / (simState.m * simState.s);
+      const maxTemp = Math.max(100, Math.ceil(finalTemp / 20) * 20);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 11px Inter, Noto Sans TC, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const ySteps = 5;
+      for (let i = 0; i <= ySteps; i++) {
+        const val = (maxTemp / ySteps) * i;
+        const y = padT + plotH - (i / ySteps) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(`${Math.round(val)}°`, padL - 8, y);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let t = 0; t <= maxTime; t += 2) {
+        const x = padL + (t / maxTime) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+        ctx.fillText(`${t}m`, x, padT + plotH + 8);
+      }
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px Noto Sans TC, sans-serif';
+      ctx.fillText('加熱時間 t (min)', padL + plotW / 2, H - 14);
+
+      const x0 = padL;
+      const y0 = padT + plotH - (simState.t1 / maxTemp) * plotH;
+      const xTarget = padL + (simState.targetT / maxTime) * plotW;
+      const yTarget = padT + plotH - (finalTemp / maxTemp) * plotH;
+
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(xTarget, yTarget);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const curTemp = simState.t1 + (simState.h * simState.currentTime) / (simState.m * simState.s);
+      const xCur = padL + (simState.currentTime / maxTime) * plotW;
+      const yCur = padT + plotH - (curTemp / maxTemp) * plotH;
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(xCur, yCur);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(xCur, yCur, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#be123c';
+      ctx.font = '900 12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      const labelX = Math.min(xCur + 10, padL + plotW - 55);
+      const labelY = Math.max(yCur - 12, padT + 10);
+      ctx.fillText(`${curTemp.toFixed(1)}°C`, labelX, labelY);
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('tab-panel-2').classList.contains('hidden')) {
+        drawHeatingChart();
+      }
+    });
+
+    // =========================================================================
+    // 4. 分頁三：12 組 60 題結構化題庫與批改系統
+    // =========================================================================
+    const QUESTION_BANK = {
+      A: {
+        title: '一、物質的吸熱及放熱',
+        formula: 'H = m × s × ΔT',
+        sets: [
+          // 第 1 組：基礎吸熱與放熱（g、°C、cal）
+          {
+            name: '第 1 組：基礎吸熱與放熱',
+            questions: [
+              {
+                tag: '基礎吸熱｜H = m·s·ΔT',
+                text: '將質量 200 g 的純水（比熱 1 cal/(g·°C)），從 20°C 加熱至 65°C，共需吸收多少卡（cal）的熱量？',
+                answer: 9000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>質量 m = 200 g，比熱 s = 1 cal/(g·°C)，初溫 = 20°C，末溫 = 65°C。',
+                  '<strong>步驟 2（計算溫度變化量 ΔT）：</strong>ΔT = 65 − 20 = 45°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 200 × 1 × 45 = 9000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>題目求卡（cal），答案為 <span class="text-amber-300 font-black">9000 cal</span>。'
+                ]
+              },
+              {
+                tag: '基礎放熱｜降溫放出熱量',
+                text: '一杯質量 300 g、溫度 80°C 的熱水，放在室溫下冷卻降至 35°C，在此過程中水共放出多少卡（cal）的熱量？',
+                answer: 13500,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>質量 m = 300 g，水的比熱 s = 1 cal/(g·°C)，初溫 = 80°C，末溫 = 35°C。',
+                  '<strong>步驟 2（計算溫度下降量 ΔT）：</strong>ΔT = |35 − 80| = 45°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 300 × 1 × 45 = 13500 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水共放出 <span class="text-amber-300 font-black">13500 cal</span> 熱量。'
+                ]
+              },
+              {
+                tag: '不同比熱物質｜沙拉油吸熱',
+                text: '將質量 400 g 的沙拉油（比熱 0.5 cal/(g·°C)），由 25°C 加熱到 85°C，沙拉油共吸收多少 cal 熱量？',
+                answer: 12000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>質量 m = 400 g，比熱 s = 0.5 cal/(g·°C)，初溫 = 25°C，末溫 = 85°C。',
+                  '<strong>步驟 2（計算溫度變化量 ΔT）：</strong>ΔT = 85 − 25 = 60°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 400 × 0.5 × 60 = 12000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>沙拉油共吸收 <span class="text-amber-300 font-black">12000 cal</span>。'
+                ]
+              },
+              {
+                tag: '金屬放熱｜鐵塊冷卻',
+                text: '一塊質量 500 g、溫度 120°C 的高溫鐵塊（比熱 0.11 cal/(g·°C)），冷卻至 20°C 時，共放出多少 cal 的熱量？',
+                answer: 5500,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>質量 m = 500 g，比熱 s = 0.11 cal/(g·°C)，初溫 = 120°C，末溫 = 20°C。',
+                  '<strong>步驟 2（計算溫度下降量 ΔT）：</strong>ΔT = 120 − 20 = 100°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 500 × 0.11 × 100 = 5500 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>鐵塊共放出 <span class="text-amber-300 font-black">5500 cal</span>。'
+                ]
+              },
+              {
+                tag: '反推末溫｜銅塊吸熱升溫',
+                text: '將質量 200 g、初溫 25°C 的銅塊（比熱 0.09 cal/(g·°C)）加熱，使其吸收 900 cal 熱量後，銅塊的末溫為幾 °C？',
+                answer: 75,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>H = 900 cal，m = 200 g，s = 0.09 cal/(g·°C)，初溫 = 25°C。',
+                  '<strong>步驟 2（反推溫度上升量 ΔT）：</strong>ΔT = H ÷ (m × s) = 900 ÷ (200 × 0.09) = 900 ÷ 18 = 50°C。',
+                  '<strong>步驟 3（加上初溫求末溫）：</strong>吸熱後溫度上升，末溫 = 25 + 50 = 75°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>銅塊末溫為 <span class="text-amber-300 font-black">75 °C</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 2 組：質量單位變化（kg ↔ g）
+          {
+            name: '第 2 組：質量單位換算 (kg ↔ g)',
+            questions: [
+              {
+                tag: '質量換算｜公斤轉公克 (kg → g)',
+                text: '電熱水壺中有 1.5 kg 的水（比熱 1 cal/(g·°C)），從 20°C 加熱到 80°C，水共吸收多少 cal 的熱量？',
+                answer: 90000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（統一質量單位為 g）：</strong>1.5 kg = 1.5 × 1000 = 1500 g。',
+                  '<strong>步驟 2（計算溫度變化量 ΔT）：</strong>ΔT = 80 − 20 = 60°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 1500 × 1 × 60 = 90000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水共吸收 <span class="text-amber-300 font-black">90000 cal</span>。'
+                ]
+              },
+              {
+                tag: '質量換算｜小數公斤放熱',
+                text: '將 0.8 kg、溫度 75°C 的酒精（比熱 0.6 cal/(g·°C)）冷卻降溫至 25°C，酒精共放出多少 cal 的熱量？',
+                answer: 24000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（統一質量單位為 g）：</strong>0.8 kg = 0.8 × 1000 = 800 g。',
+                  '<strong>步驟 2（計算溫度下降量 ΔT）：</strong>ΔT = 75 − 25 = 50°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 800 × 0.6 × 50 = 24000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>酒精共放出 <span class="text-amber-300 font-black">24000 cal</span>。'
+                ]
+              },
+              {
+                tag: '質量換算｜金屬塊 2.5 kg 吸熱',
+                text: '一塊質量 2.5 kg 的鋁錠（比熱 0.22 cal/(g·°C)），溫度從 30°C 升高到 70°C，共吸收多少 cal 的熱量？',
+                answer: 22000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（統一質量單位為 g）：</strong>2.5 kg = 2.5 × 1000 = 2500 g。',
+                  '<strong>步驟 2（計算溫度上升量 ΔT）：</strong>ΔT = 70 − 30 = 40°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 2500 × 0.22 × 40 = 22000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>鋁錠共吸收 <span class="text-amber-300 font-black">22000 cal</span>。'
+                ]
+              },
+              {
+                tag: '反推質量｜答案以 kg 表示',
+                text: '某鍋中的水（比熱 1 cal/(g·°C)）吸收了 48000 cal 的熱量後，水溫由 20°C 上升至 52°C，請問鍋中有多少公斤（kg）的水？',
+                answer: 1.5,
+                unit: 'kg',
+                steps: [
+                  '<strong>步驟 1（計算溫度上升量 ΔT）：</strong>ΔT = 52 − 20 = 32°C。',
+                  '<strong>步驟 2（先求出質量公克數 g）：</strong>m = H ÷ (s × ΔT) = 48000 ÷ (1 × 32) = 1500 g。',
+                  '<strong>步驟 3（將公克換算成公斤 kg）：</strong>1500 g ÷ 1000 = 1.5 kg。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>題目問公斤，答案為 <span class="text-amber-300 font-black">1.5 kg</span>。'
+                ]
+              },
+              {
+                tag: '質量換算｜反推比熱 s',
+                text: '將 1.2 kg 的某液體加熱，使其溫度下降 25°C 時共放出 15000 cal 的熱量，請問該液體的比熱為多少 cal/(g·°C)？',
+                answer: 0.5,
+                unit: 'cal/(g·°C)',
+                steps: [
+                  '<strong>步驟 1（統一質量單位為 g）：</strong>1.2 kg = 1.2 × 1000 = 1200 g。',
+                  '<strong>步驟 2（列出反推比熱公式）：</strong>s = H ÷ (m × ΔT)。',
+                  '<strong>步驟 3（代入數據計算）：</strong>s = 15000 ÷ (1200 × 25) = 15000 ÷ 30000 = 0.5 cal/(g·°C)。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>該液體比熱為 <span class="text-amber-300 font-black">0.5 cal/(g·°C)</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 3 組：熱量單位轉換（cal ↔ kcal 仟卡）
+          {
+            name: '第 3 組：熱量單位轉換 (cal ↔ kcal)',
+            questions: [
+              {
+                tag: '千卡轉換｜答案以 kcal 表示',
+                text: '將 500 g 的水（比熱 1 cal/(g·°C)）從 25°C 加熱至 85°C，水共吸收多少仟卡（kcal）的熱量？',
+                answer: 30,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（計算溫度上升量 ΔT）：</strong>ΔT = 85 − 25 = 60°C。',
+                  '<strong>步驟 2（先求出吸收熱量 cal）：</strong>H = m × s × ΔT = 500 × 1 × 60 = 30000 cal。',
+                  '<strong>步驟 3（將 cal 轉換為 kcal）：</strong>1 kcal = 1000 cal，30000 ÷ 1000 = 30 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水共吸收 <span class="text-amber-300 font-black">30 kcal</span>。'
+                ]
+              },
+              {
+                tag: '雙重轉換｜kg 與 kcal 同時出現',
+                text: '浴缸中有 2 kg、溫度 55°C 的溫水（比熱 1 cal/(g·°C)），冷卻降至 30°C 時，共放出多少仟卡（kcal）的熱量？',
+                answer: 50,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（統一質量與計算 ΔT）：</strong>m = 2 kg = 2000 g；ΔT = 55 − 30 = 25°C。',
+                  '<strong>步驟 2（先求出放出熱量 cal）：</strong>H = 2000 × 1 × 25 = 50000 cal。',
+                  '<strong>步驟 3（將 cal 轉換為 kcal）：</strong>50000 ÷ 1000 = 50 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>溫水共放出 <span class="text-amber-300 font-black">50 kcal</span>。'
+                ]
+              },
+              {
+                tag: '千卡轉換｜小數 kcal 放熱計算',
+                text: '將 600 g、溫度 90°C 的沙拉油（比熱 0.5 cal/(g·°C)）放涼至 40°C，共放出多少仟卡（kcal）的熱量？',
+                answer: 15,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（計算溫度下降量 ΔT）：</strong>ΔT = 90 − 40 = 50°C。',
+                  '<strong>步驟 2（先求出放出熱量 cal）：</strong>H = 600 × 0.5 × 50 = 15000 cal。',
+                  '<strong>步驟 3（將 cal 轉換為 kcal）：</strong>15000 ÷ 1000 = 15 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>沙拉油共放出 <span class="text-amber-300 font-black">15 kcal</span>。'
+                ]
+              },
+              {
+                tag: '已知 kcal 反推｜求升溫後末溫',
+                text: '質量 400 g、初溫 20°C 的水（比熱 1 cal/(g·°C)），若吸收了 18 kcal 的熱量，水溫會上升到幾 °C？',
+                answer: 65,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（將熱量 kcal 換成 cal）：</strong>H = 18 kcal = 18 × 1000 = 18000 cal。',
+                  '<strong>步驟 2（計算溫度上升量 ΔT）：</strong>ΔT = H ÷ (m × s) = 18000 ÷ (400 × 1) = 45°C。',
+                  '<strong>步驟 3（加上初溫求末溫）：</strong>末溫 = 20 + 45 = 65°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫會上升到 <span class="text-amber-300 font-black">65 °C</span>。'
+                ]
+              },
+              {
+                tag: '已知 kcal 反推｜求物質質量 g',
+                text: '某鋁鍋（比熱 0.22 cal/(g·°C)）放出 11 kcal 的熱量後，溫度從 125°C 降至 25°C，請問此鋁鍋的質量為多少公克（g）？',
+                answer: 500,
+                unit: 'g',
+                steps: [
+                  '<strong>步驟 1（統一熱量為 cal 與求 ΔT）：</strong>H = 11 kcal = 11000 cal；ΔT = 125 − 25 = 100°C。',
+                  '<strong>步驟 2（列出反推質量公式）：</strong>m = H ÷ (s × ΔT)。',
+                  '<strong>步驟 3（代入計算）：</strong>m = 11000 ÷ (0.22 × 100) = 11000 ÷ 22 = 500 g。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>鋁鍋質量為 <span class="text-amber-300 font-black">500 g</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 4 組：華氏溫標轉換（°F → °C）
+          {
+            name: '第 4 組：華氏溫標轉換 (°F → °C)',
+            questions: [
+              {
+                tag: '華氏溫差換算｜ΔT(°C) = ΔT(°F) × 5/9',
+                text: '將 300 g 的水（比熱 1 cal/(g·°C)）加熱，使其溫度上升了 36°F，請問水共吸收多少 cal 的熱量？',
+                answer: 6000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（將華氏溫差 ΔT_F 換成攝氏溫差 ΔT_C）：</strong>每上升 9°F 等於上升 5°C，故 ΔT_C = 36 × (5/9) = 20°C。',
+                  '<strong>步驟 2（確認其他已知條件）：</strong>m = 300 g，s = 1 cal/(g·°C)。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 300 × 1 × 20 = 6000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水共吸收 <span class="text-amber-300 font-black">6000 cal</span>。'
+                ]
+              },
+              {
+                tag: '華氏初溫與末溫｜由 68°F 升至 158°F',
+                text: '將質量 200 g 的純水（比熱 1 cal/(g·°C)），從 68°F 加熱到 158°F，水共吸收多少 cal 的熱量？',
+                answer: 10000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（先算華氏溫度變化量 ΔT_F）：</strong>ΔT_F = 158 − 68 = 90°F（或換算初溫 20°C、末溫 70°C）。',
+                  '<strong>步驟 2（換算成攝氏溫差 ΔT_C）：</strong>ΔT_C = 90 × (5/9) = 50°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 200 × 1 × 50 = 10000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水共吸收 <span class="text-amber-300 font-black">10000 cal</span>。'
+                ]
+              },
+              {
+                tag: '華氏降溫放熱｜由 176°F 降至 86°F',
+                text: '一杯質量 400 g、溫度 176°F 的熱水（比熱 1 cal/(g·°C)），冷卻降溫至 86°F 時，共放出多少 cal 的熱量？',
+                answer: 20000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（先算華氏溫度下降量 ΔT_F）：</strong>ΔT_F = 176 − 86 = 90°F（176°F = 80°C，86°F = 30°C）。',
+                  '<strong>步驟 2（換算成攝氏溫差 ΔT_C）：</strong>ΔT_C = 90 × (5/9) = 50°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 400 × 1 × 50 = 20000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>熱水共放出 <span class="text-amber-300 font-black">20000 cal</span>。'
+                ]
+              },
+              {
+                tag: '華氏與沙拉油｜溫升 54°F 吸熱',
+                text: '將質量 500 g 的沙拉油（比熱 0.5 cal/(g·°C)）加熱，使其溫度由 77°F 上升至 131°F，共吸收多少 cal 的熱量？',
+                answer: 7500,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（計算華氏溫度上升量 ΔT_F）：</strong>ΔT_F = 131 − 77 = 54°F。',
+                  '<strong>步驟 2（換算成攝氏溫差 ΔT_C）：</strong>ΔT_C = 54 × (5/9) = 30°C。',
+                  '<strong>步驟 3（代入公式 H = m × s × ΔT）：</strong>H = 500 × 0.5 × 30 = 7500 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>沙拉油共吸收 <span class="text-amber-300 font-black">7500 cal</span>。'
+                ]
+              },
+              {
+                tag: '綜合挑戰｜kg + kcal + 華氏 °F',
+                text: '將 1.5 kg、溫度 59°F 的水（比熱 1 cal/(g·°C)）加熱至 167°F，水共吸收多少仟卡（kcal）的熱量？',
+                answer: 90,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（質量換成 g）：</strong>m = 1.5 kg = 1500 g。',
+                  '<strong>步驟 2（華氏溫差換成攝氏溫差）：</strong>ΔT_F = 167 − 59 = 108°F → ΔT_C = 108 × (5/9) = 60°C。',
+                  '<strong>步驟 3（先求 cal 再換成 kcal）：</strong>H = 1500 × 1 × 60 = 90000 cal = 90 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水共吸收 <span class="text-amber-300 font-black">90 kcal</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 5 組：全題型綜合魔王挑戰
+          {
+            name: '第 5 組：全單位綜合魔王題',
+            questions: [
+              {
+                tag: '綜合反推｜吸收 kcal 求華氏末溫',
+                text: '將 250 g、初溫 68°F 的水（比熱 1 cal/(g·°C)）加熱，使其吸收 10 kcal 的熱量後，水溫會上升到幾 °F？',
+                answer: 140,
+                unit: '°F',
+                steps: [
+                  '<strong>步驟 1（將熱量換成 cal 並求 ΔT_C）：</strong>H = 10 kcal = 10000 cal → ΔT_C = 10000 ÷ (250 × 1) = 40°C。',
+                  '<strong>步驟 2（將攝氏溫升換成華氏溫升 ΔT_F）：</strong>ΔT_F = 40 × (9/5) = 72°F。',
+                  '<strong>步驟 3（加上華氏初溫求末溫）：</strong>末溫 = 68 + 72 = 140°F。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫會上升到 <span class="text-amber-300 font-black">140 °F</span>。'
+                ]
+              },
+              {
+                tag: '綜合反推｜華氏降溫求質量 kg',
+                text: '某桶溫水（比熱 1 cal/(g·°C)）從 149°F 冷卻降至 77°F 時，共放出 80 kcal 的熱量，請問這桶水有多少公斤（kg）？',
+                answer: 2,
+                unit: 'kg',
+                steps: [
+                  '<strong>步驟 1（華氏溫差換成攝氏溫差）：</strong>ΔT_F = 149 − 77 = 72°F → ΔT_C = 72 × (5/9) = 40°C。',
+                  '<strong>步驟 2（熱量換成 cal）：</strong>H = 80 kcal = 80000 cal。',
+                  '<strong>步驟 3（求出質量 g 再換成 kg）：</strong>m = 80000 ÷ (1 × 40) = 2000 g = 2 kg。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>這桶水有 <span class="text-amber-300 font-black">2 kg</span>。'
+                ]
+              },
+              {
+                tag: '綜合反推｜kg 與 kcal 求比熱 s',
+                text: '將 2.5 kg 的某金屬塊加熱，使其溫度由 20°C 升高至 100°C，共吸收了 44 kcal 的熱量，請問此金屬的比熱為多少 cal/(g·°C)？',
+                answer: 0.22,
+                unit: 'cal/(g·°C)',
+                steps: [
+                  '<strong>步驟 1（統一單位為 g、cal、°C）：</strong>m = 2.5 kg = 2500 g；H = 44 kcal = 44000 cal；ΔT = 100 − 20 = 80°C。',
+                  '<strong>步驟 2（列出反推比熱公式）：</strong>s = H ÷ (m × ΔT)。',
+                  '<strong>步驟 3（代入計算）：</strong>s = 44000 ÷ (2500 × 80) = 44000 ÷ 200000 = 0.22 cal/(g·°C)。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>此金屬比熱為 <span class="text-amber-300 font-black">0.22 cal/(g·°C)</span>（鋁）。'
+                ]
+              },
+              {
+                tag: '放熱降溫｜已知放熱求冷卻後溫度',
+                text: '將 0.5 kg、初溫 95°C 的純水（比熱 1 cal/(g·°C)）放入冷卻槽中，使其放出 22.5 kcal 的熱量後，水溫變為幾 °C？',
+                answer: 50,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（統一質量與熱量單位）：</strong>m = 0.5 kg = 500 g；H = 22.5 kcal = 22500 cal。',
+                  '<strong>步驟 2（計算溫度下降量 ΔT）：</strong>ΔT = H ÷ (m × s) = 22500 ÷ (500 × 1) = 45°C。',
+                  '<strong>步驟 3（放熱降溫，初溫減去 ΔT）：</strong>末溫 = 95 − 45 = 50°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫變為 <span class="text-amber-300 font-black">50 °C</span>。'
+                ]
+              },
+              {
+                tag: '雙液體比較｜吸熱量總和計算',
+                text: '同時加熱 0.4 kg 的水（比熱 1 cal/(g·°C)）與 0.6 kg 的沙拉油（比熱 0.5 cal/(g·°C)），兩者溫度皆上升 40°C，兩者共吸收多少仟卡（kcal）的熱量？',
+                answer: 28,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（分別計算水與沙拉油的吸熱）：</strong>水：400 g × 1 × 40°C = 16000 cal；沙拉油：600 g × 0.5 × 40°C = 12000 cal。',
+                  '<strong>步驟 2（加總兩者吸收的總熱量）：</strong>H_總 = 16000 + 12000 = 28000 cal。',
+                  '<strong>步驟 3（轉換為仟卡 kcal）：</strong>28000 ÷ 1000 = 28 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>兩者共吸收 <span class="text-amber-300 font-black">28 kcal</span>。'
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      B: {
+        title: '二、熱源的放熱',
+        formula: 'H = h × t',
+        sets: [
+          // 第 1 組：熱源放熱基礎與時間單位
+          {
+            name: '第 1 組：熱源放熱基礎與時間換算',
+            questions: [
+              {
+                tag: '熱源放熱｜H = h × t 基礎計算',
+                text: '某酒精燈為均勻熱源，每分鐘穩定提供 450 cal 的熱量（h = 450 cal/min），連續點燃加熱 8 分鐘，此熱源共放出多少 cal 的熱量？',
+                answer: 3600,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>熱源供熱速率 h = 450 cal/min，加熱時間 t = 8 min。',
+                  '<strong>步驟 2（確認單位是否一致）：</strong>h 的時間單位為「分鐘」，t 也為「分鐘」，可直接相乘。',
+                  '<strong>步驟 3（代入公式 H = h × t）：</strong>H = 450 × 8 = 3600 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>熱源共放出 <span class="text-amber-300 font-black">3600 cal</span>。'
+                ]
+              },
+              {
+                tag: '時間換算｜秒數轉分鐘 (s → min)',
+                text: '某瓦斯爐每分鐘可提供 1200 cal 的熱量（h = 1200 cal/min），若持續加熱 150 秒，此瓦斯爐共放出多少 cal 的熱量？',
+                answer: 3000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（統一時間單位為分鐘）：</strong>1 分鐘 = 60 秒，故 t = 150 秒 ÷ 60 = 2.5 分鐘（min）。',
+                  '<strong>步驟 2（列出熱源放熱公式）：</strong>H = h × t。',
+                  '<strong>步驟 3（代入計算）：</strong>H = 1200 × 2.5 = 3000 cal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>瓦斯爐共放出 <span class="text-amber-300 font-black">3000 cal</span>。'
+                ]
+              },
+              {
+                tag: '熱量轉換｜結果以 kcal 表示',
+                text: '某穩定電熱板每分鐘供熱 800 cal（h = 800 cal/min），連續加熱 15 分鐘後，共放出多少仟卡（kcal）的熱量？',
+                answer: 12,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（先求出熱源放熱 cal）：</strong>H = h × t = 800 × 15 = 12000 cal。',
+                  '<strong>步驟 2（將 cal 轉換為 kcal）：</strong>1 kcal = 1000 cal，故 12000 ÷ 1000 = 12 kcal。',
+                  '<strong>步驟 3（核對題意）：</strong>題目詢問放出多少仟卡（kcal）。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>電熱板共放出 <span class="text-amber-300 font-black">12 kcal</span>。'
+                ]
+              },
+              {
+                tag: '反推供熱速率｜求 h (cal/min)',
+                text: '某均勻熱源持續加熱 6 分鐘，總共放出了 4500 cal 的熱量，請問此熱源的供熱速率 h 為多少 cal/min？',
+                answer: 750,
+                unit: 'cal/min',
+                steps: [
+                  '<strong>步驟 1（整理已知條件）：</strong>總放熱 H = 4500 cal，加熱時間 t = 6 min。',
+                  '<strong>步驟 2（列出反推公式）：</strong>由 H = h × t 移項得 h = H ÷ t。',
+                  '<strong>步驟 3（代入計算）：</strong>h = 4500 ÷ 6 = 750 cal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>熱源供熱速率為 <span class="text-amber-300 font-black">750 cal/min</span>。'
+                ]
+              },
+              {
+                tag: '反推加熱時間｜求所需時間 t',
+                text: '使用每分鐘供熱 600 cal 的均勻熱源（h = 600 cal/min），若要讓熱源總共放出 5.4 kcal 的熱量，需要持續加熱幾分鐘？',
+                answer: 9,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（統一熱量單位為 cal）：</strong>H = 5.4 kcal = 5.4 × 1000 = 5400 cal。',
+                  '<strong>步驟 2（列出反推時間公式）：</strong>由 H = h × t 移項得 t = H ÷ h。',
+                  '<strong>步驟 3（代入計算）：</strong>t = 5400 ÷ 600 = 9 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>需要持續加熱 <span class="text-amber-300 font-black">9 min</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 2 組：熱源放熱進階單位與比例
+          {
+            name: '第 2 組：熱源放熱進階與單位換算',
+            questions: [
+              {
+                tag: '單位轉換｜kcal/min 轉 cal/min',
+                text: '某快速爐的供熱速率為 h = 1.5 kcal/min，若點火加熱 4 分鐘，此快速爐共放出多少卡（cal）的熱量？',
+                answer: 6000,
+                unit: 'cal',
+                steps: [
+                  '<strong>步驟 1（將供熱速率換成 cal/min）：</strong>h = 1.5 kcal/min = 1500 cal/min。',
+                  '<strong>步驟 2（代入公式 H = h × t）：</strong>H = 1500 × 4 = 6000 cal。',
+                  '<strong>步驟 3（核對題意）：</strong>題目詢問共放出多少卡（cal）。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>快速爐共放出 <span class="text-amber-300 font-black">6000 cal</span>。'
+                ]
+              },
+              {
+                tag: '時間換算｜半小時加熱放熱 kcal',
+                text: '某保溫加熱器每分鐘提供 250 cal 的熱量（h = 250 cal/min），連續運作 0.5 小時，總共放出多少仟卡（kcal）的熱量？',
+                answer: 7.5,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（將小時換算為分鐘）：</strong>t = 0.5 小時 × 60 = 30 min。',
+                  '<strong>步驟 2（先計算總放熱 cal）：</strong>H = h × t = 250 × 30 = 7500 cal。',
+                  '<strong>步驟 3（將 cal 轉換為 kcal）：</strong>7500 ÷ 1000 = 7.5 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>總共放出 <span class="text-amber-300 font-black">7.5 kcal</span>。'
+                ]
+              },
+              {
+                tag: '反推供熱速率｜結果以 kcal/min 表示',
+                text: '某實驗室本生燈加熱 12 分鐘，共放出了 9600 cal 的熱量，請問此本生燈每分鐘放出多少仟卡（kcal/min）的熱量？',
+                answer: 0.8,
+                unit: 'kcal/min',
+                steps: [
+                  '<strong>步驟 1（先求出每分鐘供熱 cal/min）：</strong>h = H ÷ t = 9600 ÷ 12 = 800 cal/min。',
+                  '<strong>步驟 2（將 cal/min 轉換為 kcal/min）：</strong>800 ÷ 1000 = 0.8 kcal/min。',
+                  '<strong>步驟 3（核對單位）：</strong>題目要求單位為 kcal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>供熱速率為 <span class="text-amber-300 font-black">0.8 kcal/min</span>。'
+                ]
+              },
+              {
+                tag: '秒與仟卡綜合｜每秒供熱轉總放熱',
+                text: '某加熱線圈每秒鐘穩定放出 25 cal 的熱量，若持續通電加熱 4 分鐘，此加熱線圈共放出多少仟卡（kcal）的熱量？',
+                answer: 6,
+                unit: 'kcal',
+                steps: [
+                  '<strong>步驟 1（統一時間單位為秒）：</strong>t = 4 分鐘 × 60 = 240 秒。',
+                  '<strong>步驟 2（計算總放熱 cal）：</strong>H = 25 cal/s × 240 s = 6000 cal。',
+                  '<strong>步驟 3（將 cal 轉換為 kcal）：</strong>6000 ÷ 1000 = 6 kcal。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>加熱線圈共放出 <span class="text-amber-300 font-black">6 kcal</span>。'
+                ]
+              },
+              {
+                tag: '熱源比例推理｜時間加倍與功率變化',
+                text: '甲熱源每分鐘供熱 400 cal，乙熱源每分鐘供熱 600 cal。若甲加熱 9 分鐘放出的熱量要與乙完全相同，則乙需要加熱幾分鐘？',
+                answer: 6,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（先算甲熱源放出的總熱量）：</strong>H_甲 = h_甲 × t_甲 = 400 × 9 = 3600 cal。',
+                  '<strong>步驟 2（令乙熱源總放熱等於甲）：</strong>H_乙 = 3600 cal。',
+                  '<strong>步驟 3（反推乙所需時間 t_乙）：</strong>t_乙 = 3600 ÷ 600 = 6 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>乙熱源需要加熱 <span class="text-amber-300 font-black">6 min</span>。'
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      C: {
+        title: '三、熱源的放熱等於物質的吸熱',
+        formula: 'h × t = m × s × ΔT',
+        sets: [
+          // 第 1 組：已知 h, t, m, s 求溫升 ΔT 或末溫
+          {
+            name: '第 1 組：雙公式求溫升與末溫',
+            questions: [
+              {
+                tag: '雙公式聯立｜求溫度上升量 ΔT',
+                text: '以每分鐘供熱 500 cal 的均勻熱源（h = 500 cal/min），加熱 200 g 的純水（比熱 1 cal/(g·°C)）6 分鐘，若熱量無散失，水溫會上升幾 °C？',
+                answer: 15,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 500 × 6 = 3000 cal。',
+                  '<strong>步驟 2（熱源放熱＝水吸熱）：</strong>H_吸 = 3000 cal = m × s × ΔT。',
+                  '<strong>步驟 3（反推溫度上升量 ΔT）：</strong>ΔT = 3000 ÷ (200 × 1) = 15°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫會上升 <span class="text-amber-300 font-black">15 °C</span>。'
+                ]
+              },
+              {
+                tag: '雙公式聯立｜求加熱後末溫',
+                text: '某穩定熱源每分鐘供熱 600 cal（h = 600 cal/min），用來加熱 300 g、初溫 25°C 的純水（比熱 1 cal/(g·°C)）。連續加熱 10 分鐘後，水溫會達到幾 °C？',
+                answer: 45,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 600 × 10 = 6000 cal。',
+                  '<strong>步驟 2（反推水溫上升量 ΔT）：</strong>ΔT = 6000 ÷ (300 × 1) = 20°C。',
+                  '<strong>步驟 3（加上初溫求末溫）：</strong>末溫 = 25 + 20 = 45°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫會達到 <span class="text-amber-300 font-black">45 °C</span>。'
+                ]
+              },
+              {
+                tag: '雙公式聯立｜沙拉油加熱求末溫',
+                text: '以每分鐘供熱 400 cal 的熱源（h = 400 cal/min），加熱 500 g、初溫 20°C 的沙拉油（比熱 0.5 cal/(g·°C)）15 分鐘，沙拉油的末溫為幾 °C？',
+                answer: 44,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 400 × 15 = 6000 cal。',
+                  '<strong>步驟 2（反推沙拉油溫升 ΔT）：</strong>ΔT = 6000 ÷ (500 × 0.5) = 6000 ÷ 250 = 24°C。',
+                  '<strong>步驟 3（加上初溫求末溫）：</strong>末溫 = 20 + 24 = 44°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>沙拉油末溫為 <span class="text-amber-300 font-black">44 °C</span>。'
+                ]
+              },
+              {
+                tag: '單位換算聯立｜kg 與 kcal/min 求末溫',
+                text: '某快速爐供熱速率為 h = 1.2 kcal/min，加熱 1.5 kg、初溫 18°C 的水（比熱 1 cal/(g·°C)）10 分鐘後，水溫變為幾 °C？',
+                answer: 26,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（統一單位並算熱源放熱）：</strong>h = 1200 cal/min，m = 1500 g → H_放 = 1200 × 10 = 12000 cal。',
+                  '<strong>步驟 2（反推水溫上升量 ΔT）：</strong>ΔT = 12000 ÷ (1500 × 1) = 8°C。',
+                  '<strong>步驟 3（加上初溫求末溫）：</strong>末溫 = 18 + 8 = 26°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫變為 <span class="text-amber-300 font-black">26 °C</span>。'
+                ]
+              },
+              {
+                tag: '雙公式聯立｜金屬塊加熱求末溫',
+                text: '以每分鐘供熱 330 cal 的熱源（h = 330 cal/min），加熱 500 g、初溫 25°C 的鐵塊（比熱 0.11 cal/(g·°C)）5 分鐘，鐵塊溫度會上升到幾 °C？',
+                answer: 55,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 330 × 5 = 1650 cal。',
+                  '<strong>步驟 2（反推鐵塊溫升 ΔT）：</strong>ΔT = 1650 ÷ (500 × 0.11) = 1650 ÷ 55 = 30°C。',
+                  '<strong>步驟 3（加上初溫求末溫）：</strong>末溫 = 25 + 30 = 55°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>鐵塊溫度上升到 <span class="text-amber-300 font-black">55 °C</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 2 組：反推熱源供熱速率 h
+          {
+            name: '第 2 組：反推熱源供熱速率 h',
+            questions: [
+              {
+                tag: '雙公式反推｜求熱源供熱速率 h',
+                text: '以某均勻熱源加熱 200 g 的純水（比熱 1 cal/(g·°C)），加熱 5 分鐘後，水溫由 20°C 上升至 45°C。若無熱量散失，此熱源每分鐘提供多少 cal 熱量？',
+                answer: 1000,
+                unit: 'cal/min',
+                steps: [
+                  '<strong>步驟 1（先算水吸收的熱量 H_吸）：</strong>ΔT = 45 − 20 = 25°C → H_吸 = 200 × 1 × 25 = 5000 cal。',
+                  '<strong>步驟 2（熱源放熱＝水吸熱）：</strong>H_放 = 5000 cal = h × t。',
+                  '<strong>步驟 3（反推供熱速率 h）：</strong>h = 5000 ÷ 5 = 1000 cal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>熱源供熱速率 h = <span class="text-amber-300 font-black">1000 cal/min</span>。'
+                ]
+              },
+              {
+                tag: '雙公式反推｜加熱沙拉油求 h',
+                text: '某穩定熱源加熱 400 g 的沙拉油（比熱 0.5 cal/(g·°C)）8 分鐘，油溫從 22°C 升高到 62°C，請問此熱源的供熱速率 h 為多少 cal/min？',
+                answer: 1000,
+                unit: 'cal/min',
+                steps: [
+                  '<strong>步驟 1（先算沙拉油吸收的熱量 H_吸）：</strong>ΔT = 62 − 22 = 40°C → H_吸 = 400 × 0.5 × 40 = 8000 cal。',
+                  '<strong>步驟 2（熱源放熱＝油吸熱）：</strong>H_放 = 8000 cal。',
+                  '<strong>步驟 3（反推供熱速率 h）：</strong>h = 8000 ÷ 8 = 1000 cal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>熱源供熱速率 h = <span class="text-amber-300 font-black">1000 cal/min</span>。'
+                ]
+              },
+              {
+                tag: '單位轉換反推｜kg 水求 h (kcal/min)',
+                text: '用瓦斯爐加熱 2 kg 的水（比熱 1 cal/(g·°C)）12 分鐘，水溫由 25°C 升至 55°C，請問此瓦斯爐每分鐘提供多少仟卡（kcal/min）的熱量？',
+                answer: 5,
+                unit: 'kcal/min',
+                steps: [
+                  '<strong>步驟 1（統一質量並算水吸熱）：</strong>m = 2 kg = 2000 g；ΔT = 55 − 25 = 30°C → H_吸 = 2000 × 1 × 30 = 60000 cal = 60 kcal。',
+                  '<strong>步驟 2（熱源放熱＝水吸熱）：</strong>H_放 = 60 kcal。',
+                  '<strong>步驟 3（反推供熱速率 h）：</strong>h = 60 kcal ÷ 12 min = 5 kcal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>瓦斯爐供熱速率為 <span class="text-amber-300 font-black">5 kcal/min</span>。'
+                ]
+              },
+              {
+                tag: '時間換算反推｜秒數加熱求 h (cal/min)',
+                text: '以某酒精燈加熱 150 g 的純水（比熱 1 cal/(g·°C)）180 秒，水溫上升了 12°C，請問此酒精燈的供熱速率 h 為多少 cal/min？',
+                answer: 600,
+                unit: 'cal/min',
+                steps: [
+                  '<strong>步驟 1（計算水吸收的熱量 H_吸）：</strong>H_吸 = 150 × 1 × 12 = 1800 cal。',
+                  '<strong>步驟 2（將秒數換算為分鐘）：</strong>t = 180 秒 ÷ 60 = 3 min。',
+                  '<strong>步驟 3（反推供熱速率 h）：</strong>h = 1800 ÷ 3 = 600 cal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>酒精燈供熱速率為 <span class="text-amber-300 font-black">600 cal/min</span>。'
+                ]
+              },
+              {
+                tag: '雙公式反推｜加熱鋁塊求 h',
+                text: '某穩定熱源加熱 500 g 的鋁塊（比熱 0.22 cal/(g·°C)）4 分鐘，鋁塊溫度由 30°C 上升至 70°C，請問熱源供熱速率 h 為多少 cal/min？',
+                answer: 1100,
+                unit: 'cal/min',
+                steps: [
+                  '<strong>步驟 1（計算鋁塊吸收的熱量 H_吸）：</strong>ΔT = 70 − 30 = 40°C → H_吸 = 500 × 0.22 × 40 = 4400 cal。',
+                  '<strong>步驟 2（熱源放熱＝鋁塊吸熱）：</strong>H_放 = 4400 cal。',
+                  '<strong>步驟 3（反推供熱速率 h）：</strong>h = 4400 ÷ 4 = 1100 cal/min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>熱源供熱速率為 <span class="text-amber-300 font-black">1100 cal/min</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 3 組：反推所需加熱時間 t
+          {
+            name: '第 3 組：反推所需加熱時間 t',
+            questions: [
+              {
+                tag: '雙公式反推｜求加熱時間 t',
+                text: '使用每分鐘供熱 800 cal 的均勻熱源（h = 800 cal/min），將 200 g 的純水（比熱 1 cal/(g·°C)）從 20°C 加熱到 60°C，需要加熱幾分鐘？',
+                answer: 10,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（計算水需要吸收的熱量 H_吸）：</strong>ΔT = 60 − 20 = 40°C → H_吸 = 200 × 1 × 40 = 8000 cal。',
+                  '<strong>步驟 2（熱源放熱＝水吸熱）：</strong>H_放 = 8000 cal = h × t。',
+                  '<strong>步驟 3（反推加熱時間 t）：</strong>t = 8000 ÷ 800 = 10 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>需要加熱 <span class="text-amber-300 font-black">10 min</span>。'
+                ]
+              },
+              {
+                tag: '雙公式反推｜加熱沙拉油求時間 t',
+                text: '某熱源供熱速率 h = 500 cal/min，欲將 600 g 的沙拉油（比熱 0.5 cal/(g·°C)）溫度提升 25°C，需持續加熱多少分鐘？',
+                answer: 15,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（計算沙拉油需吸收的熱量）：</strong>H_吸 = 600 × 0.5 × 25 = 7500 cal。',
+                  '<strong>步驟 2（熱源放熱＝油吸熱）：</strong>H_放 = 7500 cal。',
+                  '<strong>步驟 3（反推加熱時間 t）：</strong>t = 7500 ÷ 500 = 15 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>需持續加熱 <span class="text-amber-300 font-black">15 min</span>。'
+                ]
+              },
+              {
+                tag: '單位轉換反推｜1.5 kg 水煮沸時間',
+                text: '電熱水壺的加熱速率為 h = 2.5 kcal/min，將 1.5 kg、初溫 20°C 的純水（比熱 1 cal/(g·°C)）加熱至 100°C 沸騰，需要幾分鐘？',
+                answer: 48,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（統一單位並算水吸熱 kcal）：</strong>m = 1.5 kg = 1500 g；ΔT = 100 − 20 = 80°C → H_吸 = 1500 × 1 × 80 = 120000 cal = 120 kcal。',
+                  '<strong>步驟 2（熱源放熱＝水吸熱）：</strong>H_放 = 120 kcal。',
+                  '<strong>步驟 3（反推加熱時間 t）：</strong>t = 120 kcal ÷ 2.5 kcal/min = 48 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>需要加熱 <span class="text-amber-300 font-black">48 min</span>。'
+                ]
+              },
+              {
+                tag: '時間換算反推｜答案以秒 (s) 表示',
+                text: '以每分鐘供熱 900 cal 的熱源（h = 900 cal/min），加熱 300 g 的銅塊（比熱 0.09 cal/(g·°C)）使其溫度上升 50°C，共需加熱多少秒？',
+                answer: 90,
+                unit: 's',
+                steps: [
+                  '<strong>步驟 1（計算銅塊需吸收的熱量）：</strong>H_吸 = 300 × 0.09 × 50 = 1350 cal。',
+                  '<strong>步驟 2（先求出加熱分鐘數 min）：</strong>t = 1350 ÷ 900 = 1.5 min。',
+                  '<strong>步驟 3（將分鐘換算為秒）：</strong>1.5 min × 60 = 90 秒。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>共需加熱 <span class="text-amber-300 font-black">90 s</span>。'
+                ]
+              },
+              {
+                tag: '分段加熱推理｜繼續加熱所需時間',
+                text: '以同一均勻熱源加熱某杯水，前 3 分鐘水溫從 20°C 升至 32°C；若欲將水溫從 32°C 繼續加熱至 60°C，還需要再加熱幾分鐘？',
+                answer: 7,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（找出每分鐘升溫速率）：</strong>前 3 分鐘上升 32 − 20 = 12°C，代表每分鐘上升 12 ÷ 3 = 4°C。',
+                  '<strong>步驟 2（計算還需要上升的溫度）：</strong>目標還需上升 60 − 32 = 28°C。',
+                  '<strong>步驟 3（利用時間與溫升成正比）：</strong>t = 28°C ÷ 4°C/min = 7 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>還需要再加熱 <span class="text-amber-300 font-black">7 min</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 4 組：反推物質質量 m 與比熱 s
+          {
+            name: '第 4 組：反推物質質量 m 與比熱 s',
+            questions: [
+              {
+                tag: '雙公式反推｜求未知物質質量 m',
+                text: '以每分鐘供熱 600 cal 的均勻熱源（h = 600 cal/min）加熱某杯純水（比熱 1 cal/(g·°C)）10 分鐘，水溫由 25°C 升至 50°C，請問這杯水的質量為多少 g？',
+                answer: 240,
+                unit: 'g',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 600 × 10 = 6000 cal。',
+                  '<strong>步驟 2（計算水溫上升量 ΔT）：</strong>ΔT = 50 − 25 = 25°C。',
+                  '<strong>步驟 3（反推質量 m = H ÷ (s × ΔT)）：</strong>m = 6000 ÷ (1 × 25) = 240 g。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>這杯水的質量為 <span class="text-amber-300 font-black">240 g</span>。'
+                ]
+              },
+              {
+                tag: '單位轉換反推｜求質量 kg',
+                text: '某瓦斯爐供熱速率 h = 1.5 kcal/min，加熱一鍋湯（比熱視為 1 cal/(g·°C)）20 分鐘後，湯溫從 30°C 升至 55°C，請問這鍋湯質量為多少公斤（kg）？',
+                answer: 1.2,
+                unit: 'kg',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 cal）：</strong>h = 1500 cal/min → H_放 = 1500 × 20 = 30000 cal。',
+                  '<strong>步驟 2（計算湯溫上升量 ΔT）：</strong>ΔT = 55 − 30 = 25°C。',
+                  '<strong>步驟 3（先求質量 g 再轉 kg）：</strong>m = 30000 ÷ (1 × 25) = 1200 g = 1.2 kg。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>這鍋湯質量為 <span class="text-amber-300 font-black">1.2 kg</span>。'
+                ]
+              },
+              {
+                tag: '雙公式反推｜求未知液體比熱 s',
+                text: '以每分鐘供熱 450 cal 的均勻熱源（h = 450 cal/min），加熱 300 g 的某未知液體 8 分鐘，溫度由 20°C 升至 40°C，請問此液體的比熱為多少 cal/(g·°C)？',
+                answer: 0.6,
+                unit: 'cal/(g·°C)',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 450 × 8 = 3600 cal。',
+                  '<strong>步驟 2（計算溫度上升量 ΔT）：</strong>ΔT = 40 − 20 = 20°C。',
+                  '<strong>步驟 3（反推比熱 s = H ÷ (m × ΔT)）：</strong>s = 3600 ÷ (300 × 20) = 3600 ÷ 6000 = 0.6 cal/(g·°C)。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>此液體比熱為 <span class="text-amber-300 font-black">0.6 cal/(g·°C)</span>。'
+                ]
+              },
+              {
+                tag: '雙公式反推｜求金屬塊比熱 s',
+                text: '某均勻熱源供熱速率 h = 550 cal/min，加熱 1 kg 的某金屬塊 4 分鐘後，金屬溫度由 25°C 升高至 45°C，請問此金屬塊的比熱為多少 cal/(g·°C)？',
+                answer: 0.11,
+                unit: 'cal/(g·°C)',
+                steps: [
+                  '<strong>步驟 1（統一質量與計算熱源放熱）：</strong>m = 1 kg = 1000 g；H_放 = 550 × 4 = 2200 cal。',
+                  '<strong>步驟 2（計算溫度上升量 ΔT）：</strong>ΔT = 45 − 25 = 20°C。',
+                  '<strong>步驟 3（反推比熱 s）：</strong>s = 2200 ÷ (1000 × 20) = 2200 ÷ 20000 = 0.11 cal/(g·°C)。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>此金屬比熱為 <span class="text-amber-300 font-black">0.11 cal/(g·°C)</span>（鐵）。'
+                ]
+              },
+              {
+                tag: '雙液體同熱源｜由甲液體推算乙液體比熱',
+                text: '同一均勻熱源加熱 200 g 的水（比熱 1 cal/(g·°C)）4 分鐘，水溫上升 15°C；改用同一熱源加熱 300 g 的某油 6 分鐘，油溫上升 30°C，請問此油的比熱為多少 cal/(g·°C)？',
+                answer: 0.5,
+                unit: 'cal/(g·°C)',
+                steps: [
+                  '<strong>步驟 1（由水求出熱源供熱速率 h）：</strong>H_水 = 200 × 1 × 15 = 3000 cal → h = 3000 ÷ 4 = 750 cal/min。',
+                  '<strong>步驟 2（計算加熱油 6 分鐘的總供熱）：</strong>H_油 = 750 × 6 = 4500 cal。',
+                  '<strong>步驟 3（反推油的比熱 s）：</strong>s = 4500 ÷ (300 × 30) = 4500 ÷ 9000 = 0.5 cal/(g·°C)。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>此油的比熱為 <span class="text-amber-300 font-black">0.5 cal/(g·°C)</span>。'
+                ]
+              }
+            ]
+          },
+          // 第 5 組：加熱曲線與熱散失綜合應用
+          {
+            name: '第 5 組：綜合應用與熱散失挑戰',
+            questions: [
+              {
+                tag: '華氏＋均勻熱源｜求加熱後華氏末溫',
+                text: '以每分鐘供熱 500 cal 的均勻熱源（h = 500 cal/min），加熱 300 g、初溫 68°F 的純水（比熱 1 cal/(g·°C)）12 分鐘，水溫會上升到幾 °F？',
+                answer: 104,
+                unit: '°F',
+                steps: [
+                  '<strong>步驟 1（計算熱源放熱 H = h × t）：</strong>H_放 = 500 × 12 = 6000 cal。',
+                  '<strong>步驟 2（計算攝氏溫升 ΔT_C）：</strong>ΔT_C = 6000 ÷ (300 × 1) = 20°C。',
+                  '<strong>步驟 3（轉換成華氏溫升並加初溫）：</strong>ΔT_F = 20 × (9/5) = 36°F → 末溫 = 68 + 36 = 104°F。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫會上升到 <span class="text-amber-300 font-black">104 °F</span>。'
+                ]
+              },
+              {
+                tag: '吸收效率問題｜熱源放熱 80% 被水吸收',
+                text: '某酒精燈每分鐘放出 750 cal 的熱量（h = 750 cal/min），但只有 80% 的熱量被水吸收。若加熱 300 g、初溫 20°C 的水 10 分鐘，水溫會達到幾 °C？',
+                answer: 40,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（計算熱源總放熱 H_放）：</strong>H_放 = 750 × 10 = 7500 cal。',
+                  '<strong>步驟 2（計算水實際吸收的熱量 H_吸）：</strong>H_吸 = 7500 × 80% = 6000 cal。',
+                  '<strong>步驟 3（計算溫升並加初溫）：</strong>ΔT = 6000 ÷ (300 × 1) = 20°C → 末溫 = 20 + 20 = 40°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>水溫會達到 <span class="text-amber-300 font-black">40 °C</span>。'
+                ]
+              },
+              {
+                tag: '雙液體同熱源｜比較加熱時間比例',
+                text: '使用同一均勻熱源，加熱 200 g 的水（比熱 1 cal/(g·°C)）使溫度上升 30°C 需要 6 分鐘；改加熱 400 g 的沙拉油（比熱 0.5 cal/(g·°C)）使溫度上升 45°C，需要幾分鐘？',
+                answer: 9,
+                unit: 'min',
+                steps: [
+                  '<strong>步驟 1（由水求出熱源供熱速率 h）：</strong>H_水 = 200 × 1 × 30 = 6000 cal → h = 6000 ÷ 6 = 1000 cal/min。',
+                  '<strong>步驟 2（計算沙拉油需吸收的熱量）：</strong>H_油 = 400 × 0.5 × 45 = 9000 cal。',
+                  '<strong>步驟 3（反推加熱時間 t）：</strong>t = 9000 ÷ 1000 = 9 min。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>沙拉油需要加熱 <span class="text-amber-300 font-black">9 min</span>。'
+                ]
+              },
+              {
+                tag: '加熱曲線判讀｜已知兩點求質量 m',
+                text: '某生以供熱速率 h = 800 cal/min 的熱源加熱一杯水，紀錄顯示 t = 2 分鐘時水溫 28°C，t = 7 分鐘時水溫 48°C，請問這杯水的質量為多少公克（g）？',
+                answer: 200,
+                unit: 'g',
+                steps: [
+                  '<strong>步驟 1（計算這段期間的熱源放熱）：</strong>Δt = 7 − 2 = 5 min → H_放 = 800 × 5 = 4000 cal。',
+                  '<strong>步驟 2（計算這段期間的溫度上升量）：</strong>ΔT = 48 − 28 = 20°C。',
+                  '<strong>步驟 3（反推水的質量 m）：</strong>m = 4000 ÷ (1 × 20) = 200 g。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>這杯水的質量為 <span class="text-amber-300 font-black">200 g</span>。'
+                ]
+              },
+              {
+                tag: '壓軸綜合挑戰｜kg + kcal/min + 散熱計算',
+                text: '以供熱速率 h = 2 kcal/min 的瓦斯爐加熱 1.6 kg、初溫 25°C 的純水 15 分鐘，加熱期間共散失了 6 kcal 熱量到空氣中，請問最後水溫為幾 °C？',
+                answer: 40,
+                unit: '°C',
+                steps: [
+                  '<strong>步驟 1（計算熱源總放熱與水實際吸熱）：</strong>H_放 = 2 kcal/min × 15 min = 30 kcal；扣除散失 6 kcal，H_吸 = 30 − 6 = 24 kcal = 24000 cal。',
+                  '<strong>步驟 2（統一水的質量為 g）：</strong>m = 1.6 kg = 1600 g。',
+                  '<strong>步驟 3（計算溫升 ΔT 並加初溫）：</strong>ΔT = 24000 ÷ (1600 × 1) = 15°C → 末溫 = 25 + 15 = 40°C。',
+                  '<strong>步驟 4（核對單位與答案）：</strong>最後水溫為 <span class="text-amber-300 font-black">40 °C</span>。'
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // 測驗狀態管理
+    let quizState = {
+      category: 'A',
+      setIndex: 0,
+      qIndex: 0,
+      correctCount: 0,
+      streakCount: 0,
+      // 記錄每題答對狀態：key = "A-0-0"
+      solvedMap: {}
+    };
+
+    function selectCategory(catKey) {
+      quizState.category = catKey;
+      quizState.setIndex = 0;
+      quizState.qIndex = 0;
+
+      // 更新分類卡片樣式
+      ['A', 'B', 'C'].forEach(key => {
+        const btn = document.getElementById(`cat-btn-${key}`);
+        if (key === catKey) {
+          btn.className = 'cat-btn p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-600 text-white text-left shadow-md transition';
+          btn.querySelectorAll('span, div').forEach(el => {
+            el.classList.remove('text-slate-800', 'text-slate-500', 'text-orange-700', 'text-sky-700');
+          });
+        } else {
+          btn.className = 'cat-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-sky-400 text-slate-800 text-left transition';
+        }
+      });
+
+      renderSetSelector();
+      renderCurrentQuestion();
+    }
+
+    function selectSet(sIdx) {
+      quizState.setIndex = sIdx;
+      quizState.qIndex = 0;
+      renderSetSelector();
+      renderCurrentQuestion();
+    }
+
+    function jumpToQuestion(qIdx) {
+      quizState.qIndex = qIdx;
+      renderCurrentQuestion();
+    }
+
+    function renderSetSelector() {
+      const catObj = QUESTION_BANK[quizState.category];
+      const container = document.getElementById('set-selector-buttons');
+      container.innerHTML = catObj.sets.map((s, idx) => {
+        const isActive = idx === quizState.setIndex;
+        // 計算該組已答對題數
+        let setSolved = 0;
+        for (let q = 0; q < s.questions.length; q++) {
+          if (quizState.solvedMap[`${quizState.category}-${idx}-${q}`]) setSolved++;
+        }
+        const badge = setSolved === 5 ? ' ✅' : setSolved > 0 ? ` (${setSolved}/5)` : '';
+        return `
+          <button onclick="selectSet(${idx})" class="px-3.5 py-2 rounded-xl font-bold text-sm transition ${
+            isActive
+              ? 'bg-sky-600 text-white shadow'
+              : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+          }">
+            ${s.name}${badge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQuestionDots() {
+      const container = document.getElementById('question-dots');
+      let html = '';
+      for (let i = 0; i < 5; i++) {
+        const isCurrent = i === quizState.qIndex;
+        const isSolved = !!quizState.solvedMap[`${quizState.category}-${quizState.setIndex}-${i}`];
+        let cls = 'w-9 h-9 rounded-xl font-mono font-black text-sm transition border-2 ';
+        if (isCurrent) {
+          cls += 'bg-sky-600 text-white border-sky-700 scale-110 shadow';
+        } else if (isSolved) {
+          cls += 'bg-emerald-100 text-emerald-800 border-emerald-400';
+        } else {
+          cls += 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        }
+        html += `<button onclick="jumpToQuestion(${i})" class="${cls}">${i + 1}</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderCurrentQuestion() {
+      const catObj = QUESTION_BANK[quizState.category];
+      const setObj = catObj.sets[quizState.setIndex];
+      const qObj = setObj.questions[quizState.qIndex];
+
+      document.getElementById('quiz-set-title').textContent = `${catObj.title}｜${setObj.name.split('：')[0]}`;
+      document.getElementById('quiz-tag').textContent = `第 ${quizState.qIndex + 1} / 5 題 · ${qObj.tag}`;
+      document.getElementById('quiz-question-text').textContent = qObj.text;
+      document.getElementById('quiz-unit-label').textContent = qObj.unit;
+      document.getElementById('quiz-progress-text').textContent = `本組進度：第 ${quizState.qIndex + 1} 題 / 共 5 題`;
+
+      document.getElementById('quiz-answer-input').value = '';
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-solution-box').classList.add('hidden');
+      document.getElementById('set-summary-banner').classList.add('hidden');
+
+      document.getElementById('quiz-steps-content').innerHTML = qObj.steps
+        .map(step => `<div class="bg-slate-800/90 p-3.5 rounded-xl border border-slate-700">${step}</div>`)
+        .join('');
+
+      document.getElementById('btn-prev-q').disabled = quizState.qIndex === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      const solNextBtn = document.getElementById('btn-next-in-sol');
+      if (quizState.qIndex === 4) {
+        nextBtn.textContent = '完成本組 🏁';
+        solNextBtn.textContent = '查看本組結算 🏁';
+      } else {
+        nextBtn.textContent = '下一題 ➡';
+        solNextBtn.textContent = '下一題 ➔';
+      }
+
+      renderQuestionDots();
+    }
+
+    function checkAnswer() {
+      const catObj = QUESTION_BANK[quizState.category];
+      const setObj = catObj.sets[quizState.setIndex];
+      const qObj = setObj.questions[quizState.qIndex];
+
+      const inputEl = document.getElementById('quiz-answer-input');
+      const userVal = parseFloat(inputEl.value);
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      if (isNaN(userVal)) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 font-extrabold text-lg sm:text-xl bg-amber-100 text-amber-900 border-2 border-amber-300';
+        fb.textContent = '⚠️ 請先在欄位中輸入數字再送出批改喔！';
+        return;
+      }
+
+      const tolerance = Math.max(0.02, Math.abs(qObj.answer) * 0.005);
+      const isCorrect = Math.abs(userVal - qObj.answer) <= tolerance;
+      const qKey = `${quizState.category}-${quizState.setIndex}-${quizState.qIndex}`;
+
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 font-extrabold text-lg sm:text-xl bg-emerald-100 text-emerald-900 border-2 border-emerald-400';
+        fb.innerHTML = `🎉 答對了！正確答案就是 <span class="font-mono underline">${qObj.answer} ${qObj.unit}</span>！太棒了！`;
+
+        if (!quizState.solvedMap[qKey]) {
+          quizState.solvedMap[qKey] = true;
+          quizState.correctCount++;
+          quizState.streakCount++;
+          document.getElementById('score-correct').textContent = quizState.correctCount;
+          document.getElementById('score-streak').textContent = `${quizState.streakCount} 🔥`;
+        }
+        document.getElementById('quiz-solution-box').classList.remove('hidden');
+        renderQuestionDots();
+        renderSetSelector();
+
+        if (quizState.qIndex === 4) {
+          showSetSummary();
+        }
+      } else {
+        quizState.streakCount = 0;
+        document.getElementById('score-streak').textContent = '0 🔥';
+        fb.className = 'rounded-2xl p-4 sm:p-5 font-extrabold text-lg sm:text-xl bg-rose-100 text-rose-900 border-2 border-rose-300';
+        fb.innerHTML = `❌ 再想一想喔！你的答案是 ${userVal} ${qObj.unit}，檢查一下單位換算（kg/g、kcal/cal、°F/°C）或 ΔT 有沒有算錯，也可以點右側「💡 看解題步驟」！`;
+      }
+    }
+
+    function toggleSolution() {
+      const box = document.getElementById('quiz-solution-box');
+      box.classList.toggle('hidden');
+    }
+
+    function prevQuestion() {
+      if (quizState.qIndex > 0) {
+        quizState.qIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (quizState.qIndex < 4) {
+        quizState.qIndex++;
+        renderCurrentQuestion();
+      } else {
+        showSetSummary();
+      }
+    }
+
+    function showSetSummary() {
+      const catObj = QUESTION_BANK[quizState.category];
+      const setObj = catObj.sets[quizState.setIndex];
+      let solvedInSet = 0;
+      for (let i = 0; i < 5; i++) {
+        if (quizState.solvedMap[`${quizState.category}-${quizState.setIndex}-${i}`]) solvedInSet++;
+      }
+      const banner = document.getElementById('set-summary-banner');
+      document.getElementById('set-summary-title').textContent = `🎉 「${setObj.name}」練習結束！`;
+      document.getElementById('set-summary-desc').textContent = `本組 5 題中你已答對 ${solvedInSet} 題！可以重練本組或繼續挑戰下一組。`;
+      banner.classList.remove('hidden');
+    }
+
+    function restartCurrentSet() {
+      for (let i = 0; i < 5; i++) {
+        delete quizState.solvedMap[`${quizState.category}-${quizState.setIndex}-${i}`];
+      }
+      quizState.qIndex = 0;
+      renderSetSelector();
+      renderCurrentQuestion();
+    }
+
+    function goNextSet() {
+      const catOrder = ['A', 'B', 'C'];
+      const curCatObj = QUESTION_BANK[quizState.category];
+      if (quizState.setIndex + 1 < curCatObj.sets.length) {
+        selectSet(quizState.setIndex + 1);
+      } else {
+        const nextCatIdx = (catOrder.indexOf(quizState.category) + 1) % catOrder.length;
+        selectCategory(catOrder[nextCatIdx]);
+      }
+    }
+
+    // =========================================================================
+    // 5. 頁面載入初始化
+    // =========================================================================
+    // 5. 頁面載入初始化（安全初始化模擬器與題庫，預設不自動打開浮動視窗）
+    // =========================================================================
+    function initApp() {
+      try {
+        updateSimVisuals();
+      } catch (err) {
+        console.error('模擬器初始化失敗:', err);
+      }
+      try {
+        selectCategory('A');
+      } catch (err) {
+        console.error('題庫初始化失敗:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
